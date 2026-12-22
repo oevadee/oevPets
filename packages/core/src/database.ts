@@ -131,6 +131,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"walk_pets": {
+                  Row: {
+                    "household_id": string,"pee": boolean,"pet_id": string,"poop": boolean,"walk_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "household_id": string,"pee"?: boolean,"pet_id": string,"poop"?: boolean,"walk_id": string
+                  }
+                  Update: {
+                    "household_id"?: string,"pee"?: boolean,"pet_id"?: string,"poop"?: boolean,"walk_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "walk_pets_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "walk_pets_household_id_walk_id_fkey"
+      columns: ["household_id","walk_id"]
+isOneToOne: false
+      referencedRelation: "walks"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"walks": {
+                  Row: {
+                    "created_at": string,"deleted_at": string | null,"distance_m": number | null,"ended_at": string,"household_id": string,"id": string,"note": string,"started_at": string,"updated_at": string,"walker_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deleted_at"?: string | null,"distance_m"?: number | null,"ended_at": string,"household_id": string,"id": string,"note"?: string,"started_at": string,"updated_at"?: string,"walker_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"deleted_at"?: string | null,"distance_m"?: number | null,"ended_at"?: string,"household_id"?: string,"id"?: string,"note"?: string,"started_at"?: string,"updated_at"?: string,"walker_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "walks_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "walks_walker_id_fkey"
+      columns: ["walker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -145,6 +197,9 @@ isOneToOne: false
               "code": string,"expires_at": string
             }[]
                            },
+"delete_walk":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "join_household":
 { Args: { "p_code": string }; Returns: string
                            },
@@ -153,6 +208,9 @@ isOneToOne: false
                            },
 "save_profile":
 { Args: { "p_display_name": string,"p_username": string }; Returns: string
+                           },
+"save_walk":
+{ Args: { "p_distance_m": number,"p_ended_at": string,"p_household": string,"p_id": string,"p_new": boolean,"p_note": string,"p_pets": Json,"p_started_at": string,"p_walker": string }; Returns: undefined
                            }
           }
           Enums: {
