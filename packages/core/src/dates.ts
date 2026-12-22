@@ -1,0 +1,25 @@
+/** Days are text such as `2026-12-22`: a birthday has no time zone. */
+export type Day = string;
+
+/** Today where this device is. */
+export function today(now = new Date()): Day {
+  const two = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+export function isDay(text: string): boolean {
+  const date = new Date(`${text}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
+
+/** `3 years`, `5 months` or `2 weeks`. */
+export function age(born: Day, on: Day): string {
+  const [y1 = 0, m1 = 0, d1 = 0] = born.split('-').map(Number);
+  const [y2 = 0, m2 = 0, d2 = 0] = on.split('-').map(Number);
+  const months = (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0);
+  const count = (value: number, unit: string) => `${value} ${unit}${value === 1 ? '' : 's'}`;
+  if (months >= 24) return count(Math.floor(months / 12), 'year');
+  if (months >= 2) return count(months, 'month');
+  const days = Math.max(0, Math.round((Date.parse(on) - Date.parse(born)) / 86_400_000));
+  return days >= 7 ? count(Math.floor(days / 7), 'week') : count(days, 'day');
+}

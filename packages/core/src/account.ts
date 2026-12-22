@@ -38,8 +38,12 @@ export function createAccount(client: Client) {
     },
 
     /** Null before a username was chosen. Throws when there is no answer. */
-    async profile(): Promise<Profile | null> {
-      const { data, error } = await client.from('profiles').select('user_id, username, display_name').maybeSingle();
+    async profile(userId: string): Promise<Profile | null> {
+      const { data, error } = await client
+        .from('profiles')
+        .select('user_id, username, display_name')
+        .eq('user_id', userId) // People of the same household can be read too.
+        .maybeSingle();
       if (error) throw new Error(`Could not load the profile (${error.code})`);
       return data && { userId: data.user_id, username: data.username, displayName: data.display_name };
     },
