@@ -1,15 +1,25 @@
 'use client';
 
 import {
-  createHouseholds, createPets,
-  type Client, type Household, type Households, type Measurement, type Pet, type PetDraft, type Pets, type Profile,
+  createHouseholds, createOutbox, createPets, createWalks, STATS_WEEKS, withWrites,
+  type Client, type Household, type Households, type KeyValue, type Measurement, type Outbox, type Pet, type PetDraft,
+  type Pets, type Profile, type Waiting, type Walk, type Walks, type WalkWrite,
 } from '@oevpets/core';
 import { focusManager, QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+
+import { keepCache, savedCache } from './keepCache';
 
 /** React hooks for the data of both apps: what is loaded, and what to load again after a change. */
 
-type Data = { households: Households; pets: Pets; profile: Profile; newId: () => string };
+type Data = {
+  households: Households;
+  pets: Pets;
+  walks: Walks;
+  profile: Profile;
+  newId: () => string;
+  outbox: Outbox<WalkWrite> | null;
+};
 
 const DataContext = createContext<Data | null>(null);
 
@@ -20,20 +30,60 @@ export type DataProviderProps = {
   profile: Profile;
   /** A random uuid. Each platform makes its own. */
   newId: () => string;
+  /**
+   * Keeps what was loaded, and logs that have not been sent, on this device. Without it, as on the web,
+   * a log needs a connection. The same one each time.
+   */
+  storage?: KeyValue;
 };
 
 export function DataProvider(props: DataProviderProps) {
   return <Provider key={props.profile.userId} {...props} />;
 }
 
-function Provider({ children, client, profile, newId }: DataProviderProps) {
-  const [queries] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }));
-  const [api] = useState(() => ({ households: createHouseholds(client), pets: createPets(client) }));
+function Provider({ children, client, profile, newId, storage }: DataProviderProps) {
+  const [{ queries, outbox, ...api }] = useState(() => create(client, profile.userId, storage));
+
+  useEffect(() => {
+    if (!storage || !outbox) return;
+    const stopKeeping = keepCache(queries, storage, profile.userId);
+    const stopSending = outbox.start();
+    const stopWatching = focusManager.subscribe((focused) => void (focused && outbox.flush()));
+    return () => {
+      stopKeeping();
+      stopSending();
+      stopWatching();
+    };
+  }, [queries, outbox, storage, profile.userId]);
+
   return (
     <QueryClientProvider client={queries}>
-      <DataContext value={{ ...api, profile, newId }}>{children}</DataContext>
+      <DataContext value={{ ...api, outbox, profile, newId }}>{children}</DataContext>
     </QueryClientProvider>
   );
+}
+
+function create(client: Client, userId: string, storage: KeyValue | undefined) {
+  const queries = new QueryClient({
+    // What is kept on the phone is not thrown away while no screen shows it.
+    defaultOptions: { queries: { staleTime: 30_000, ...(storage && { gcTime: Infinity }) } },
+  });
+  const walks = createWalks(client);
+  if (storage) savedCache(queries, storage, userId);
+  const outbox = storage
+    ? createOutbox<WalkWrite>({
+        storage,
+        key: `outbox.${userId}`,
+        send: walks.send,
+        onSent(write) {
+          // An answer that is on its way may be from before this write.
+          void queries.cancelQueries({ queryKey: keys.walks });
+          queries.setQueryData<Walk[]>(keys.walks, (loaded) => loaded && withWrites(loaded, [write]));
+          void queries.invalidateQueries({ queryKey: keys.walks });
+        },
+      })
+    : null;
+  return { queries, outbox, households: createHouseholds(client), pets: createPets(client), walks };
 }
 
 /** For the iPhone app to say when it is on screen again, so that old data is loaded anew. Browsers do this by themselves. */
@@ -49,6 +99,7 @@ const keys = {
   households: ['households'],
   pets: ['pets'],
   photo: (path: string | null) => ['photo', path],
+  walks: ['walks'],
   measurements: (petId: string) => ['measurements', petId],
 };
 
@@ -101,7 +152,7 @@ function useChange<Input, Output>(change: (input: Input) => Promise<Output>, tou
   });
 }
 
-const everything = () => [keys.households, keys.pets];
+const everything = () => [keys.households, keys.pets, keys.walks];
 
 export function useCreateHousehold() {
   const { households } = useData();
@@ -154,3 +205,66 @@ export function useDeleteMeasurement(petId: string) {
   const { pets } = useData();
   return useChange((id: string) => pets.deleteMeasurement(id), () => [keys.measurements(petId)]);
 }
+
+const NOTHING: readonly Waiting<WalkWrite>[] = [];
+const none = () => NOTHING;
+const never = () => () => {};
+
+/** Walks that are on this phone only: not sent yet, or refused. */
+export function useUnsentWalks(): readonly Waiting<WalkWrite>[] {
+  const { outbox } = useData();
+  return useSyncExternalStore(outbox?.subscribe ?? never, outbox?.items ?? none, none);
+}
+
+/** As far back as the stats go, newest first. With what is still waiting on this phone. */
+export function useWalks() {
+  const { walks } = useData();
+  const unsent = useUnsentWalks();
+  const query = useQuery({
+    queryKey: keys.walks,
+    // A week more than the stats need, as this one has only begun.
+    queryFn: () => walks.list(new Date(Date.now() - (STATS_WEEKS + 1) * 7 * 86_400_000)),
+  });
+  const data = useMemo(
+    () => query.data && withWrites(query.data, unsent.map(({ write }) => write)),
+    [query.data, unsent],
+  );
+  return { ...query, data };
+}
+
+/** Adds, changes or deletes a walk. On the iPhone it is done at once, and sent when there is a connection. */
+export function useWriteWalk() {
+  const { walks, outbox } = useData();
+  const queries = useQueryClient();
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: async (write: WalkWrite) => {
+      if (outbox) return keep(outbox, write);
+      await walks.send(write);
+      await queries.invalidateQueries({ queryKey: keys.walks });
+    },
+  });
+}
+
+function keep(outbox: Outbox<WalkWrite>, write: WalkWrite) {
+  // Takes the place of what the server refused before.
+  const refused = outbox.items().filter((item) => item.refused && item.write.walk.id === write.walk.id);
+  for (const { id } of refused) outbox.discard(id);
+  const neverArrived = refused.some((item) => item.write.type === 'add');
+  if (!neverArrived) outbox.add(write);
+  else if (write.type !== 'delete') outbox.add({ type: 'add', walk: write.walk });
+}
+
+/** Gives up on a write that the server refused. */
+export function useDiscardUnsent(): (id: number) => void {
+  const { outbox } = useData();
+  return (id) => outbox?.discard(id);
+}
+
+/** The time zone that days follow in a household. */
+export function useZoneOf(): (householdId: string) => string {
+  const { data } = useHouseholds();
+  return (householdId) =>
+    data?.find(({ id }) => id === householdId)?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+export { useWalkForm, type Home } from './useWalkForm';
