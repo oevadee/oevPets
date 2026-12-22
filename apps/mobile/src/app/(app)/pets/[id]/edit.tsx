@@ -24,7 +24,7 @@ function Edit({ pet }: { pet: Pet }) {
   const ask = () =>
     Alert.alert(`Remove ${pet.name}?`, 'Nobody in the household will see this pet any more.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => archive.mutate(pet.id, { onSuccess: () => router.dismissTo('/') }) },
+      { text: 'Remove', style: 'destructive', onPress: () => archive.mutate(pet.id, { onSuccess: () => router.dismissTo('/pets') }) },
     ]);
 
   return (

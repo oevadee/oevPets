@@ -6,6 +6,8 @@ Pet care app: an iPhone app (Expo SDK 58, iOS 17+) and a web app (Next.js App Ro
 - The design comes from oevDesignSystem. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Colors come from its roles, never from a hex value in a screen.
 - `packages/core` holds rules, messages and every call to Supabase, so that both apps behave the same. It never imports React, React Native or a browser API.
 - `packages/data` holds the React hooks that load and change data, for both apps. A new kind of data gets its calls in `core` and its hooks here, never a query in a screen.
+- The iPhone app logs without a connection. A log goes through the outbox in `packages/data`, so its database function must be harmless to repeat, and refuses for good only with a code that starts with `22`, `23` or `P0`. After anything else the phone tries again.
+- When the shape of loaded data changes, raise the number in `packages/data/src/keepCache.ts`.
 - Ask the species registry what a pet can do. Never check for a species by name in a screen.
 - `apps/mobile/ios/` is generated. Never edit or commit it.
 - Next.js changes often: check `node_modules/next/dist/docs/` before using an API from memory.

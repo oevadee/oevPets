@@ -6,7 +6,7 @@ import { ThemeProvider } from 'oev-design-system/native';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 
-import PetsScreen from '@/app/(app)/(tabs)/index';
+import PetsScreen from '@/app/(app)/(tabs)/pets';
 import PetScreen from '@/app/(app)/pets/[id]/index';
 import NewPetScreen from '@/app/(app)/pets/new';
 import { choosePhoto } from '@/photo/choosePhoto';

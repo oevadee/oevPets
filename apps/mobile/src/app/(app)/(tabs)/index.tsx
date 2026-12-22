@@ -1,67 +1,58 @@
-import { describePet, today, type Pet } from '@oevpets/core';
-import { useHouseholds, usePets } from '@oevpets/data';
-import { useRouter } from 'expo-router';
-import { Button, EmptyState, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { dayIn, describePet, describeTotals, hasModule, ofPet, totals, walkDay, type Pet, type Walk } from '@oevpets/core';
+import { useWalks, useZoneOf } from '@oevpets/data';
+import { Screen, spacing, Text } from 'oev-design-system/native';
+import { StyleSheet } from 'react-native';
 
-import { PetPhoto } from '@/ui/Avatar';
-import { HouseholdStart } from '@/ui/HouseholdStart';
 import { Loading } from '@/ui/Loading';
+import { NoPets } from '@/ui/NoPets';
+import { PetRow } from '@/ui/PetRow';
 import { Problem } from '@/ui/Problem';
+import { WithHome } from '@/ui/WithHome';
+import { WalkTimer } from '@/walks/WalkTimer';
 
-export default function PetsScreen() {
+/** What every pet had today, and the walk that is going on. */
+export default function TodayScreen() {
   return (
     <Screen scroll style={styles.screen}>
-      <PetList />
+      <WithHome>
+        {({ pets }) => (
+          <>
+            <Text variant="title">Today</Text>
+            {pets.length === 0 ? <NoPets /> : <Pets pets={pets} />}
+          </>
+        )}
+      </WithHome>
     </Screen>
   );
 }
 
-function PetList() {
-  const router = useRouter();
-  const households = useHouseholds();
-  const pets = usePets();
-  const failed = households.isLoadingError ? households : pets.isLoadingError ? pets : null;
-  if (failed) return <Problem error={failed.error!} onRetry={failed.refetch} />;
-  if (!households.data || !pets.data) return <Loading />;
-  if (households.data.length === 0) return <HouseholdStart />;
-  const add = () => router.push('/pets/new');
+function Pets({ pets }: { pets: Pet[] }) {
+  const { data: walks, error, isLoadingError, refetch } = useWalks();
+  const walkers = pets.filter((pet) => hasModule(pet, 'walks'));
   return (
     <>
-      <Text variant="title">Pets</Text>
-      {pets.data.length === 0 ? (
-        <EmptyState title="No pets yet" body="Add your first pet to start." action={{ label: 'Add a pet', onPress: add }} />
-      ) : (
-        <>
-          {pets.data.map((pet) => <PetRow key={pet.id} pet={pet} onPress={() => router.push(`/pets/${pet.id}`)} />)}
-          <Button label="Add a pet" icon="plus" variant="soft" onPress={add} />
-        </>
+      {walkers.length ? <WalkTimer pets={walkers} /> : null}
+      {isLoadingError ? <Problem error={error} onRetry={refetch} /> : !walks ? <Loading /> : (
+        pets.map((pet) => <PetToday key={pet.id} pet={pet} walks={walks} />)
       )}
     </>
   );
 }
 
-function PetRow({ pet, onPress }: { pet: Pet; onPress: () => void }) {
-  const { colors } = useTheme();
-  const about = describePet(pet, today());
+function PetToday({ pet, walks }: { pet: Pet; walks: Walk[] }) {
+  const zoneOf = useZoneOf();
+  const now = dayIn(zoneOf(pet.householdId), new Date());
+  if (!hasModule(pet, 'walks')) return <PetRow pet={pet} lines={[describePet(pet, now)]} />;
+  const mine = ofPet(walks, pet.id).filter((walk) => walkDay(walk, zoneOf) === now);
+  const last = mine[0];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${pet.name}, ${about}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.pet, { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 }]}
-    >
-      <PetPhoto pet={pet} size={64} />
-      <View style={styles.words}>
-        <Text variant="heading">{pet.name}</Text>
-        <Text variant="caption" color="textMuted">{about}</Text>
-      </View>
-    </Pressable>
+    <PetRow
+      pet={pet}
+      lines={last
+        ? [describeTotals(totals(mine)), `Last one at ${new Date(last.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`]
+        : ['No walk yet']}
+    />
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: spacing.md },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
-  words: { flex: 1, gap: spacing.xs },
-});
+const styles = StyleSheet.create({ screen: { gap: spacing.md } });

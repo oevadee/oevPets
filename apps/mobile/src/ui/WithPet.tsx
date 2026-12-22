@@ -14,7 +14,7 @@ export function WithPet({ id, children }: { id: string; children: (pet: Pet) => 
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (data === undefined) return <Loading />;
   if (data === null) {
-    return <EmptyState title="This pet is not here" body="It may have been removed." action={{ label: 'All pets', onPress: () => router.dismissTo('/') }} />;
+    return <EmptyState title="This pet is not here" body="It may have been removed." action={{ label: 'All pets', onPress: () => router.dismissTo('/pets') }} />;
   }
   return children(data);
 }
