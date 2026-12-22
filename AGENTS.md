@@ -1,0 +1,29 @@
+# oevPets
+
+Pet care app: an iPhone app (Expo SDK 58, iOS 17+) and a web app (Next.js App Router) on one Supabase database. See [README.md](README.md) for the commands.
+
+- Use pnpm, never npm or yarn. Add Expo packages with `pnpm expo install` in `apps/mobile`. Expo pins React for both apps: change it only with an SDK upgrade.
+- The design comes from oevDesignSystem. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Colors come from its roles, never from a hex value in a screen.
+- `packages/core` holds rules, messages and every call to Supabase, so that both apps behave the same. It never imports React, React Native or a browser API.
+- Ask the species registry what a pet can do. Never check for a species by name in a screen.
+- `apps/mobile/ios/` is generated. Never edit or commit it.
+- Next.js changes often: check `node_modules/next/dist/docs/` before using an API from memory.
+
+## Database
+
+- Migrations are append-only. After a new one: `pnpm db:reset && pnpm db:types && pnpm db:test`, and commit `packages/core/src/database.ts`.
+- Every table has row level security, starts with `revoke all`, and gets a test in `supabase/tests` that an outsider sees nothing.
+- A `security definer` function sets `search_path = ''`, checks who is asking, and is revoked from `public` and `anon`.
+- Never commit a key other than the local publishable one in an example.
+
+## Health
+
+The app never suggests, calculates or corrects a dose, never calls a food safe, and sends people to their vet when a dose was missed.
+
+## Commits and branches
+
+- Conventional Commits, with the part that changed as the scope: `mobile`, `web`, `core`, `db`, `deps` or `release`. commitlint checks them.
+- One commit is one idea, with its test. Say why in the body when the subject does not make it obvious.
+- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
+- One branch and pull request per topic, always from the latest `main`.
+- Before finishing: `pnpm typecheck && pnpm test`.
