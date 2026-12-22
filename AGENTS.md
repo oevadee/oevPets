@@ -5,6 +5,7 @@ Pet care app: an iPhone app (Expo SDK 58, iOS 17+) and a web app (Next.js App Ro
 - Use pnpm, never npm or yarn. Add Expo packages with `pnpm expo install` in `apps/mobile`. Expo pins React for both apps: change it only with an SDK upgrade.
 - The design comes from oevDesignSystem. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Colors come from its roles, never from a hex value in a screen.
 - `packages/core` holds rules, messages and every call to Supabase, so that both apps behave the same. It never imports React, React Native or a browser API.
+- `packages/data` holds the React hooks that load and change data, for both apps. A new kind of data gets its calls in `core` and its hooks here, never a query in a screen.
 - Ask the species registry what a pet can do. Never check for a species by name in a screen.
 - `apps/mobile/ios/` is generated. Never edit or commit it.
 - Next.js changes often: check `node_modules/next/dist/docs/` before using an API from memory.
@@ -22,7 +23,7 @@ The app never suggests, calculates or corrects a dose, never calls a food safe, 
 
 ## Commits and branches
 
-- Conventional Commits, with the part that changed as the scope: `mobile`, `web`, `core`, `db`, `deps` or `release`. commitlint checks them.
+- Conventional Commits, with the part that changed as the scope: `mobile`, `web`, `core`, `data`, `db`, `deps` or `release`. commitlint checks them.
 - One commit is one idea, with its test. Say why in the body when the subject does not make it obvious.
 - Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
 - One branch and pull request per topic, always from the latest `main`.
