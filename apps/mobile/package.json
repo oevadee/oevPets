@@ -33,7 +33,7 @@
     "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
-    "oev-design-system": "github:oevadee/oevDesignSystem#fcb1e7974f0f97d3b0c267c0738008625d379add",
+    "oev-design-system": "github:oevadee/oevDesignSystem#v0.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
