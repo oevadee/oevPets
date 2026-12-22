@@ -23,3 +23,20 @@ export function age(born: Day, on: Day): string {
   const days = Math.max(0, Math.round((Date.parse(on) - Date.parse(born)) / 86_400_000));
   return days >= 7 ? count(Math.floor(days / 7), 'week') : count(days, 'day');
 }
+
+/** The day it was in a time zone at a moment. Midnight is not at the same time everywhere. */
+export function dayIn(timeZone: string, moment: string | Date): Day {
+  // Sweden writes days the way we store them.
+  return new Date(moment).toLocaleDateString('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+
+export function addDays(day: Day, count: number): Day {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+/** The Monday of its week. */
+export function mondayOf(day: Day): Day {
+  return addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
+}
