@@ -5,7 +5,135 @@ export type Database = {
   
   "public": {
           Tables: {
-            "household_invites": {
+            "feeding_plans": {
+                  Row: {
+                    "archived_at": string | null,"at": string,"created_at": string,"food_id": string,"grams": number,"household_id": string,"id": string,"pet_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"at": string,"created_at"?: string,"food_id": string,"grams": number,"household_id": string,"id": string,"pet_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"at"?: string,"created_at"?: string,"food_id"?: string,"grams"?: number,"household_id"?: string,"id"?: string,"pet_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feeding_plans_household_id_food_id_fkey"
+      columns: ["household_id","food_id"]
+isOneToOne: false
+      referencedRelation: "food_list"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "feeding_plans_household_id_food_id_fkey"
+      columns: ["household_id","food_id"]
+isOneToOne: false
+      referencedRelation: "foods"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "feeding_plans_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"feedings": {
+                  Row: {
+                    "created_at": string,"deleted_at": string | null,"fed_at": string,"fed_by": string | null,"food_id": string,"grams": number,"household_id": string,"id": string,"pet_id": string,"plan_day": string | null,"plan_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deleted_at"?: string | null,"fed_at": string,"fed_by"?: string | null,"food_id": string,"grams": number,"household_id": string,"id": string,"pet_id": string,"plan_day"?: string | null,"plan_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"deleted_at"?: string | null,"fed_at"?: string,"fed_by"?: string | null,"food_id"?: string,"grams"?: number,"household_id"?: string,"id"?: string,"pet_id"?: string,"plan_day"?: string | null,"plan_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedings_fed_by_fkey"
+      columns: ["fed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "feedings_household_id_food_id_fkey"
+      columns: ["household_id","food_id"]
+isOneToOne: false
+      referencedRelation: "food_list"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "feedings_household_id_food_id_fkey"
+      columns: ["household_id","food_id"]
+isOneToOne: false
+      referencedRelation: "foods"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "feedings_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "feedings_household_id_plan_id_fkey"
+      columns: ["household_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "feeding_plans"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"food_stock": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"food_id": string,"grams": number,"household_id": string,"id": string,"kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"food_id": string,"grams": number,"household_id": string,"id": string,"kind": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"food_id"?: string,"grams"?: number,"household_id"?: string,"id"?: string,"kind"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "food_stock_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "food_stock_household_id_food_id_fkey"
+      columns: ["household_id","food_id"]
+isOneToOne: false
+      referencedRelation: "food_list"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "food_stock_household_id_food_id_fkey"
+      columns: ["household_id","food_id"]
+isOneToOne: false
+      referencedRelation: "foods"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"foods": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"is_treat": boolean,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id": string,"id": string,"is_treat"?: boolean,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"is_treat"?: boolean,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foods_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"household_invites": {
                   Row: {
                     "code": string,"created_by": string | null,"expires_at": string,"household_id": string,"used_at": string | null
                   }
@@ -186,7 +314,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "food_list": {
+                  Row: {
+                    "household_id": string,"id": string,"is_treat": boolean,"left_grams": number | null,"name": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "foods_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "create_household":
@@ -197,6 +339,9 @@ isOneToOne: false
               "code": string,"expires_at": string
             }[]
                            },
+"delete_feeding":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "delete_walk":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -205,6 +350,9 @@ isOneToOne: false
                            },
 "remove_from_household":
 { Args: { "p_household": string,"p_user": string }; Returns: string
+                           },
+"save_feeding":
+{ Args: { "p_fed_at": string,"p_fed_by": string,"p_food": string,"p_grams": number,"p_household": string,"p_id": string,"p_new": boolean,"p_pet": string,"p_plan": string,"p_plan_day": string }; Returns: undefined
                            },
 "save_profile":
 { Args: { "p_display_name": string,"p_username": string }; Returns: string
