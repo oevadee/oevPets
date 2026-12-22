@@ -1,0 +1,29 @@
+{
+  "name": "oevpets",
+  "private": true,
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "web": "pnpm --filter @oevpets/web dev",
+    "ios": "pnpm --filter @oevpets/mobile ios",
+    "ios:release": "pnpm --filter @oevpets/mobile ios:release",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:web": "pnpm --filter @oevpets/web test:e2e",
+    "db:start": "supabase start -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types --local --schema public > packages/core/src/database.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "supabase": "^3.7.0",
+    "typescript": "~6.0.3"
+  }
+}

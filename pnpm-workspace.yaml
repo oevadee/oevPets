@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+nodeLinker: hoisted
+allowBuilds:
+  '@parcel/watcher': true
+  sharp: true
+  supabase: true
+# One React for both apps. Expo pins the version: change it only with an SDK upgrade.
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0
+  '@types/react': ~19.3.0
+  '@types/react-dom': ~19.3.0
