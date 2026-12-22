@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { account } from '@/session/client';
 import { useProfile } from '@/session/SessionProvider';
+import { HouseholdSettings } from '@/ui/HouseholdSettings';
 import { ProfileForm } from '@/ui/ProfileForm';
 
 const APPEARANCES: { value: ThemePreference; label: string }[] = [
@@ -20,6 +21,7 @@ export default function SettingsScreen() {
       <SettingsCard title="Profile" icon="person.fill">
         {profile ? <ProfileForm profile={profile} submitLabel="Save" /> : null}
       </SettingsCard>
+      <HouseholdSettings />
       <SettingsCard title="Look" icon="paintpalette.fill">
         <AccentThemePicker />
         <Segmented label="Appearance" options={APPEARANCES} value={preference} onChange={setPreference} />

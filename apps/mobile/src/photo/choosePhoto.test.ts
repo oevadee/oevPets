@@ -1,0 +1,46 @@
+import { ImageManipulator } from 'expo-image-manipulator';
+import { launchImageLibraryAsync } from 'expo-image-picker';
+
+import { choosePhoto } from './choosePhoto';
+
+const mockDelete = jest.fn();
+jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock('expo-image-manipulator', () => ({ ImageManipulator: { manipulate: jest.fn() }, SaveFormat: { JPEG: 'jpeg' } }));
+jest.mock('expo-file-system', () => ({
+  File: class {
+    arrayBuffer = async () => new ArrayBuffer(3);
+    delete = mockDelete;
+  },
+}));
+
+const image = {
+  crop: jest.fn().mockReturnThis(),
+  resize: jest.fn().mockReturnThis(),
+  renderAsync: jest.fn(async () => ({ saveAsync: async () => ({ uri: 'file:///small.jpg' }) })),
+};
+const pick = (width: number, height: number) =>
+  jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///big.heic', width, height }] });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(ImageManipulator.manipulate).mockReturnValue(image as never);
+});
+
+test('cancelling gives nothing', async () => {
+  jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: true, assets: null });
+  expect(await choosePhoto()).toBeNull();
+});
+
+test('a large picture becomes a small square, and the copy on the phone goes', async () => {
+  pick(4000, 3000);
+  expect((await choosePhoto())?.byteLength).toBe(3);
+  expect(image.crop).toHaveBeenCalledWith({ originX: 500, originY: 0, width: 3000, height: 3000 });
+  expect(image.resize).toHaveBeenCalledWith({ width: 800 });
+  expect(mockDelete).toHaveBeenCalled();
+});
+
+test('a small picture is not made larger', async () => {
+  pick(300, 300);
+  await choosePhoto();
+  expect(image.resize).toHaveBeenCalledWith({ width: 300 });
+});

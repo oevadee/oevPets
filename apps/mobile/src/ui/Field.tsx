@@ -1,4 +1,4 @@
-import { spacing, Text, TextField, type TextFieldProps } from 'oev-design-system/native';
+import { spacing, Text, TextField, useTheme, type TextFieldProps } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 export type FieldProps = TextFieldProps & {
@@ -9,13 +9,19 @@ export type FieldProps = TextFieldProps & {
   error?: string | null;
 };
 
-/** A text box with its label, as `TextField` has on the web. */
-export function Field({ label, note, error, ...props }: FieldProps) {
+/** A text box with its label, as `TextField` has on the web. Its outline keeps it visible on a card too. */
+export function Field({ label, note, error, style, ...props }: FieldProps) {
+  const { colors } = useTheme();
   const below = error || note;
   return (
     <View style={styles.field}>
       <Text variant="caption" color="textMuted">{label}</Text>
-      <TextField accessibilityLabel={label} accessibilityHint={note ?? undefined} {...props} />
+      <TextField
+        accessibilityLabel={label}
+        accessibilityHint={note ?? undefined}
+        {...props}
+        style={[styles.box, { backgroundColor: colors.background, borderColor: error ? colors.danger : colors.line }, style]}
+      />
       {below ? (
         <Text variant="caption" color={error ? 'danger' : 'textMuted'} accessibilityRole={error ? 'alert' : undefined}>
           {below}
@@ -25,4 +31,4 @@ export function Field({ label, note, error, ...props }: FieldProps) {
   );
 }
 
-const styles = StyleSheet.create({ field: { gap: spacing.xs } });
+const styles = StyleSheet.create({ field: { gap: spacing.xs }, box: { borderWidth: 1 } });

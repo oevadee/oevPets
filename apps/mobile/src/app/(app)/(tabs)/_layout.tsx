@@ -7,7 +7,7 @@ export default function TabsLayout() {
     <NativeTabs tintColor={colors.accentText} backgroundColor={colors.background} shadowColor={colors.line}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf="pawprint.fill" />
-        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Pets</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon sf="gearshape.fill" />
