@@ -16,6 +16,7 @@ let mockParams: Record<string, string> = {};
 const mockWalks = { list: jest.fn(), send: jest.fn() };
 const mockPets = { list: jest.fn() };
 const mockHouseholds = { list: jest.fn() };
+const mockFoods = { list: async () => [], plans: async () => [], feedings: async () => [] };
 
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
@@ -38,6 +39,7 @@ jest.mock('@oevpets/core', () => ({
   createPets: () => mockPets,
   createHouseholds: () => mockHouseholds,
   createWalks: () => mockWalks,
+  createFoods: () => mockFoods,
 }));
 
 const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;

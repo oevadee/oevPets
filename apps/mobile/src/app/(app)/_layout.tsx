@@ -28,6 +28,10 @@ export default function AppLayout() {
         <Stack.Screen name="pets/[id]/edit" options={{ title: 'Edit pet', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="walks/new" options={{ title: 'Log a walk', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="walks/[id]" options={{ title: 'Edit walk', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="food/[id]" options={{ title: '' }} />
+        <Stack.Screen name="food/new" options={{ title: 'Add a food', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="feedings/new" options={{ title: 'Log food', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="feedings/[id]" options={{ title: 'Edit feeding', presentation: 'modal', gestureEnabled: false }} />
       </Stack>
     </DataProvider>
   );

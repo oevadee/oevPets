@@ -5,6 +5,7 @@ import { Button, Screen, SettingsCard, spacing, Text } from 'oev-design-system/n
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Meals } from '@/food/Meals';
 import { choosePhoto } from '@/photo/choosePhoto';
 import { PetPhoto } from '@/ui/Avatar';
 import { ErrorText } from '@/ui/ErrorText';
@@ -38,6 +39,7 @@ function Details({ pet }: { pet: Pet }) {
           <Text>{pet.allergies}</Text>
         </SettingsCard>
       ) : null}
+      <Meals pet={pet} />
       <Measurements pet={pet} />
     </>
   );

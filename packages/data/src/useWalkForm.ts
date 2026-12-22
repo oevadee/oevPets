@@ -6,7 +6,7 @@ import {
 } from '@oevpets/core';
 import { useState } from 'react';
 
-import { useWriteWalk } from './index';
+import { useWriteLog } from './index';
 
 export type Home = { households: [Household, ...Household[]]; pets: Pet[] };
 
@@ -17,7 +17,7 @@ export function useWalkForm({ start, isNew, home, onSaved }: {
   home: Home;
   onSaved: () => void;
 }) {
-  const write = useWriteWalk();
+  const write = useWriteLog();
   const [walk, setWalk] = useState(start);
   const [errors, setErrors] = useState<WalkErrors>({});
   const edit = (change: Partial<WalkFields>) => setWalk((now) => ({ ...now, ...change }));

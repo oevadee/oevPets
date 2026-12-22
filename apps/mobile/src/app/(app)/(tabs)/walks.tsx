@@ -2,12 +2,13 @@ import {
   byWalker, dayIn, describeNeeds, describeTotals, formatDistance, formatMinutes, hasModule, ofPet, walkMinutes, weekly,
   type Pet, type Walk,
 } from '@oevpets/core';
-import { useDiscardUnsent, useUnsentWalks, useWalks, useZoneOf, type Home } from '@oevpets/data';
+import { loggedId, useDiscardUnsent, useUnsent, useWalks, useZoneOf, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
 import { Button, Chip, Screen, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { momentOf } from '@/dates';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
@@ -36,7 +37,7 @@ const PAGE = 20;
 function History({ home }: { home: Home }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch } = useWalks();
-  const unsent = useUnsentWalks();
+  const unsent = useUnsent();
   const discard = useDiscardUnsent();
   const zoneOf = useZoneOf();
   const [petId, setPetId] = useState<string | null>(null);
@@ -52,13 +53,13 @@ function History({ home }: { home: Home }) {
   return (
     <>
       <Button label="Log a walk" icon="plus" variant="soft" onPress={() => router.push('/walks/new')} />
-      {unsent.filter((item) => item.refused).map((item) => (
-        <SettingsCard key={item.id} title="Not saved" icon="exclamationmark.triangle.fill">
-          {row(item.write.walk)}
-          <ErrorText>{item.refused}</ErrorText>
-          <Button label="Remove from this phone" variant="danger" onPress={() => discard(item.id)} />
+      {unsent.map(({ id, write, refused }) => refused && 'walk' in write ? (
+        <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
+          {row(write.walk)}
+          <ErrorText>{refused}</ErrorText>
+          <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
         </SettingsCard>
-      ))}
+      ) : null)}
       {walkers.length > 1 ? (
         <View style={styles.chips}>
           <Chip label="All" selected={petId === null} onPress={() => setPetId(null)} />
@@ -83,7 +84,7 @@ function History({ home }: { home: Home }) {
         {walks.slice(0, count).map((walk) => (
           <View key={walk.id}>
             {row(walk)}
-            {unsent.some((item) => !item.refused && item.write.walk.id === walk.id) ? (
+            {unsent.some((item) => !item.refused && loggedId(item.write) === walk.id) ? (
               <Text variant="caption" color="accent">On this phone, waiting to be sent</Text>
             ) : null}
           </View>
@@ -108,7 +109,7 @@ function WalkRow({ walk, pets, walker }: { walk: Walk; pets: Pet[]; walker: stri
       <Text>{walk.pets.map(({ petId }) => nameOf(petId)).join(', ')}</Text>
       <Text variant="caption" color="textMuted">
         {[
-          new Date(walk.startedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
+          momentOf(walk.startedAt),
           formatMinutes(walkMinutes(walk)),
           walk.distance && formatDistance(walk.distance),
           walker,

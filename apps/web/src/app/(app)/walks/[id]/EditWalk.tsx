@@ -1,7 +1,7 @@
 'use client';
 
 import { walkFields, type Walk } from '@oevpets/core';
-import { useWalks, useWriteWalk } from '@oevpets/data';
+import { useWalks, useWriteLog } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
 import { Button, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
@@ -24,7 +24,7 @@ export function EditWalk({ id }: { id: string }) {
 
 function Edit({ walk }: { walk: Walk }) {
   const router = useRouter();
-  const write = useWriteWalk();
+  const write = useWriteLog(() => router.replace('/walks'));
   const [asking, setAsking] = useState(false);
   return (
     <>
@@ -38,7 +38,7 @@ function Edit({ walk }: { walk: Walk }) {
         confirmLabel="Delete"
         destructive
         loading={write.isPending}
-        onConfirm={() => write.mutate({ type: 'delete', walk }, { onSuccess: () => router.replace('/walks') })}
+        onConfirm={() => write.mutate({ type: 'delete', walk })}
         onCancel={() => setAsking(false)}
       />
     </>

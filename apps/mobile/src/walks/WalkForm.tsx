@@ -1,16 +1,16 @@
 import type { WalkFields } from '@oevpets/core';
 import { useWalkForm, type Home } from '@oevpets/data';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
-import { Button, Chip, minTouch, Segmented, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Chip, Segmented, spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
+import { ChipGroup } from '@/ui/ChipGroup';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
+import { MomentField } from '@/ui/MomentField';
 
 export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; isNew: boolean; home: Home; onSaved: () => void }) {
   const router = useRouter();
-  const { colors, scheme } = useTheme();
   const { walk, errors, edit, ...form } = useWalkForm({ start, isNew, home, onSaved });
   return (
     <>
@@ -41,33 +41,21 @@ export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; i
         {form.pets.length === 0 ? <Text color="textMuted">No pet in this household goes for walks.</Text> : null}
         <ErrorText>{errors.pets}</ErrorText>
       </View>
-      <View>
-        <View style={styles.row}>
-          <Text style={styles.grow}>Started</Text>
-          <DateTimePicker
-            accessibilityLabel="Started"
-            mode="datetime"
-            display="compact"
-            value={new Date(walk.startedAt)}
-            maximumDate={new Date()}
-            onValueChange={(_, date) => edit({ startedAt: date.toISOString() })}
-            accentColor={colors.accentText}
-            themeVariant={scheme}
-          />
-        </View>
-        <ErrorText>{errors.startedAt}</ErrorText>
-      </View>
+      <MomentField
+        label="Started"
+        value={new Date(walk.startedAt)}
+        onChange={(date) => edit({ startedAt: date.toISOString() })}
+        error={errors.startedAt}
+      />
       <Field label="Minutes" keyboardType="number-pad" value={walk.minutes} onChangeText={(minutes) => edit({ minutes })} error={errors.minutes} />
       <Field label="Distance (km)" keyboardType="decimal-pad" value={walk.distance} onChangeText={(distance) => edit({ distance })} note="Leave empty when you do not know." error={errors.distance} />
       {form.people.length > 1 ? (
-        <View style={styles.group}>
-          <Text variant="caption" color="textMuted">Walked by</Text>
-          <View style={styles.chips}>
-            {form.people.map(({ userId, displayName }) => (
-              <Chip key={userId} label={displayName} selected={walk.walkerId === userId} onPress={() => edit({ walkerId: userId })} />
-            ))}
-          </View>
-        </View>
+        <ChipGroup
+          label="Walked by"
+          options={form.people.map(({ userId, displayName }) => ({ id: userId, name: displayName }))}
+          value={walk.walkerId}
+          onChange={(walkerId) => edit({ walkerId })}
+        />
       ) : null}
       <Field label="Note" autoCapitalize="sentences" autoCorrect spellCheck multiline value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
       <ErrorText>{form.problem}</ErrorText>
@@ -80,6 +68,4 @@ export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; i
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
-  grow: { flex: 1 },
 });

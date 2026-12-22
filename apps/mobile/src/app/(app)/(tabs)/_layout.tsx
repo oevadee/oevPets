@@ -13,6 +13,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf="figure.walk" />
         <NativeTabs.Trigger.Label>Walks</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="food">
+        <NativeTabs.Trigger.Icon sf="fork.knife" />
+        <NativeTabs.Trigger.Label>Food</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="pets">
         <NativeTabs.Trigger.Icon sf="pawprint.fill" />
         <NativeTabs.Trigger.Label>Pets</NativeTabs.Trigger.Label>

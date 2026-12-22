@@ -1,5 +1,5 @@
 import { walkFields, type Walk } from '@oevpets/core';
-import { useWalks, useWriteWalk } from '@oevpets/data';
+import { useWalks, useWriteLog } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, EmptyState, Screen, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
@@ -27,13 +27,13 @@ export default function EditWalkScreen() {
 
 function Edit({ walk }: { walk: Walk }) {
   const router = useRouter();
-  const write = useWriteWalk();
+  const write = useWriteLog(() => router.back());
   const [start] = useState(() => walkFields(walk));
 
   const ask = () =>
     Alert.alert('Delete this walk?', 'It will no longer count in the stats.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => write.mutate({ type: 'delete', walk }, { onSuccess: () => router.back() }) },
+      { text: 'Delete', style: 'destructive', onPress: () => write.mutate({ type: 'delete', walk }) },
     ]);
 
   return (

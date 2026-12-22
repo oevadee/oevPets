@@ -24,7 +24,7 @@ body { margin: 0; }
 .people { display: grid; gap: var(--oev-spacing-md); margin-block: var(--oev-spacing-md); }
 .code { color: var(--oev-text); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; user-select: all; }
 
-.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--oev-spacing-md); }
+.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--oev-spacing-md); }
 .pet-card {
   display: flex; align-items: center; gap: var(--oev-spacing-md); padding: var(--oev-spacing-md);
   background: var(--oev-surface); border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg);
@@ -53,3 +53,10 @@ body { margin: 0; }
 .chart-table th, .chart-table td { padding: var(--oev-spacing-xs) 0; text-align: right; font-weight: 400; }
 .chart-table th:first-child { text-align: left; }
 summary { cursor: pointer; }
+
+.pet-today { padding: var(--oev-spacing-md); background: var(--oev-surface); border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg); }
+.pet-head { display: flex; align-items: center; gap: var(--oev-spacing-md); color: var(--oev-text); text-decoration: none; }
+.pet-head:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; border-radius: var(--oev-radius-sm); }
+.meals { display: grid; gap: var(--oev-spacing-sm); list-style: none; margin: var(--oev-spacing-md) 0 0; padding: var(--oev-spacing-sm) 0 0; border-top: 1px solid var(--oev-line); }
+.meals .oev-note { display: block; }
+.stack a:not([class]) { color: var(--oev-accent-text); }

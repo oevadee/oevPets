@@ -27,3 +27,8 @@ export {
   byWalker, describeTotals, formatMetric, metricNames, ofPet, STATS_WEEKS, totals, walkDay, weekly,
   type Metric, type Totals, type Week,
 } from './walkStats';
+export {
+  checkFoodName, createFoods, feedAsPlanned, formatGrams, lastsUntil, mealsOf, parseGrams, readFeeding, withFed, withFeedings,
+  type Feeding, type FeedingErrors, type FeedingFields, type FeedingWrite, type Food, type FoodDraft, type Foods, type Meal,
+  type Plan, type StockKind,
+} from './food';
