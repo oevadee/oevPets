@@ -5,7 +5,119 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "household_invites": {
+                  Row: {
+                    "code": string,"created_by": string | null,"expires_at": string,"household_id": string,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_by"?: string | null,"expires_at"?: string,"household_id": string,"used_at"?: string | null
+                  }
+                  Update: {
+                    "code"?: string,"created_by"?: string | null,"expires_at"?: string,"household_id"?: string,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "household_invites_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "household_invites_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"household_members": {
+                  Row: {
+                    "household_id": string,"joined_at": string,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "household_id": string,"joined_at"?: string,"role"?: string,"user_id": string
+                  }
+                  Update: {
+                    "household_id"?: string,"joined_at"?: string,"role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "household_members_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "household_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"households": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"time_zone": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"time_zone": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"time_zone"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pet_measurements": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"household_id": string,"id": string,"kind": string,"measured_on": string,"pet_id": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"household_id": string,"id"?: string,"kind": string,"measured_on": string,"pet_id": string,"value": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"household_id"?: string,"id"?: string,"kind"?: string,"measured_on"?: string,"pet_id"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pet_measurements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "pet_measurements_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"pets": {
+                  Row: {
+                    "allergies": string,"archived_at": string | null,"birth_date": string | null,"birth_date_estimated": boolean,"breed": string,"created_at": string,"household_id": string,"id": string,"modules": NonNullable<Json>,"name": string,"photo_path": string | null,"species": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allergies"?: string,"archived_at"?: string | null,"birth_date"?: string | null,"birth_date_estimated"?: boolean,"breed"?: string,"created_at"?: string,"household_id": string,"id"?: string,"modules"?: NonNullable<Json>,"name": string,"photo_path"?: string | null,"species": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "allergies"?: string,"archived_at"?: string | null,"birth_date"?: string | null,"birth_date_estimated"?: boolean,"breed"?: string,"created_at"?: string,"household_id"?: string,"id"?: string,"modules"?: NonNullable<Json>,"name"?: string,"photo_path"?: string | null,"species"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pets_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"updated_at": string,"user_id": string,"username": string
                   }
@@ -25,7 +137,21 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "save_profile":
+            "create_household":
+{ Args: { "p_id": string,"p_name": string,"p_time_zone": string }; Returns: undefined
+                           },
+"create_invite":
+{ Args: { "p_household": string }; Returns: {
+              "code": string,"expires_at": string
+            }[]
+                           },
+"join_household":
+{ Args: { "p_code": string }; Returns: string
+                           },
+"remove_from_household":
+{ Args: { "p_household": string,"p_user": string }; Returns: string
+                           },
+"save_profile":
 { Args: { "p_display_name": string,"p_username": string }; Returns: string
                            }
           }

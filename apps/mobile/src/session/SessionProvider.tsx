@@ -38,7 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async (id: string): Promise<SessionState> => {
     try {
-      const profile = await account.profile();
+      const profile = await account.profile(id);
       if (!profile) return { status: 'needs-profile' };
       Storage.setItemSync(profileKey(id), JSON.stringify(profile));
       return { status: 'ready', profile };

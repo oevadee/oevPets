@@ -1,21 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-/** Different on each run, so that the tests need no clean database. */
-const unique = () => Math.random().toString(36).slice(2, 10);
-
-async function createAccount(page: Page, email: string) {
-  await page.goto('/sign-in');
-  await page.getByRole('radio', { name: 'Create account' }).check({ force: true });
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('correct horse');
-  await page.getByRole('button', { name: 'Create account' }).click();
-}
-
-async function chooseUsername(page: Page, name: string, username: string) {
-  await page.getByLabel('Name', { exact: true }).fill(name);
-  await page.getByLabel('Username').fill(username);
-  await page.getByRole('button', { name: 'Continue' }).click();
-}
+import { chooseUsername, createAccount, unique } from './people';
 
 test('a new person creates an account, signs out and comes back', async ({ page }) => {
   const id = unique();

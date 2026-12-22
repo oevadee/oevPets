@@ -42,9 +42,9 @@ test.each([
 });
 
 test('a profile that cannot be loaded is not a missing one', async () => {
-  expect(await answering(200, []).profile()).toBeNull();
-  await expect(answering(500, { code: 'XX000' }).profile()).rejects.toThrow();
-  await expect(answering(null).profile()).rejects.toThrow();
+  expect(await answering(200, []).profile('u1')).toBeNull();
+  await expect(answering(500, { code: 'XX000' }).profile('u1')).rejects.toThrow();
+  await expect(answering(null).profile('u1')).rejects.toThrow();
 });
 
 test('saving a profile passes on what the database says', async () => {

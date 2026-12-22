@@ -17,7 +17,13 @@
       "expo-sqlite",
       ["expo-build-properties", { "ios": { "deploymentTarget": "17.0" } }],
       ["expo-splash-screen", { "backgroundColor": "#0E0A1A" }],
-      ["expo-secure-store", { "faceIDPermission": false }]
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-image-picker", {
+        "photosPermission": "Choose a picture of your pet.",
+        "cameraPermission": false,
+        "microphonePermission": false
+      }],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true
