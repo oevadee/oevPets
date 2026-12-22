@@ -1,6 +1,8 @@
 import { AccentThemePicker, Button, Screen, Segmented, SettingsCard, spacing, Text, useTheme, type ThemePreference } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
+import { clearReminders } from '@/reminders/notifications';
+import { ReminderSettings } from '@/reminders/ReminderSettings';
 import { account } from '@/session/client';
 import { useProfile } from '@/session/SessionProvider';
 import { HouseholdSettings } from '@/ui/HouseholdSettings';
@@ -22,11 +24,12 @@ export default function SettingsScreen() {
         {profile ? <ProfileForm profile={profile} submitLabel="Save" /> : null}
       </SettingsCard>
       <HouseholdSettings />
+      {profile ? <ReminderSettings userId={profile.userId} /> : null}
       <SettingsCard title="Look" icon="paintpalette.fill">
         <AccentThemePicker />
         <Segmented label="Appearance" options={APPEARANCES} value={preference} onChange={setPreference} />
       </SettingsCard>
-      <Button label="Sign out" variant="secondary" onPress={() => void account.signOut()} />
+      <Button label="Sign out" variant="secondary" onPress={() => void clearReminders().finally(() => account.signOut())} />
     </Screen>
   );
 }
