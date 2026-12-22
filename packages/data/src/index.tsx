@@ -1,9 +1,10 @@
 'use client';
 
 import {
-  createFoods, createHouseholds, createOutbox, createPets, createWalks, STATS_WEEKS, withFed, withFeedings, withWrites,
-  type Client, type Feeding, type FeedingWrite, type Food, type FoodDraft, type Foods, type Household, type Households, type KeyValue, type Measurement, type Outbox, type Pet, type PetDraft,
-  type Pets, type Plan, type Profile, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite,
+  CloudError, createFoods, createHouseholds, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
+  withFed, withFeedings, withWrites,
+  type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type Food, type FoodDraft, type Foods, type Household, type Households, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
+  type Pets, type Plan, type Profile, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite,
 } from '@oevpets/core';
 import { focusManager, QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -13,11 +14,12 @@ import { keepCache, savedCache } from './keepCache';
 /** React hooks for the data of both apps: what is loaded, and what to load again after a change. */
 
 /** Something that was logged. On the iPhone it can wait for a connection. */
-export type LogWrite = WalkWrite | FeedingWrite;
+export type LogWrite = WalkWrite | FeedingWrite | DoseWrite;
 
 type Data = {
   foods: Foods;
   households: Households;
+  meds: Meds;
   pets: Pets;
   walks: Walks;
   profile: Profile;
@@ -72,7 +74,13 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
     // What is kept on the phone is not thrown away while no screen shows it.
     defaultOptions: { queries: { staleTime: 30_000, ...(storage && { gcTime: Infinity }) } },
   });
-  const api = { households: createHouseholds(client), pets: createPets(client), walks: createWalks(client), foods: createFoods(client) };
+  const api = {
+    households: createHouseholds(client),
+    pets: createPets(client),
+    walks: createWalks(client),
+    foods: createFoods(client),
+    meds: createMeds(client),
+  };
   if (storage) savedCache(queries, storage, userId);
   const outbox = storage
     ? createOutbox<LogWrite>({
@@ -85,18 +93,22 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
   return { queries, outbox, ...api };
 }
 
-const send = ({ walks, foods }: Pick<Data, 'walks' | 'foods'>, write: LogWrite): Promise<void> =>
-  'walk' in write ? walks.send(write) : foods.send(write);
+function send({ walks, foods, meds }: Pick<Data, 'walks' | 'foods' | 'meds'>, write: LogWrite): Promise<void> {
+  if (isWalk(write)) return walks.send(write);
+  return isDose(write) ? meds.send(write) : foods.send(write);
+}
 
 /** What to load again after a log. */
-const touchedBy = (write: LogWrite) => ('walk' in write ? [keys.walks] : [keys.feedings, keys.foods]);
+const touchedBy = (write: LogWrite) => (isWalk(write) ? [keys.walks] : isDose(write) ? [keys.doses] : [keys.feedings, keys.foods]);
 
 /** Puts a log that was sent into what is loaded, so that it does not vanish until that is loaded again. */
 function arrived(queries: QueryClient, write: LogWrite) {
   // An answer that is on its way may be from before this write.
   for (const queryKey of touchedBy(write)) void queries.cancelQueries({ queryKey });
-  if ('walk' in write) {
+  if (isWalk(write)) {
     queries.setQueryData<Walk[]>(keys.walks, (loaded) => loaded && withWrites(loaded, [write]));
+  } else if (isDose(write)) {
+    queries.setQueryData<Dose[]>(keys.doses, (loaded) => loaded && withDoses(loaded, [write]));
   } else {
     const before = queries.getQueryData<Feeding[]>(keys.feedings);
     queries.setQueryData<Food[]>(keys.foods, (loaded) => loaded && withFed(loaded, before ?? [], [write]));
@@ -122,6 +134,9 @@ const keys = {
   foods: ['foods'],
   plans: ['plans'],
   feedings: ['feedings'],
+  medicines: ['medicines'],
+  schedules: ['schedules'],
+  doses: ['doses'],
   measurements: (petId: string) => ['measurements', petId],
 };
 
@@ -180,7 +195,9 @@ function useChange<Input, Output>(
   });
 }
 
-const everything = () => [keys.households, keys.pets, keys.walks, keys.foods, keys.plans, keys.feedings];
+const everything = () => [
+  keys.households, keys.pets, keys.walks, keys.foods, keys.plans, keys.feedings, keys.medicines, keys.schedules, keys.doses,
+];
 
 export function useCreateHousehold() {
   const { households } = useData();
@@ -247,9 +264,11 @@ export function useUnsent(): readonly Waiting<LogWrite>[] {
 
 const isWalk = (write: LogWrite): write is WalkWrite => 'walk' in write;
 const isFeeding = (write: LogWrite): write is FeedingWrite => 'feeding' in write;
+const isDose = (write: LogWrite): write is DoseWrite => 'dose' in write;
 
-/** The id of the walk or feeding that a write is about. */
-export const loggedId = (write: LogWrite): string => (isWalk(write) ? write.walk.id : write.feeding.id);
+/** The id of the walk, feeding or dose that a write is about. */
+export const loggedId = (write: LogWrite): string =>
+  (isWalk(write) ? write.walk : isDose(write) ? write.dose : write.feeding).id;
 
 /** As far back as the stats go, newest first. With what is still waiting on this phone. */
 export function useWalks() {
@@ -362,6 +381,118 @@ export function useArchivePlan() {
   return useChange((id: string) => foods.archivePlan(id), () => [keys.plans]);
 }
 
+/** Of every pet, also those that are no longer given. */
+export function useMedicines() {
+  const { meds } = useData();
+  return useQuery<Medicine[]>({ queryKey: keys.medicines, queryFn: meds.medicines });
+}
+
+/** Of every medicine, also those that ended. */
+export function useSchedules() {
+  const { meds } = useData();
+  return useQuery<Schedule[]>({ queryKey: keys.schedules, queryFn: meds.schedules });
+}
+
+/** Newest first. With what is still waiting on this phone. */
+export function useDoses() {
+  const { meds } = useData();
+  const unsent = useUnsent();
+  const query = useQuery({ queryKey: keys.doses, queryFn: () => meds.doses(new Date(Date.now() - DOSE_DAYS * 86_400_000)) });
+  const data = useMemo(
+    () => query.data && withDoses(query.data, unsent.map(({ write }) => write).filter(isDose)),
+    [query.data, unsent],
+  );
+  return { ...query, data };
+}
+
+/** Longer than this, and somebody who holds a pill should not have to wait. */
+const PATIENCE = 8000;
+
+/** `logged` is done. `taken` was logged before, by the person with the name `by`, so nothing was. `offline` was not logged either. */
+export type Recorded = 'logged' | 'offline' | { taken: Dose; by: string | undefined };
+
+/**
+ * Logs a dose after asking the server whether somebody else already did. Only the iPhone gets `offline`. Once
+ * the person confirms it, the same dose goes through `useWriteLog`.
+ */
+export function useRecordDose() {
+  const { meds, outbox } = useData();
+  const queries = useQueryClient();
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: async (dose: Dose): Promise<Recorded> => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const slow = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new CloudError('save the dose', { message: 'No answer in time' })), PATIENCE);
+        });
+        const taken = await Promise.race([meds.record(dose), slow]);
+        if (taken) {
+          arrived(queries, { type: 'add', dose: taken });
+          // Whoever it was may have joined a moment ago.
+          await queries.invalidateQueries({ queryKey: keys.households });
+          const people = queries.getQueryData<Household[]>(keys.households)?.flatMap((household) => household.people);
+          return { taken, by: people?.find(({ userId }) => userId === taken.givenBy)?.displayName };
+        }
+      } catch (error) {
+        if (!outbox || !(error instanceof CloudError) || error.refused) throw error;
+        return 'offline';
+      } finally {
+        clearTimeout(timer);
+      }
+      arrived(queries, { type: 'add', dose });
+      return 'logged';
+    },
+  });
+}
+
+export function useAddMedicine() {
+  const { meds } = useData();
+  return useChange(
+    ({ medicine, schedule }: { medicine: Medicine; schedule: Omit<Schedule, 'createdAt'> }) => meds.add(medicine, schedule),
+    () => [keys.medicines, keys.schedules],
+  );
+}
+
+export function useChangeMedicine() {
+  const { meds } = useData();
+  return useChange((medicine: Medicine) => meds.change(medicine), () => [keys.medicines]);
+}
+
+/** `onDone` leaves the screen of the medicine. */
+export function useArchiveMedicine(onDone: () => void) {
+  const { meds } = useData();
+  return useChange((id: string) => meds.archive(id), () => [keys.medicines], onDone);
+}
+
+/** Adds a schedule, or puts it in the place of `old`. */
+export function useSaveSchedule(old: Schedule | null) {
+  const { meds } = useData();
+  return useChange(
+    (schedule: Omit<Schedule, 'createdAt'>) => (old ? meds.changeSchedule(old.id, schedule) : meds.addSchedule(schedule)),
+    () => [keys.schedules],
+  );
+}
+
+export function useEndSchedule() {
+  const { meds } = useData();
+  const zoneOf = useZoneOf();
+  return useChange(
+    (schedule: Schedule) => meds.endSchedule(schedule, dayIn(zoneOf(schedule.householdId), new Date())),
+    () => [keys.schedules],
+  );
+}
+
+/** The time, anew every half a minute, for screens on which a dose becomes due. */
+export function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
 /** The time zone that days follow in a household. */
 export function useZoneOf(): (householdId: string) => string {
   const { data } = useHouseholds();
@@ -370,3 +501,5 @@ export function useZoneOf(): (householdId: string) => string {
 }
 export { useWalkForm, type Home } from './useWalkForm';
 export { useFeedingForm } from './useFeedingForm';
+export { useDoseForm } from './useDoseForm';
+export { useMedicineForm, useScheduleForm, type ScheduleForm } from './useMedicineForm';

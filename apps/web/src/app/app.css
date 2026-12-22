@@ -20,6 +20,7 @@ body { margin: 0; }
 .row.end { align-items: flex-end; }
 .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .full { width: 100%; }
+.block { display: block; }
 .people, .pet-grid { list-style: none; margin: 0; padding: 0; }
 .people { display: grid; gap: var(--oev-spacing-md); margin-block: var(--oev-spacing-md); }
 .code { color: var(--oev-text); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; user-select: all; }

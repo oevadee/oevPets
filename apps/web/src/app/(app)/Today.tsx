@@ -4,11 +4,14 @@ import {
   dayIn, describePet, describeTotals, feedAsPlanned, formatGrams, hasModule, mealsOf, ofPet, totals, walkDay,
   type Feeding, type Pet,
 } from '@oevpets/core';
-import { useData, useFeedings, useFoods, useHouseholds, usePlans, useWalks, useWriteLog, useZoneOf } from '@oevpets/data';
+import {
+  useData, useDoses, useFeedings, useFoods, useHouseholds, useMedicines, usePlans, useSchedules, useWalks, useWriteLog, useZoneOf,
+} from '@oevpets/data';
 import Link from 'next/link';
 import { Button, buttonClass, Loading } from 'oev-design-system/web';
 
 import { timeOf } from '@/lib/dates';
+import { TodayMeds } from '@/ui/Meds';
 import { NoPets } from '@/ui/NoPets';
 import { PetPhoto } from '@/ui/PetPhoto';
 import { Problem } from '@/ui/Problem';
@@ -20,7 +23,7 @@ export function Today() {
 }
 
 function Pets({ pets }: { pets: Pet[] }) {
-  const loads = [useWalks(), useFoods(), usePlans(), useFeedings()];
+  const loads = [useWalks(), useFoods(), usePlans(), useFeedings(), useMedicines(), useSchedules(), useDoses()];
   const failed = loads.find((load) => load.isLoadingError);
   return (
     <>
@@ -67,6 +70,7 @@ function PetToday({ pet }: { pet: Pet }) {
           ) : <span className="oev-note">{describePet(pet, now)}</span>}
         </span>
       </Link>
+      <TodayMeds pet={pet} />
       <Meals pet={pet} today={now} />
     </>
   );

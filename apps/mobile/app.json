@@ -23,7 +23,8 @@
         "cameraPermission": false,
         "microphonePermission": false
       }],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      ["expo-notifications", { "enableRemoteNotifications": false }]
     ],
     "experiments": {
       "typedRoutes": true

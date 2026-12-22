@@ -3,7 +3,7 @@ export { createAccount, type Account, type Client, type SignInResult, type SignU
 export type { Database } from './database';
 export { checkEmail, checkPassword, MIN_PASSWORD, signInMessages, signUpMessages } from './credentials';
 export { checkDisplayName, checkUsername, cleanUsername, profileMessages, type Profile, type SaveProfileResult } from './profile';
-export { addDays, age, dayIn, isDay, mondayOf, today, type Day } from './dates';
+export { addDays, age, dayIn, isDay, momentIn, mondayOf, today, type Day } from './dates';
 export { CloudError } from './errors';
 export {
   checkHouseholdName, createHouseholds, formatCode, isOwner, joinMessages, LAST_OWNER,
@@ -32,3 +32,14 @@ export {
   type Feeding, type FeedingErrors, type FeedingFields, type FeedingWrite, type Food, type FoodDraft, type Foods, type Meal,
   type Plan, type StockKind,
 } from './food';
+export {
+  checkMedicine, createMeds, describeTaken, DOSE_DAYS, DOSE_NOTE, dosesOf, dosesToday, DOUBLE_DOSE, earliestChange, mayBeDouble,
+  OFFLINE_DOSE, readSchedule, VET_ADVICE, withDoses,
+  type Dose, type DoseState, type DoseWrite, type DueDose, type Medicine, type MedicineErrors, type Meds, type ScheduleErrors,
+  type ScheduleFields,
+} from './meds';
+export {
+  describeRepeat, lastDose, nextDose, plannedDoses,
+  type PlannedDose, type Repeat, type Schedule, type Slot,
+} from './medSchedule';
+export { MAX_REMINDERS, planReminders, type Reminder, type ReminderChoice, type ReminderInput } from './reminders';

@@ -5,6 +5,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { Reminders } from '@/reminders/Reminders';
 import { client } from '@/session/client';
 import { useProfile } from '@/session/SessionProvider';
 
@@ -32,7 +33,13 @@ export default function AppLayout() {
         <Stack.Screen name="food/new" options={{ title: 'Add a food', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="feedings/new" options={{ title: 'Log food', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="feedings/[id]" options={{ title: 'Edit feeding', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="meds/new" options={{ title: 'Add a medicine', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="meds/[id]/index" options={{ title: '' }} />
+        <Stack.Screen name="meds/[id]/schedule" options={{ title: 'Schedule', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="doses/new" options={{ title: 'Log a dose', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="doses/[id]" options={{ title: 'Edit dose', presentation: 'modal', gestureEnabled: false }} />
       </Stack>
+      <Reminders />
     </DataProvider>
   );
 }
