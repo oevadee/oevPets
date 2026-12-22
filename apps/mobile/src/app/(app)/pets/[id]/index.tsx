@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Meals } from '@/food/Meals';
+import { Medicines } from '@/meds/Medicines';
 import { choosePhoto } from '@/photo/choosePhoto';
 import { PetPhoto } from '@/ui/Avatar';
 import { ErrorText } from '@/ui/ErrorText';
@@ -39,6 +40,7 @@ function Details({ pet }: { pet: Pet }) {
           <Text>{pet.allergies}</Text>
         </SettingsCard>
       ) : null}
+      <Medicines pet={pet} />
       <Meals pet={pet} />
       <Measurements pet={pet} />
     </>

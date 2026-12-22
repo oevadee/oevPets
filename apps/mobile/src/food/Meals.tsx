@@ -5,6 +5,7 @@ import { Button, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { clockOf, fromClock } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
@@ -45,7 +46,7 @@ function MealForm({ pet, foods }: { pet: Pet; foods: Food[] }) {
   const { newId } = useData();
   const add = useAddPlan();
   const [foodId, setFoodId] = useState(foods.length === 1 ? foods[0]!.id : null);
-  const [at, setAt] = useState(() => new Date(2000, 0, 1, 8));
+  const [at, setAt] = useState(() => fromClock('08:00'));
   const [text, setText] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -54,9 +55,8 @@ function MealForm({ pet, foods }: { pet: Pet; foods: Food[] }) {
     if (!foodId) return setProblem('Choose a food.');
     if (grams === null) return setProblem('Enter whole grams, up to 10000.');
     setProblem(null);
-    const two = (value: number) => String(value).padStart(2, '0');
     add.mutate(
-      { id: newId(), householdId: pet.householdId, petId: pet.id, foodId, at: `${two(at.getHours())}:${two(at.getMinutes())}`, grams },
+      { id: newId(), householdId: pet.householdId, petId: pet.id, foodId, at: clockOf(at), grams },
       { onSuccess: () => setText('') },
     );
   }

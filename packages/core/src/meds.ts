@@ -102,6 +102,13 @@ export function mayBeDouble(dose: Dose, doses: readonly Dose[]): boolean {
     && doses.some((other) => other.id !== dose.id && other.status === 'given' && isSlot(dose.slot!, other.slot));
 }
 
+/** `Already given by Ben at 08:02.` Each app writes the time its own way. */
+export const describeTaken = (dose: Dose, name: string | undefined, time: string): string =>
+  `Already ${dose.status}${name ? ` by ${name}` : ''} at ${time}.`;
+/** Before a dose is logged without asking the server. */
+export const OFFLINE_DOSE = 'Somebody else may already have given it, and this phone cannot check.';
+export const DOUBLE_DOSE = 'Possibly given twice. Contact your vet.';
+
 /** What the form of a schedule holds: numbers as they were typed. */
 export type ScheduleFields = Omit<Schedule, 'every' | 'createdAt'> & { every: string };
 export type ScheduleErrors = { dose?: string; every?: string; times?: string; startsOn?: string; endsOn?: string };

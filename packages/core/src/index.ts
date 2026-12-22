@@ -33,7 +33,8 @@ export {
   type Plan, type StockKind,
 } from './food';
 export {
-  checkMedicine, createMeds, DOSE_DAYS, DOSE_NOTE, dosesOf, dosesToday, earliestChange, mayBeDouble, readSchedule, VET_ADVICE, withDoses,
+  checkMedicine, createMeds, describeTaken, DOSE_DAYS, DOSE_NOTE, dosesOf, dosesToday, DOUBLE_DOSE, earliestChange, mayBeDouble,
+  OFFLINE_DOSE, readSchedule, VET_ADVICE, withDoses,
   type Dose, type DoseState, type DoseWrite, type DueDose, type Medicine, type MedicineErrors, type Meds, type ScheduleErrors,
   type ScheduleFields,
 } from './meds';
