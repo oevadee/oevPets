@@ -1,6 +1,7 @@
 import { DataProvider, setAppActive } from '@oevpets/data';
 import { randomUUID } from 'expo-crypto';
 import { Stack } from 'expo-router';
+import Storage from 'expo-sqlite/kv-store';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -18,13 +19,15 @@ export default function AppLayout() {
 
   if (!profile) return null; // Signing out right now.
   return (
-    <DataProvider client={client} profile={profile} newId={randomUUID}>
+    <DataProvider client={client} profile={profile} newId={randomUUID} storage={Storage}>
       <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Pets' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'oevPets' }} />
         <Stack.Screen name="pets/[id]/index" options={{ title: '' }} />
         {/* No swipe to close: it would lose what was typed. The forms have a Cancel button. */}
         <Stack.Screen name="pets/new" options={{ title: 'Add a pet', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="pets/[id]/edit" options={{ title: 'Edit pet', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="walks/new" options={{ title: 'Log a walk', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="walks/[id]" options={{ title: 'Edit walk', presentation: 'modal', gestureEnabled: false }} />
       </Stack>
     </DataProvider>
   );
