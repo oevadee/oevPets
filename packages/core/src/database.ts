@@ -113,6 +113,38 @@ isOneToOne: false
       referencedColumns: ["household_id","id"]
     }
                   ]
+                },"fit_checks": {
+                  Row: {
+                    "checked_on": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"household_id": string,"id": string,"item_id": string,"pet_id": string,"result": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_on": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"household_id": string,"id": string,"item_id": string,"pet_id": string,"result": string
+                  }
+                  Update: {
+                    "checked_on"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"household_id"?: string,"id"?: string,"item_id"?: string,"pet_id"?: string,"result"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fit_checks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "fit_checks_household_id_item_id_fkey"
+      columns: ["household_id","item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "fit_checks_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
                 },"food_stock": {
                   Row: {
                     "created_at": string,"created_by": string | null,"food_id": string,"grams": number,"household_id": string,"id": string,"kind": string
@@ -230,6 +262,52 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"item_pets": {
+                  Row: {
+                    "household_id": string,"item_id": string,"pet_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "household_id": string,"item_id": string,"pet_id": string
+                  }
+                  Update: {
+                    "household_id"?: string,"item_id"?: string,"pet_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "item_pets_household_id_item_id_fkey"
+      columns: ["household_id","item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "item_pets_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"items": {
+                  Row: {
+                    "created_at": string,"fit_days": number | null,"gear_type": string | null,"household_id": string,"id": string,"kind": string,"material": string,"name": string,"photo_path": string | null,"retired_at": string | null,"size": string,"updated_at": string,"wash_days": number | null,"washable": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"fit_days"?: number | null,"gear_type"?: string | null,"household_id": string,"id": string,"kind": string,"material"?: string,"name": string,"photo_path"?: string | null,"retired_at"?: string | null,"size"?: string,"updated_at"?: string,"wash_days"?: number | null,"washable": boolean
+                  }
+                  Update: {
+                    "created_at"?: string,"fit_days"?: number | null,"gear_type"?: string | null,"household_id"?: string,"id"?: string,"kind"?: string,"material"?: string,"name"?: string,"photo_path"?: string | null,"retired_at"?: string | null,"size"?: string,"updated_at"?: string,"wash_days"?: number | null,"washable"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"med_schedules": {
                   Row: {
@@ -383,6 +461,58 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"wash_items": {
+                  Row: {
+                    "household_id": string,"item_id": string,"wash_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "household_id": string,"item_id": string,"wash_id": string
+                  }
+                  Update: {
+                    "household_id"?: string,"item_id"?: string,"wash_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wash_items_household_id_item_id_fkey"
+      columns: ["household_id","item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "wash_items_household_id_wash_id_fkey"
+      columns: ["household_id","wash_id"]
+isOneToOne: false
+      referencedRelation: "washes"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"washes": {
+                  Row: {
+                    "created_at": string,"deleted_at": string | null,"household_id": string,"id": string,"washed_by": string | null,"washed_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deleted_at"?: string | null,"household_id": string,"id": string,"washed_by"?: string | null,"washed_on": string
+                  }
+                  Update: {
+                    "created_at"?: string,"deleted_at"?: string | null,"household_id"?: string,"id"?: string,"washed_by"?: string | null,"washed_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "washes_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "washes_washed_by_fkey"
+      columns: ["washed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -423,6 +553,9 @@ isOneToOne: false
 "delete_walk":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"delete_wash":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "join_household":
 { Args: { "p_code": string }; Returns: string
                            },
@@ -454,11 +587,17 @@ isOneToOne: false
 "save_feeding":
 { Args: { "p_fed_at": string,"p_fed_by": string,"p_food": string,"p_grams": number,"p_household": string,"p_id": string,"p_new": boolean,"p_pet": string,"p_plan": string,"p_plan_day": string }; Returns: undefined
                            },
+"save_item":
+{ Args: { "p_fit_days": number,"p_gear_type": string,"p_household": string,"p_id": string,"p_kind": string,"p_material": string,"p_name": string,"p_new": boolean,"p_pets": (string)[],"p_size": string,"p_wash_days": number,"p_washable": boolean }; Returns: undefined
+                           },
 "save_profile":
 { Args: { "p_display_name": string,"p_username": string }; Returns: string
                            },
 "save_walk":
 { Args: { "p_distance_m": number,"p_ended_at": string,"p_household": string,"p_id": string,"p_new": boolean,"p_note": string,"p_pets": Json,"p_started_at": string,"p_walker": string }; Returns: undefined
+                           },
+"save_wash":
+{ Args: { "p_household": string,"p_id": string,"p_items": (string)[],"p_washed_by": string,"p_washed_on": string }; Returns: undefined
                            }
           }
           Enums: {
