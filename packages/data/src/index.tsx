@@ -1,10 +1,10 @@
 'use client';
 
 import {
-  CloudError, createFoods, createHouseholds, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
-  withFed, withFeedings, withWrites,
-  type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type Food, type FoodDraft, type Foods, type Household, type Households, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
-  type Pets, type Plan, type Profile, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite,
+  CloudError, createFoods, createHouseholds, createItems, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
+  withFed, withFeedings, withWashes, withWrites,
+  type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
+  type Pets, type Plan, type Profile, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite, type Wash, type WashWrite,
 } from '@oevpets/core';
 import { focusManager, QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -14,11 +14,12 @@ import { keepCache, savedCache } from './keepCache';
 /** React hooks for the data of both apps: what is loaded, and what to load again after a change. */
 
 /** Something that was logged. On the iPhone it can wait for a connection. */
-export type LogWrite = WalkWrite | FeedingWrite | DoseWrite;
+export type LogWrite = WalkWrite | FeedingWrite | DoseWrite | WashWrite;
 
 type Data = {
   foods: Foods;
   households: Households;
+  items: Items;
   meds: Meds;
   pets: Pets;
   walks: Walks;
@@ -80,6 +81,7 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
     walks: createWalks(client),
     foods: createFoods(client),
     meds: createMeds(client),
+    items: createItems(client),
   };
   if (storage) savedCache(queries, storage, userId);
   const outbox = storage
@@ -93,13 +95,15 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
   return { queries, outbox, ...api };
 }
 
-function send({ walks, foods, meds }: Pick<Data, 'walks' | 'foods' | 'meds'>, write: LogWrite): Promise<void> {
+function send({ walks, foods, meds, items }: Pick<Data, 'walks' | 'foods' | 'meds' | 'items'>, write: LogWrite): Promise<void> {
   if (isWalk(write)) return walks.send(write);
+  if (isWash(write)) return items.send(write);
   return isDose(write) ? meds.send(write) : foods.send(write);
 }
 
 /** What to load again after a log. */
-const touchedBy = (write: LogWrite) => (isWalk(write) ? [keys.walks] : isDose(write) ? [keys.doses] : [keys.feedings, keys.foods]);
+const touchedBy = (write: LogWrite) =>
+  (isWalk(write) ? [keys.walks] : isDose(write) ? [keys.doses] : isWash(write) ? [keys.washes] : [keys.feedings, keys.foods]);
 
 /** Puts a log that was sent into what is loaded, so that it does not vanish until that is loaded again. */
 function arrived(queries: QueryClient, write: LogWrite) {
@@ -109,6 +113,8 @@ function arrived(queries: QueryClient, write: LogWrite) {
     queries.setQueryData<Walk[]>(keys.walks, (loaded) => loaded && withWrites(loaded, [write]));
   } else if (isDose(write)) {
     queries.setQueryData<Dose[]>(keys.doses, (loaded) => loaded && withDoses(loaded, [write]));
+  } else if (isWash(write)) {
+    queries.setQueryData<Wash[]>(keys.washes, (loaded) => loaded && withWashes(loaded, [write]));
   } else {
     const before = queries.getQueryData<Feeding[]>(keys.feedings);
     queries.setQueryData<Food[]>(keys.foods, (loaded) => loaded && withFed(loaded, before ?? [], [write]));
@@ -137,6 +143,9 @@ const keys = {
   medicines: ['medicines'],
   schedules: ['schedules'],
   doses: ['doses'],
+  items: ['items'],
+  washes: ['washes'],
+  fitChecks: ['fitChecks'],
   measurements: (petId: string) => ['measurements', petId],
 };
 
@@ -197,6 +206,7 @@ function useChange<Input, Output>(
 
 const everything = () => [
   keys.households, keys.pets, keys.walks, keys.foods, keys.plans, keys.feedings, keys.medicines, keys.schedules, keys.doses,
+  keys.items, keys.washes, keys.fitChecks,
 ];
 
 export function useCreateHousehold() {
@@ -265,10 +275,11 @@ export function useUnsent(): readonly Waiting<LogWrite>[] {
 const isWalk = (write: LogWrite): write is WalkWrite => 'walk' in write;
 const isFeeding = (write: LogWrite): write is FeedingWrite => 'feeding' in write;
 const isDose = (write: LogWrite): write is DoseWrite => 'dose' in write;
+const isWash = (write: LogWrite): write is WashWrite => 'wash' in write;
 
-/** The id of the walk, feeding or dose that a write is about. */
+/** The id of the walk, feeding, dose or wash that a write is about. */
 export const loggedId = (write: LogWrite): string =>
-  (isWalk(write) ? write.walk : isDose(write) ? write.dose : write.feeding).id;
+  (isWalk(write) ? write.walk : isDose(write) ? write.dose : isWash(write) ? write.wash : write.feeding).id;
 
 /** As far back as the stats go, newest first. With what is still waiting on this phone. */
 export function useWalks() {
@@ -483,6 +494,75 @@ export function useEndSchedule() {
   );
 }
 
+/** Toys, gear and bedding, by name. Also the retired ones. */
+export function useItems() {
+  const { items } = useData();
+  return useQuery<Item[]>({ queryKey: keys.items, queryFn: items.list });
+}
+
+/** Newest first. With what is still waiting on this phone. */
+export function useWashes() {
+  const { items } = useData();
+  const unsent = useUnsent();
+  const query = useQuery({ queryKey: keys.washes, queryFn: items.washes });
+  const data = useMemo(
+    () => query.data && withWashes(query.data, unsent.map(({ write }) => write).filter(isWash)),
+    [query.data, unsent],
+  );
+  return { ...query, data };
+}
+
+/** Of every item, newest first. */
+export function useFitChecks() {
+  const { items } = useData();
+  return useQuery<FitCheck[]>({ queryKey: keys.fitChecks, queryFn: items.fitChecks });
+}
+
+/** Logs a wash for everything in it, once for each household. */
+export function useWash() {
+  const { profile, newId } = useData();
+  const write = useWriteLog();
+  return {
+    ...write,
+    wash: async (items: readonly Item[], washedOn: (householdId: string) => string) => {
+      for (const householdId of new Set(items.map((item) => item.householdId))) {
+        await write.mutateAsync({
+          type: 'add',
+          wash: {
+            id: newId(), householdId, washedOn: washedOn(householdId), washedBy: profile.userId,
+            itemIds: items.filter((item) => item.householdId === householdId).map(({ id }) => id),
+          },
+        });
+      }
+    },
+  };
+}
+
+export function useSaveItem(isNew: boolean) {
+  const { items } = useData();
+  return useChange((item: Item) => items.save(item, isNew), () => [keys.items]);
+}
+
+export function useRetireItem() {
+  const { items } = useData();
+  return useChange(({ id, retired }: Pick<Item, 'id' | 'retired'>) => items.retire(id, retired), () => [keys.items]);
+}
+
+export function useSetItemPhoto() {
+  const { items, newId } = useData();
+  return useChange(({ item, jpeg }: { item: Item; jpeg: Blob | ArrayBuffer }) => items.setPhoto(item, newId(), jpeg), () => [keys.items]);
+}
+
+export function useCheckFit() {
+  const { items } = useData();
+  return useChange((check: FitCheck) => items.checkFit(check), () => [keys.fitChecks]);
+}
+
+export function useDeleteFitCheck() {
+  const { items } = useData();
+  return useChange((id: string) => items.deleteFitCheck(id), () => [keys.fitChecks]);
+}
+
 /** The time, anew every half a minute, for screens on which a dose becomes due. */
 export function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
@@ -503,3 +583,4 @@ export { useWalkForm, type Home } from './useWalkForm';
 export { useFeedingForm } from './useFeedingForm';
 export { useDoseForm } from './useDoseForm';
 export { useMedicineForm, useScheduleForm, type ScheduleForm } from './useMedicineForm';
+export { useItemForm } from './useItemForm';
