@@ -1,4 +1,4 @@
-import type { Pet } from '@oevpets/core';
+import type { Item, Pet } from '@oevpets/core';
 import { usePhotoUrl } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { Text } from 'oev-design-system/native';
@@ -34,9 +34,9 @@ export function Avatar({ name, seed, picture, size = 40 }: AvatarProps) {
   );
 }
 
-export function PetPhoto({ pet, size }: { pet: Pet; size: number }) {
-  const url = usePhotoUrl(pet.photoPath);
-  return <Avatar name={pet.name} seed={pet.id} size={size} picture={url && pet.photoPath ? { url, key: pet.photoPath } : null} />;
+export function Photo({ of, size }: { of: Pet | Item; size: number }) {
+  const url = usePhotoUrl(of.photoPath);
+  return <Avatar name={of.name} seed={of.id} size={size} picture={url && of.photoPath ? { url, key: of.photoPath } : null} />;
 }
 
 const styles = StyleSheet.create({

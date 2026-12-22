@@ -36,7 +36,8 @@ export function ReminderSettings({ userId }: { userId: string }) {
     <SettingsCard title="Reminders on this iPhone" icon="bell.fill">
       <SwitchRow label="Meds" value={choice.meds} onChange={(meds) => change({ meds })} />
       <SwitchRow label="Meals" value={choice.meals} onChange={(meals) => change({ meals })} />
-      {allowed === false && (choice.meds || choice.meals) ? <NotAllowed /> : (
+      <SwitchRow label="Washing and fit checks" value={choice.things} onChange={(things) => change({ things })} />
+      {allowed === false && Object.values(choice).some(Boolean) ? <NotAllowed /> : (
         <Text variant="caption" color="textMuted">
           They are planned for two weeks each time you open the app. Do not rely on them alone for a dose that matters.
         </Text>

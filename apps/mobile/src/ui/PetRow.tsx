@@ -4,7 +4,7 @@ import { radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { PetPhoto } from './Avatar';
+import { Photo } from './Avatar';
 
 /** A pet with something about it below its name. Opens the pet. `children` go below, on the same card. */
 export function PetRow({ pet, lines, children }: { pet: Pet; lines: string[]; children?: ReactNode }) {
@@ -18,7 +18,7 @@ export function PetRow({ pet, lines, children }: { pet: Pet; lines: string[]; ch
         onPress={() => router.push(`/pets/${pet.id}`)}
         style={({ pressed }) => [styles.pet, { opacity: pressed ? 0.7 : 1 }]}
       >
-        <PetPhoto pet={pet} size={64} />
+        <Photo of={pet} size={64} />
         <View style={styles.words}>
           <Text variant="heading">{pet.name}</Text>
           {lines.map((line) => <Text key={line} variant="caption" color="textMuted">{line}</Text>)}

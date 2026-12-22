@@ -1,4 +1,4 @@
-import { AccentThemePicker, Button, Screen, Segmented, SettingsCard, spacing, Text, useTheme, type ThemePreference } from 'oev-design-system/native';
+import { AccentThemePicker, Button, Screen, Segmented, SettingsCard, spacing, useTheme, type ThemePreference } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import { clearReminders } from '@/reminders/notifications';
@@ -19,7 +19,6 @@ export default function SettingsScreen() {
   const { preference, setPreference } = useTheme();
   return (
     <Screen scroll style={styles.screen}>
-      <Text variant="title">Settings</Text>
       <SettingsCard title="Profile" icon="person.fill">
         {profile ? <ProfileForm profile={profile} submitLabel="Save" /> : null}
       </SettingsCard>

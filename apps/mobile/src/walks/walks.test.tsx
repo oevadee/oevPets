@@ -41,6 +41,7 @@ jest.mock('@oevpets/core', () => ({
   createWalks: () => mockWalks,
   createFoods: () => mockFoods,
   createMeds: () => ({ medicines: async () => [], schedules: async () => [], doses: async () => [] }),
+  createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
 const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;

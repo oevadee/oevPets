@@ -23,6 +23,7 @@ export default function AppLayout() {
     <DataProvider client={client} profile={profile} newId={randomUUID} storage={Storage}>
       <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'oevPets' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="pets/[id]/index" options={{ title: '' }} />
         {/* No swipe to close: it would lose what was typed. The forms have a Cancel button. */}
         <Stack.Screen name="pets/new" options={{ title: 'Add a pet', presentation: 'modal', gestureEnabled: false }} />
@@ -38,6 +39,10 @@ export default function AppLayout() {
         <Stack.Screen name="meds/[id]/schedule" options={{ title: 'Schedule', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="doses/new" options={{ title: 'Log a dose', presentation: 'modal', gestureEnabled: false }} />
         <Stack.Screen name="doses/[id]" options={{ title: 'Edit dose', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="things/[id]/index" options={{ title: '' }} />
+        <Stack.Screen name="things/new" options={{ title: 'Add a thing', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="things/[id]/edit" options={{ title: 'Edit', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="things/wash" options={{ title: 'Log a wash', presentation: 'modal', gestureEnabled: false }} />
       </Stack>
       <Reminders />
     </DataProvider>

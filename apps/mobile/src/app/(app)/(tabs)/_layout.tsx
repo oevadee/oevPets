@@ -21,9 +21,9 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf="pawprint.fill" />
         <NativeTabs.Trigger.Label>Pets</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="settings">
-        <NativeTabs.Trigger.Icon sf="gearshape.fill" />
-        <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="things">
+        <NativeTabs.Trigger.Icon sf="teddybear.fill" />
+        <NativeTabs.Trigger.Label>Things</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
