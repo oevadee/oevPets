@@ -2,6 +2,7 @@ import type { Client } from './account';
 import { age, isDay, type Day } from './dates';
 import { CloudError } from './errors';
 import type { MeasurementKind } from './measurements';
+import { photoUrl, sendPhoto } from './photos';
 import { speciesList, speciesOf, type ModuleChoices } from './species';
 
 export type Pet = {
@@ -51,7 +52,6 @@ export function checkPet({ name, birthDate, breed, allergies }: PetDraft, on: Da
   return errors;
 }
 
-const BUCKET = 'pet-photos';
 const COLUMNS = 'id, household_id, species, name, breed, birth_date, birth_date_estimated, allergies, modules, photo_path';
 
 export type Pets = ReturnType<typeof createPets>;
@@ -93,23 +93,10 @@ export function createPets(client: Client) {
       if (error) throw new CloudError('remove the pet', error);
     },
 
-    /** `photoId` makes each photo a new file, so that no cache shows the old one. */
-    async setPhoto(pet: Pet, photoId: string, jpeg: Blob | ArrayBuffer): Promise<void> {
-      const path = `${pet.householdId}/${pet.id}/${photoId}.jpg`;
-      const upload = await client.storage.from(BUCKET).upload(path, jpeg, { contentType: 'image/jpeg' });
-      if (upload.error) throw new CloudError('send the photo', upload.error);
-      const { error } = await client.from('pets').update({ photo_path: path }).eq('id', pet.id);
-      if (error) throw new CloudError('save the photo', error);
-      // Only tidying up. A file that stays behind does no harm.
-      if (pet.photoPath) await client.storage.from(BUCKET).remove([pet.photoPath]);
-    },
+    setPhoto: (pet: Pet, photoId: string, jpeg: Blob | ArrayBuffer): Promise<void> =>
+      sendPhoto(client, pet, photoId, jpeg, (photo_path) => client.from('pets').update({ photo_path }).eq('id', pet.id)),
 
-    /** A link that works for an hour, for people who may see the pet. */
-    async photoUrl(path: string): Promise<string> {
-      const { data, error } = await client.storage.from(BUCKET).createSignedUrl(path, 3600);
-      if (error) throw new CloudError('load the photo', error);
-      return data.signedUrl;
-    },
+    photoUrl: (path: string): Promise<string> => photoUrl(client, path),
 
     /** Newest first. */
     async measurements(petId: string): Promise<Measurement[]> {

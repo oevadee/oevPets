@@ -13,7 +13,7 @@ function subscribe(listener: () => void) {
 /** What this phone reminds of. Off until somebody turns it on, as each phone in a household is asked itself. */
 export function useReminderChoice(userId: string) {
   const saved = useSyncExternalStore(subscribe, () => Storage.getItemSync(keyOf(userId)));
-  const choice = useMemo<ReminderChoice>(() => ({ meds: false, meals: false, ...JSON.parse(saved ?? '{}') }), [saved]);
+  const choice = useMemo<ReminderChoice>(() => ({ meds: false, meals: false, things: false, ...JSON.parse(saved ?? '{}') }), [saved]);
   return {
     choice,
     choose: (change: Partial<ReminderChoice>) => {

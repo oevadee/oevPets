@@ -2,6 +2,7 @@ import { addDays, dayIn, momentIn } from './dates';
 import type { Feeding, Food, Plan } from './food';
 import { formatGrams } from './food';
 import type { Household } from './households';
+import { upkeepOf, type FitCheck, type Item, type Wash } from './items';
 import type { Dose, Medicine } from './meds';
 import { nextDose, plannedDoses, type Schedule } from './medSchedule';
 import type { Pet } from './pets';
@@ -17,21 +18,27 @@ export type ReminderInput = {
   foods: readonly Food[];
   plans: readonly Plan[];
   feedings: readonly Feeding[];
+  items: readonly Item[];
+  washes: readonly Wash[];
+  fitChecks: readonly FitCheck[];
 };
+
 /** What this phone reminds of. */
-export type ReminderChoice = { meds: boolean; meals: boolean };
+export type ReminderChoice = { meds: boolean; meals: boolean; things: boolean };
 
 /** iOS keeps the 64 that come soonest. One of them asks to open the app. */
 export const MAX_REMINDERS = 64;
 const DAYS_AHEAD = 14;
+/** When to say that something is to be washed or checked that day. */
+const THINGS_AT = '10:00';
 
 /**
- * The notifications for the coming two weeks. Meds take their places before meals. After that, or where the
+ * The notifications for the coming two weeks. Meds take their places first, then meals. After that, or where the
  * first one does not fit, the last one asks to open the app, which plans the next ones.
  */
 export function planReminders(input: ReminderInput, choice: ReminderChoice, now: Date): Reminder[] {
   const meds = choice.meds ? medReminders(input, now) : [];
-  const all = [...meds, ...(choice.meals ? mealReminders(input, now) : [])];
+  const all = [...meds, ...(choice.meals ? mealReminders(input, now) : []), ...(choice.things ? thingReminders(input, now) : [])];
   if (all.length === 0) return [];
   const kept = all.slice(0, MAX_REMINDERS - 1);
   const dropped = all.slice(MAX_REMINDERS - 1).map(({ at }) => at.getTime());
@@ -79,6 +86,21 @@ function mealReminders({ households, pets, foods, plans, feedings }: ReminderInp
     }
   }
   return lines.reminders('meals', 'Time to eat');
+}
+
+/** Only on the day itself. Today shows what waits for longer. */
+function thingReminders({ households, pets, items, washes, fitChecks }: ReminderInput, now: Date): Reminder[] {
+  const lines = new Lines();
+  for (const { id: householdId, timeZone } of households) {
+    const { washes: wash, fits } = upkeepOf(items.filter((item) => item.householdId === householdId), washes, fitChecks, pets, () => timeZone);
+    const add = (day: string, line: string) => {
+      const at = momentIn(timeZone, day, THINGS_AT);
+      if (at > now && day <= addDays(dayIn(timeZone, now), DAYS_AHEAD)) lines.add(at, line);
+    };
+    for (const { item, due } of wash) add(due, `Wash: ${item.name}`);
+    for (const { item, petId, due } of fits) add(due, `Check the fit: ${item.name}, ${pets.find(({ id }) => id === petId)!.name}`);
+  }
+  return lines.reminders('things', 'Toys and gear');
 }
 
 /** One notification for all that is due at the same moment. */

@@ -1,13 +1,16 @@
 import { dayIn, describePet, describeTotals, hasModule, ofPet, totals, walkDay, type Pet } from '@oevpets/core';
-import { useDoses, useFeedings, useFoods, useMedicines, useNow, usePlans, useSchedules, useWalks, useZoneOf } from '@oevpets/data';
+import {
+  useDoses, useFeedings, useFitChecks, useFoods, useItems, useMedicines, useNow, usePlans, useSchedules, useWalks, useWashes, useZoneOf,
+} from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Screen, spacing, Text } from 'oev-design-system/native';
-import { StyleSheet } from 'react-native';
+import { Button, IconButton, Screen, spacing, Text } from 'oev-design-system/native';
+import { StyleSheet, View } from 'react-native';
 
 import { timeOf } from '@/dates';
 import { TodayMeals } from '@/food/TodayMeals';
 import { RefusedDoses } from '@/meds/RefusedDoses';
 import { TodayMeds } from '@/meds/TodayMeds';
+import { TodayUpkeep } from '@/things/TodayUpkeep';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { PetRow } from '@/ui/PetRow';
@@ -17,12 +20,16 @@ import { WalkTimer } from '@/walks/WalkTimer';
 
 /** What every pet had today, and the walk that is going on. */
 export default function TodayScreen() {
+  const router = useRouter();
   return (
     <Screen scroll style={styles.screen}>
       <WithHome>
         {({ pets }) => (
           <>
-            <Text variant="title">Today</Text>
+            <View style={styles.head}>
+              <Text variant="title">Today</Text>
+              <IconButton icon="gearshape.fill" label="Settings" size={44} onPress={() => router.push('/settings')} />
+            </View>
             {pets.length === 0 ? <NoPets /> : <Pets pets={pets} />}
           </>
         )}
@@ -33,7 +40,9 @@ export default function TodayScreen() {
 
 function Pets({ pets }: { pets: Pet[] }) {
   const router = useRouter();
-  const loads = [useWalks(), useFoods(), usePlans(), useFeedings(), useMedicines(), useSchedules(), useDoses()];
+  const loads = [
+    useWalks(), useFoods(), usePlans(), useFeedings(), useMedicines(), useSchedules(), useDoses(), useItems(), useWashes(), useFitChecks(),
+  ];
   const failed = loads.find((load) => load.isLoadingError);
   const walkers = pets.filter((pet) => hasModule(pet, 'walks'));
   return (
@@ -45,6 +54,7 @@ function Pets({ pets }: { pets: Pet[] }) {
           <>
             <RefusedDoses />
             {pets.map((pet) => <PetToday key={pet.id} pet={pet} />)}
+            <TodayUpkeep pets={pets} />
             <Button label="Log other food" icon="fork.knife" variant="soft" onPress={() => router.push('/feedings/new')} />
           </>
         )}
@@ -78,4 +88,7 @@ function PetToday({ pet }: { pet: Pet }) {
   );
 }
 
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });
+const styles = StyleSheet.create({
+  screen: { gap: spacing.md },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+});
