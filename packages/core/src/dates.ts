@@ -40,3 +40,21 @@ export function addDays(day: Day, count: number): Day {
 export function mondayOf(day: Day): Day {
   return addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 }
+
+/** The moment when clocks in a time zone show a time. The first one when they show it twice. */
+export function momentIn(timeZone: string, day: Day, time: string): Date {
+  const asUtc = Date.parse(`${day}T${time}:00Z`);
+  // How far ahead that zone's clocks are of UTC, at a moment.
+  const ahead = (moment: number) => {
+    const [y, m, d, h, min] = new Date(moment)
+      .toLocaleString('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .match(/\d+/g)!.map(Number) as [number, number, number, number, number];
+    return Date.UTC(y, m - 1, d, h, min) - Math.floor(moment / 60_000) * 60_000;
+  };
+  // The clocks change at most once within a day around it.
+  const [before, after] = [ahead(asUtc - 86_400_000), ahead(asUtc + 86_400_000)];
+  const early = asUtc - before;
+  if (before === after || ahead(early) === before) return new Date(early);
+  // After the change. A time that the clocks skipped comes as much later as they skipped, as on an iPhone.
+  return new Date(ahead(asUtc - after) === after ? asUtc - after : early);
+}
