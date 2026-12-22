@@ -5,7 +5,39 @@ export type Database = {
   
   "public": {
           Tables: {
-            "feeding_plans": {
+            "doses": {
+                  Row: {
+                    "at": string,"created_at": string,"deleted_at": string | null,"dose": string,"given_by": string | null,"household_id": string,"id": string,"medicine_id": string,"schedule_id": string | null,"slot_day": string | null,"slot_time": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at": string,"created_at"?: string,"deleted_at"?: string | null,"dose": string,"given_by"?: string | null,"household_id": string,"id": string,"medicine_id": string,"schedule_id"?: string | null,"slot_day"?: string | null,"slot_time"?: string | null,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "at"?: string,"created_at"?: string,"deleted_at"?: string | null,"dose"?: string,"given_by"?: string | null,"household_id"?: string,"id"?: string,"medicine_id"?: string,"schedule_id"?: string | null,"slot_day"?: string | null,"slot_time"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "doses_given_by_fkey"
+      columns: ["given_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "doses_household_id_medicine_id_fkey"
+      columns: ["household_id","medicine_id"]
+isOneToOne: false
+      referencedRelation: "medicines"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "doses_household_id_medicine_id_schedule_id_fkey"
+      columns: ["household_id","medicine_id","schedule_id"]
+isOneToOne: false
+      referencedRelation: "med_schedules"
+      referencedColumns: ["household_id","medicine_id","id"]
+    }
+                  ]
+                },"feeding_plans": {
                   Row: {
                     "archived_at": string | null,"at": string,"created_at": string,"food_id": string,"grams": number,"household_id": string,"id": string,"pet_id": string,"updated_at": string
                   }
@@ -199,6 +231,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"med_schedules": {
+                  Row: {
+                    "created_at": string,"dose": string,"ends_on": string | null,"every": number,"household_id": string,"id": string,"medicine_id": string,"repeat": string,"starts_on": string,"times": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dose": string,"ends_on"?: string | null,"every"?: number,"household_id": string,"id": string,"medicine_id": string,"repeat": string,"starts_on": string,"times": (string)[]
+                  }
+                  Update: {
+                    "created_at"?: string,"dose"?: string,"ends_on"?: string | null,"every"?: number,"household_id"?: string,"id"?: string,"medicine_id"?: string,"repeat"?: string,"starts_on"?: string,"times"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "med_schedules_household_id_medicine_id_fkey"
+      columns: ["household_id","medicine_id"]
+isOneToOne: false
+      referencedRelation: "medicines"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
+                },"medicines": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"household_id": string,"id": string,"name": string,"note": string | null,"pet_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id": string,"id": string,"name": string,"note"?: string | null,"pet_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"household_id"?: string,"id"?: string,"name"?: string,"note"?: string | null,"pet_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medicines_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    }
+                  ]
                 },"pet_measurements": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"household_id": string,"id": string,"kind": string,"measured_on": string,"pet_id": string,"value": number
@@ -331,13 +403,19 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "create_household":
+            "change_schedule":
+{ Args: { "p_dose": string,"p_ends_on": string,"p_every": number,"p_id": string,"p_old": string,"p_repeat": string,"p_starts_on": string,"p_times": (string)[] }; Returns: undefined
+                           },
+"create_household":
 { Args: { "p_id": string,"p_name": string,"p_time_zone": string }; Returns: undefined
                            },
 "create_invite":
 { Args: { "p_household": string }; Returns: {
               "code": string,"expires_at": string
             }[]
+                           },
+"delete_dose":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "delete_feeding":
 { Args: { "p_id": string }; Returns: undefined
@@ -351,6 +429,28 @@ isOneToOne: false
 "remove_from_household":
 { Args: { "p_household": string,"p_user": string }; Returns: string
                            },
+"save_dose":
+{ Args: { "p_at": string,"p_by": string,"p_day": string,"p_dose": string,"p_household": string,"p_id": string,"p_medicine": string,"p_new": boolean,"p_offline": boolean,"p_schedule": string,"p_status": string,"p_time": string }; Returns: {
+              "at": string,
+"created_at": string,
+"deleted_at": string | null,
+"dose": string,
+"given_by": string | null,
+"household_id": string,
+"id": string,
+"medicine_id": string,
+"schedule_id": string | null,
+"slot_day": string | null,
+"slot_time": string | null,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "doses"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "save_feeding":
 { Args: { "p_fed_at": string,"p_fed_by": string,"p_food": string,"p_grams": number,"p_household": string,"p_id": string,"p_new": boolean,"p_pet": string,"p_plan": string,"p_plan_day": string }; Returns: undefined
                            },
