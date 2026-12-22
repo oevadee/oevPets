@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "oevPets",
+    "slug": "oevpets",
+    "version": "0.1.0",
+    "scheme": "oevpets",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0E0A1A",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "com.oevadee.oevpets",
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      ["expo-build-properties", { "ios": { "deploymentTarget": "17.0" } }],
+      ["expo-splash-screen", { "backgroundColor": "#0E0A1A" }],
+      ["expo-secure-store", { "faceIDPermission": false }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
