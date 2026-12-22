@@ -3,9 +3,9 @@ import { Segmented, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-const METRICS = (Object.keys(metricNames) as Metric[]).map((value) => ({ value, label: metricNames[value] }));
+import { shortDay } from '@/dates';
 
-const dayName = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const METRICS = (Object.keys(metricNames) as Metric[]).map((value) => ({ value, label: metricNames[value] }));
 
 /** One bar for each week. The week that was tapped, or this one, is written out above. */
 export function WeekChart({ weeks }: { weeks: Week[] }) {
@@ -19,7 +19,7 @@ export function WeekChart({ weeks }: { weeks: Week[] }) {
       <Segmented label="Show" value={metric} onChange={setMetric} options={METRICS} />
       <View>
         <Text variant="title">{formatMetric(metric, shown[metric])}</Text>
-        <Text variant="caption" color="textMuted">{shown === weeks.at(-1) ? 'This week' : `Week of ${dayName(shown.monday)}`}</Text>
+        <Text variant="caption" color="textMuted">{shown === weeks.at(-1) ? 'This week' : `Week of ${shortDay(shown.monday)}`}</Text>
       </View>
       <View style={[styles.chart, { borderColor: colors.line }]}>
         {weeks.map((week) => (
@@ -27,7 +27,7 @@ export function WeekChart({ weeks }: { weeks: Week[] }) {
           <Pressable
             key={week.monday}
             accessibilityRole="button"
-            accessibilityLabel={`Week of ${dayName(week.monday)}: ${formatMetric(metric, week[metric])}`}
+            accessibilityLabel={`Week of ${shortDay(week.monday)}: ${formatMetric(metric, week[metric])}`}
             accessibilityState={{ selected: week === shown }}
             onPress={() => setChosen(week.monday)}
             style={styles.week}
@@ -42,7 +42,7 @@ export function WeekChart({ weeks }: { weeks: Week[] }) {
         ))}
       </View>
       <View style={styles.ends} accessibilityElementsHidden>
-        <Text variant="caption" color="textMuted">{dayName(weeks[0]!.monday)}</Text>
+        <Text variant="caption" color="textMuted">{shortDay(weeks[0]!.monday)}</Text>
         <Text variant="caption" color="textMuted">This week</Text>
       </View>
     </>

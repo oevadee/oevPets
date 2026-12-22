@@ -1,8 +1,11 @@
-import { dayIn, describePet, describeTotals, hasModule, ofPet, totals, walkDay, type Pet, type Walk } from '@oevpets/core';
-import { useWalks, useZoneOf } from '@oevpets/data';
-import { Screen, spacing, Text } from 'oev-design-system/native';
+import { dayIn, describePet, describeTotals, hasModule, ofPet, totals, walkDay, type Pet } from '@oevpets/core';
+import { useFeedings, useFoods, usePlans, useWalks, useZoneOf } from '@oevpets/data';
+import { useRouter } from 'expo-router';
+import { Button, Screen, spacing, Text } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
+import { timeOf } from '@/dates';
+import { TodayMeals } from '@/food/TodayMeals';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { PetRow } from '@/ui/PetRow';
@@ -27,31 +30,42 @@ export default function TodayScreen() {
 }
 
 function Pets({ pets }: { pets: Pet[] }) {
-  const { data: walks, error, isLoadingError, refetch } = useWalks();
+  const router = useRouter();
+  const loads = [useWalks(), useFoods(), usePlans(), useFeedings()];
+  const failed = loads.find((load) => load.isLoadingError);
   const walkers = pets.filter((pet) => hasModule(pet, 'walks'));
   return (
     <>
       {walkers.length ? <WalkTimer pets={walkers} /> : null}
-      {isLoadingError ? <Problem error={error} onRetry={refetch} /> : !walks ? <Loading /> : (
-        pets.map((pet) => <PetToday key={pet.id} pet={pet} walks={walks} />)
-      )}
+      {failed ? <Problem error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
+        : loads.some((load) => !load.data) ? <Loading />
+        : (
+          <>
+            {pets.map((pet) => <PetToday key={pet.id} pet={pet} />)}
+            <Button label="Log other food" icon="fork.knife" variant="soft" onPress={() => router.push('/feedings/new')} />
+          </>
+        )}
     </>
   );
 }
 
-function PetToday({ pet, walks }: { pet: Pet; walks: Walk[] }) {
+function PetToday({ pet }: { pet: Pet }) {
   const zoneOf = useZoneOf();
+  const { data: walks = [] } = useWalks();
   const now = dayIn(zoneOf(pet.householdId), new Date());
-  if (!hasModule(pet, 'walks')) return <PetRow pet={pet} lines={[describePet(pet, now)]} />;
+  const meals = <TodayMeals pet={pet} today={now} />;
+  if (!hasModule(pet, 'walks')) return <PetRow pet={pet} lines={[describePet(pet, now)]}>{meals}</PetRow>;
   const mine = ofPet(walks, pet.id).filter((walk) => walkDay(walk, zoneOf) === now);
   const last = mine[0];
   return (
     <PetRow
       pet={pet}
       lines={last
-        ? [describeTotals(totals(mine)), `Last one at ${new Date(last.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`]
+        ? [describeTotals(totals(mine)), `Last one at ${timeOf(last.startedAt)}`]
         : ['No walk yet']}
-    />
+    >
+      {meals}
+    </PetRow>
   );
 }
 

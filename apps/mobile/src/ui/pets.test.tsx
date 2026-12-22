@@ -18,6 +18,7 @@ const mockPets = {
   list: jest.fn(), add: jest.fn(), change: jest.fn(), archive: jest.fn(), setPhoto: jest.fn(), photoUrl: jest.fn(),
   measurements: jest.fn(), measure: jest.fn(), deleteMeasurement: jest.fn(),
 };
+const mockFoods = { list: async () => [], plans: async () => [], feedings: async () => [] };
 const mockHouseholds = { list: jest.fn(), create: jest.fn(), invite: jest.fn(), join: jest.fn(), remove: jest.fn() };
 
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: 'p1' }) }));
@@ -26,6 +27,7 @@ jest.mock('@oevpets/core', () => ({
   ...jest.requireActual('@oevpets/core'),
   createPets: () => mockPets,
   createHouseholds: () => mockHouseholds,
+  createFoods: () => mockFoods,
 }));
 
 const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;

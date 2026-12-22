@@ -19,12 +19,12 @@ export default function EditPetScreen() {
 
 function Edit({ pet }: { pet: Pet }) {
   const router = useRouter();
-  const archive = useArchivePet();
+  const archive = useArchivePet(() => router.dismissTo('/pets'));
 
   const ask = () =>
     Alert.alert(`Remove ${pet.name}?`, 'Nobody in the household will see this pet any more.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => archive.mutate(pet.id, { onSuccess: () => router.dismissTo('/pets') }) },
+      { text: 'Remove', style: 'destructive', onPress: () => archive.mutate(pet.id) },
     ]);
 
   return (
