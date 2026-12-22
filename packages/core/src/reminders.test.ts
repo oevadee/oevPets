@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { newItem, readItem, type Item } from './items';
 import { newPet } from './pets';
 import { MAX_REMINDERS, planReminders, type ReminderInput } from './reminders';
 
@@ -21,8 +22,11 @@ const input: ReminderInput = {
     { id: 'p2', householdId: 'h1', petId: 'luna', foodId: 'f', at: '18:00', grams: 80 },
   ],
   feedings: [],
+  items: [],
+  washes: [],
+  fitChecks: [],
 };
-const both = { meds: true, meals: true };
+const both = { meds: true, meals: true, things: false };
 const plan = (change: Partial<ReminderInput> = {}, choice = both) => planReminders({ ...input, ...change }, choice, now);
 
 test('two weeks of meds and meals, then to open the app', () => {
@@ -36,8 +40,8 @@ test('two weeks of meds and meals, then to open the app', () => {
 });
 
 test('only what this phone wants', () => {
-  expect(plan({}, { meds: true, meals: false }).some(({ title }) => title === 'Time to eat')).toBe(false);
-  expect(plan({}, { meds: false, meals: false })).toEqual([]);
+  expect(plan({}, { meds: true, meals: false, things: false }).some(({ title }) => title === 'Time to eat')).toBe(false);
+  expect(plan({}, { meds: false, meals: false, things: false })).toEqual([]);
   expect(plan({ medicines: [], plans: [] })).toEqual([]);
 });
 
@@ -50,11 +54,11 @@ test('what is done is not reminded of', () => {
   });
   expect(planned[0]!.body).toBe('Luna: Kibble, 80 g');
   expect(planned.find(({ title }) => title === 'Time for meds')!.at).toEqual(new Date('2026-12-24T08:00:00+01:00'));
-  expect(plan({ medicines: [{ ...input.medicines[0]!, archived: true }] }, { meds: true, meals: false })).toEqual([]);
+  expect(plan({ medicines: [{ ...input.medicines[0]!, archived: true }] }, { meds: true, meals: false, things: false })).toEqual([]);
 });
 
 test('a dose months away has its reminder', () => {
-  const planned = plan({ schedules: [{ ...schedule, times: ['08:00'], repeat: 'weeks', every: 12 }] }, { meds: true, meals: false });
+  const planned = plan({ schedules: [{ ...schedule, times: ['08:00'], repeat: 'weeks', every: 12 }] }, { meds: true, meals: false, things: false });
   expect(planned.map(({ at }) => at)).toEqual([new Date('2027-01-05T12:00:00+01:00'), new Date('2027-02-23T08:00:00+01:00')]);
 });
 
@@ -69,11 +73,25 @@ test('meds go before meals, and the app asks to be opened where the first one do
 
 test('others in the household may have given it', () => {
   const people = [ana, { ...ana, userId: 'ben', displayName: 'Ben' }];
-  const [first] = plan({ households: [{ ...input.households[0]!, people }] }, { meds: true, meals: false });
+  const [first] = plan({ households: [{ ...input.households[0]!, people }] }, { meds: true, meals: false, things: false });
   expect(first!.body).toBe('Rex: Apoquel, 1 tablet\nCheck oevPets first, as somebody may have given it.');
 });
 
 test('times follow the home, wherever the phone is', () => {
-  const [first] = plan({ households: [{ ...input.households[0]!, timeZone: 'America/New_York' }] }, { meds: true, meals: false });
+  const [first] = plan({ households: [{ ...input.households[0]!, timeZone: 'America/New_York' }] }, { meds: true, meals: false, things: false });
   expect(first!.at).toEqual(new Date('2026-12-22T08:00:00-05:00'));
+});
+
+test('washing and fit checks on their day', () => {
+  const toy = readItem({ ...newItem({ id: 'ball', householdId: 'h1', kind: 'toy', petIds: ['rex'] }, new Date('2026-11-25T12:00:00Z')), name: 'Ball' });
+  if (!('item' in toy)) throw new Error('Not valid');
+  const collar: Item = { ...toy.item, id: 'collar', name: 'Collar', kind: 'gear', gearType: 'collar', washDays: null, fitDays: 28 };
+  // One that was due before today is only on Today.
+  const late: Item = { ...toy.item, id: 'late', name: 'Old rope', washDays: 7 };
+  const planned = plan({ items: [toy.item, collar, late] }, { meds: false, meals: false, things: true });
+  expect(planned.map(({ at, body }) => [at, body])).toEqual([
+    [new Date('2026-12-23T10:00:00+01:00'), 'Check the fit: Collar, Rex'],
+    [new Date('2026-12-25T10:00:00+01:00'), 'Wash: Ball'],
+    [new Date('2027-01-05T12:00:00+01:00'), expect.any(String)],
+  ]);
 });

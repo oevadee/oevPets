@@ -16,7 +16,7 @@ export {
   type Measurement, type Pet, type PetDraft, type PetErrors, type Pets,
 } from './pets';
 export {
-  hasModule, speciesList, speciesOf,
+  collarHint, gearFor, gearNames, hasModule, isWorn, speciesList, speciesOf,
   type Availability, type GearType, type Module, type ModuleChoices, type Species,
 } from './species';
 export {
@@ -43,3 +43,9 @@ export {
   type PlannedDose, type Repeat, type Schedule, type Slot,
 } from './medSchedule';
 export { MAX_REMINDERS, planReminders, type Reminder, type ReminderChoice, type ReminderInput } from './reminders';
+export {
+  createItems, describeWashing, fitDaysFor, fitDue, fitNames, fitNote, itemFields, lastFit, newItem, readItem, upkeepOf, WASH_DAYS, washNote,
+  withWashes,
+  type Fit, type FitCheck, type Item, type ItemErrors, type ItemFields, type ItemKind, type Items, type Upkeep, type Wash,
+  type WashWrite,
+} from './items';
