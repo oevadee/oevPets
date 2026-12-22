@@ -1,30 +1,23 @@
 'use client';
 
-import { describePet, today } from '@oevpets/core';
-import { useHouseholds, usePets } from '@oevpets/data';
+import { describePet, today, type Pet } from '@oevpets/core';
 import Link from 'next/link';
-import { buttonClass, Card, Loading } from 'oev-design-system/web';
+import { buttonClass } from 'oev-design-system/web';
 
-import { HouseholdStart } from '@/ui/HouseholdStart';
+import { NoPets } from '@/ui/NoPets';
 import { PetPhoto } from '@/ui/PetPhoto';
-import { Problem } from '@/ui/Problem';
+import { WithHome } from '@/ui/WithHome';
 
 export function PetList() {
-  const households = useHouseholds();
-  const pets = usePets();
-  const failed = households.isLoadingError ? households : pets.isLoadingError ? pets : null;
-  if (failed) return <Problem error={failed.error!} onRetry={failed.refetch} />;
-  if (!households.data || !pets.data) return <Loading />;
-  if (households.data.length === 0) return <HouseholdStart />;
-  const addLink = <Link href="/pets/new" className={buttonClass({ variant: 'primary' })}>Add a pet</Link>;
-  if (pets.data.length === 0) {
+  return <WithHome>{({ pets }) => <Pets pets={pets} />}</WithHome>;
+}
+
+function Pets({ pets }: { pets: Pet[] }) {
+  if (pets.length === 0) {
     return (
       <>
         <h1 className="title">Pets</h1>
-        <Card title="No pets yet">
-          <p className="oev-muted">Add your first pet to start.</p>
-          <div className="row">{addLink}</div>
-        </Card>
+        <NoPets />
       </>
     );
   }
@@ -32,10 +25,10 @@ export function PetList() {
     <>
       <div className="row between">
         <h1 className="title">Pets</h1>
-        {addLink}
+        <Link href="/pets/new" className={buttonClass({ variant: 'primary' })}>Add a pet</Link>
       </div>
       <ul className="pet-grid">
-        {pets.data.map((pet) => (
+        {pets.map((pet) => (
           <li key={pet.id}>
             <Link href={`/pets/${pet.id}`} className="pet-card">
               <PetPhoto pet={pet} size={64} />

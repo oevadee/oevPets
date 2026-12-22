@@ -1,20 +1,14 @@
 'use client';
 
 import { newPet, type Household } from '@oevpets/core';
-import { useData, useHouseholds } from '@oevpets/data';
-import { Loading } from 'oev-design-system/web';
+import { useData } from '@oevpets/data';
 import { useState } from 'react';
 
-import { HouseholdStart } from '@/ui/HouseholdStart';
 import { PetForm } from '@/ui/PetForm';
-import { Problem } from '@/ui/Problem';
+import { WithHome } from '@/ui/WithHome';
 
 export function NewPet() {
-  const { data, error, isLoadingError, refetch } = useHouseholds();
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
-  if (!data) return <Loading />;
-  if (!data[0]) return <HouseholdStart />;
-  return <Form households={data} first={data[0]} />;
+  return <WithHome>{({ households }) => <Form households={households} first={households[0]} />}</WithHome>;
 }
 
 function Form({ households, first }: { households: Household[]; first: Household }) {

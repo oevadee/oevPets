@@ -33,3 +33,23 @@ body { margin: 0; }
 .pet-card:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; }
 .pet-words { min-width: 0; overflow-wrap: anywhere; }
 .pet-photo { flex: none; object-fit: cover; }
+
+.choices { display: grid; gap: var(--oev-spacing-sm); margin: 0; padding: 0; border: 0; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--oev-spacing-md); }
+.walks { list-style: none; margin: 0; padding: 0; }
+.walks li + li { border-top: 1px solid var(--oev-line); }
+.walk { display: grid; gap: var(--oev-spacing-xs); padding-block: var(--oev-spacing-sm); color: var(--oev-text); text-decoration: none; overflow-wrap: anywhere; }
+.walk:hover span:first-child { color: var(--oev-accent-text); }
+.walk:focus-visible, .chart-week:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; border-radius: var(--oev-radius-sm); }
+
+.chart { display: flex; height: 160px; border-bottom: 1px solid var(--oev-line); }
+/* The whole column can be pointed at, as a week with little has a tiny bar. */
+.chart-week { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 1px; border: 0; background: none; cursor: pointer; }
+.chart-bar { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--oev-accent); opacity: 0.55; }
+.chart-week[aria-pressed='true'] .chart-bar { opacity: 1; }
+.chart-value { margin: 0; }
+.chart-value strong { font-size: 28px; }
+.chart-table { width: 100%; margin-top: var(--oev-spacing-sm); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: var(--oev-spacing-xs) 0; text-align: right; font-weight: 400; }
+.chart-table th:first-child { text-align: left; }
+summary { cursor: pointer; }

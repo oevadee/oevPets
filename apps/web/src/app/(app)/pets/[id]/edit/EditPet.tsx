@@ -29,7 +29,7 @@ function Edit({ pet }: { pet: Pet }) {
         confirmLabel="Remove"
         destructive
         loading={archive.isPending}
-        onConfirm={() => archive.mutate(pet.id, { onSuccess: () => router.replace('/') })}
+        onConfirm={() => archive.mutate(pet.id, { onSuccess: () => router.replace('/pets') })}
         onCancel={() => setAsking(false)}
       />
     </>

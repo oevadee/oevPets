@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-import { PetList } from './PetList';
+import { Today } from './Today';
 
-export const metadata: Metadata = { title: 'Pets' };
+export const metadata: Metadata = { title: 'Today' };
 
-export default function PetsPage() {
-  return <PetList />;
+export default function TodayPage() {
+  return <Today />;
 }
