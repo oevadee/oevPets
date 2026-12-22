@@ -9,13 +9,12 @@ export function useNotLogged(onDone?: () => void) {
   const { data: households = [] } = useHouseholds();
   const write = useWriteLog(onDone);
   return (why: Exclude<Recorded, 'logged'>, dose: Dose) => {
-    const people = households.find(({ id }) => id === dose.householdId)?.people ?? [];
     if (why !== 'offline') {
-      const name = people.find(({ userId }) => userId === why.taken.givenBy)?.displayName;
-      return Alert.alert(describeTaken(why.taken, name, timeOf(why.taken.at)), 'Nothing more was logged.', [{ text: 'OK', onPress: onDone }]);
+      return Alert.alert(describeTaken(why.taken, why.by, timeOf(why.taken.at)), 'Nothing more was logged.', [{ text: 'OK', onPress: onDone }]);
     }
     const keep = () => write.mutate({ type: 'add', dose });
-    if (people.length === 1) return keep(); // There is nobody else.
+    const people = households.find(({ id }) => id === dose.householdId)?.people;
+    if (people?.length === 1) return keep(); // There is nobody else.
     Alert.alert('No connection', `${OFFLINE_DOSE} Log it anyway?`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log it', onPress: keep },

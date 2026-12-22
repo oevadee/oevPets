@@ -408,8 +408,8 @@ export function useDoses() {
 /** Longer than this, and somebody who holds a pill should not have to wait. */
 const PATIENCE = 8000;
 
-/** `logged` is done. `taken` was logged by somebody else before, so nothing was. `offline` was not logged either. */
-export type Recorded = 'logged' | 'offline' | { taken: Dose };
+/** `logged` is done. `taken` was logged before, by the person with the name `by`, so nothing was. `offline` was not logged either. */
+export type Recorded = 'logged' | 'offline' | { taken: Dose; by: string | undefined };
 
 /**
  * Logs a dose after asking the server whether somebody else already did. Only the iPhone gets `offline`. Once
@@ -429,7 +429,10 @@ export function useRecordDose() {
         const taken = await Promise.race([meds.record(dose), slow]);
         if (taken) {
           arrived(queries, { type: 'add', dose: taken });
-          return { taken };
+          // Whoever it was may have joined a moment ago.
+          await queries.invalidateQueries({ queryKey: keys.households });
+          const people = queries.getQueryData<Household[]>(keys.households)?.flatMap((household) => household.people);
+          return { taken, by: people?.find(({ userId }) => userId === taken.givenBy)?.displayName };
         }
       } catch (error) {
         if (!outbox || !(error instanceof CloudError) || error.refused) throw error;
