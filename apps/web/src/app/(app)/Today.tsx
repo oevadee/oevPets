@@ -5,7 +5,8 @@ import {
   type Feeding, type Pet,
 } from '@oevpets/core';
 import {
-  useData, useDoses, useFeedings, useFoods, useHouseholds, useMedicines, usePlans, useSchedules, useWalks, useWriteLog, useZoneOf,
+  useData, useDoses, useFeedings, useFitChecks, useFoods, useHouseholds, useItems, useMedicines, usePlans, useSchedules, useWalks, useWashes,
+  useWriteLog, useZoneOf,
 } from '@oevpets/data';
 import Link from 'next/link';
 import { Button, buttonClass, Loading } from 'oev-design-system/web';
@@ -13,8 +14,9 @@ import { Button, buttonClass, Loading } from 'oev-design-system/web';
 import { timeOf } from '@/lib/dates';
 import { TodayMeds } from '@/ui/Meds';
 import { NoPets } from '@/ui/NoPets';
-import { PetPhoto } from '@/ui/PetPhoto';
+import { Photo } from '@/ui/Photo';
 import { Problem } from '@/ui/Problem';
+import { TodayUpkeep } from '@/ui/Things';
 import { WithHome } from '@/ui/WithHome';
 
 /** What every pet had today, and its meals. */
@@ -23,7 +25,9 @@ export function Today() {
 }
 
 function Pets({ pets }: { pets: Pet[] }) {
-  const loads = [useWalks(), useFoods(), usePlans(), useFeedings(), useMedicines(), useSchedules(), useDoses()];
+  const loads = [
+    useWalks(), useFoods(), usePlans(), useFeedings(), useMedicines(), useSchedules(), useDoses(), useItems(), useWashes(), useFitChecks(),
+  ];
   const failed = loads.find((load) => load.isLoadingError);
   return (
     <>
@@ -42,9 +46,12 @@ function Pets({ pets }: { pets: Pet[] }) {
         : failed ? <Problem error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
         : loads.some((load) => !load.data) ? <Loading />
         : (
-          <ul className="pet-grid">
-            {pets.map((pet) => <li key={pet.id} className="pet-today"><PetToday pet={pet} /></li>)}
-          </ul>
+          <>
+            <ul className="pet-grid">
+              {pets.map((pet) => <li key={pet.id} className="pet-today"><PetToday pet={pet} /></li>)}
+            </ul>
+            <TodayUpkeep pets={pets} />
+          </>
         )}
     </>
   );
@@ -59,7 +66,7 @@ function PetToday({ pet }: { pet: Pet }) {
   return (
     <>
       <Link href={`/pets/${pet.id}`} className="pet-head">
-        <PetPhoto pet={pet} size={64} />
+        <Photo of={pet} size={64} />
         <span className="pet-words">
           <span className="oev-heading">{pet.name}</span>
           {hasModule(pet, 'walks') ? (
