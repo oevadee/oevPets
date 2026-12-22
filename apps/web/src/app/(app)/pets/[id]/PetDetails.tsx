@@ -12,6 +12,7 @@ import { WithPet } from '@/ui/WithPet';
 
 import { Meals } from './Meals';
 import { Measurements } from './Measurements';
+import { Medicines } from './Medicines';
 
 export function PetDetails({ id }: { id: string }) {
   return <WithPet id={id}>{(pet) => <Details pet={pet} />}</WithPet>;
@@ -30,6 +31,7 @@ function Details({ pet }: { pet: Pet }) {
       </div>
       <PhotoButton pet={pet} />
       {pet.allergies ? <Card title="Allergies"><p className="oev-muted">{pet.allergies}</p></Card> : null}
+      <Medicines pet={pet} />
       <Meals pet={pet} />
       <Measurements pet={pet} />
     </>
