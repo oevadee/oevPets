@@ -10,6 +10,7 @@ import { squarePhoto } from '@/lib/photo';
 import { PetPhoto } from '@/ui/PetPhoto';
 import { WithPet } from '@/ui/WithPet';
 
+import { Meals } from './Meals';
 import { Measurements } from './Measurements';
 
 export function PetDetails({ id }: { id: string }) {
@@ -29,6 +30,7 @@ function Details({ pet }: { pet: Pet }) {
       </div>
       <PhotoButton pet={pet} />
       {pet.allergies ? <Card title="Allergies"><p className="oev-muted">{pet.allergies}</p></Card> : null}
+      <Meals pet={pet} />
       <Measurements pet={pet} />
     </>
   );

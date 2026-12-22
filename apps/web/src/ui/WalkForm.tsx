@@ -1,17 +1,12 @@
 'use client';
 
-import { today, type WalkFields } from '@oevpets/core';
+import type { WalkFields } from '@oevpets/core';
 import { useWalkForm, type Home } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
 import { Button, Card, Chip, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
-/** ISO text as a `datetime-local` box wants it, in the time of this computer. */
-function toLocal(iso: string): string {
-  const date = new Date(iso);
-  const two = (value: number) => String(value).padStart(2, '0');
-  return `${today(date)}T${two(date.getHours())}:${two(date.getMinutes())}`;
-}
+import { fromLocal, toLocal } from '@/lib/dates';
 
 export function WalkForm({ start, isNew = false, home }: { start: WalkFields; isNew?: boolean; home: Home }) {
   const router = useRouter();
@@ -20,8 +15,7 @@ export function WalkForm({ start, isNew = false, home }: { start: WalkFields; is
 
   function changeStart(local: string) {
     setStartedAt(local);
-    const date = new Date(local);
-    edit({ startedAt: Number.isNaN(date.getTime()) ? '' : date.toISOString() });
+    edit({ startedAt: fromLocal(local) });
   }
 
   function submit(event: FormEvent) {

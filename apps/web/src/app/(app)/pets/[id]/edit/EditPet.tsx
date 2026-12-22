@@ -15,7 +15,7 @@ export function EditPet({ id }: { id: string }) {
 
 function Edit({ pet }: { pet: Pet }) {
   const router = useRouter();
-  const archive = useArchivePet();
+  const archive = useArchivePet(() => router.replace('/pets'));
   const [asking, setAsking] = useState(false);
   return (
     <>
@@ -29,7 +29,7 @@ function Edit({ pet }: { pet: Pet }) {
         confirmLabel="Remove"
         destructive
         loading={archive.isPending}
-        onConfirm={() => archive.mutate(pet.id, { onSuccess: () => router.replace('/pets') })}
+        onConfirm={() => archive.mutate(pet.id)}
         onCancel={() => setAsking(false)}
       />
     </>
