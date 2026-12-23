@@ -77,8 +77,16 @@ function Provider({ children, client, profile, newId, storage }: DataProviderPro
 
 function create(client: Client, userId: string, storage: KeyValue | undefined) {
   const queries = new QueryClient({
-    // What is kept on the phone is not thrown away while no screen shows it.
-    defaultOptions: { queries: { staleTime: 30_000, ...(storage && { gcTime: Infinity }) } },
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        // By default a component only hears of the fields it has read. One that reads `data` in a function it
+        // hands to WithHome reads it too late, misses that it arrived, and shows "Loading…" for good.
+        notifyOnChangeProps: 'all',
+        // What is kept on the phone is not thrown away while no screen shows it.
+        ...(storage && { gcTime: Infinity }),
+      },
+    },
   });
   const api = {
     accountData: createAccountData(client),
