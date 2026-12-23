@@ -1,12 +1,14 @@
 'use client';
 
 import {
-  CloudError, createAccountData, createFoods, createFriends, createHouseholds, createItems, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
+  CloudError, createAccountData, createFoods, createFriends, createHouseholds, createItems, createMeds, createOutbox, createPets, createPosts, createWalks, dayIn, DOSE_DAYS, PAGE, STATS_WEEKS, withDoses,
   withFed, withFeedings, withWashes, withWrites,
-  type AccountData, type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Friend, type FriendPet, type Friends, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
-  type Pets, type Plan, type Profile, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite, type Wash, type WashWrite,
+  type AccountData, type Client, type Comment, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Friend, type FriendPet, type Friends, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
+  type Pets, type Plan, type Post, type PostDraft, type Posts, type Profile, type ReportReason, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite, type Wash, type WashWrite,
 } from '@oevpets/core';
-import { focusManager, QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  focusManager, QueryClient, QueryClientProvider, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData,
+} from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { keepCache, savedCache } from './keepCache';
@@ -24,6 +26,7 @@ type Data = {
   items: Items;
   meds: Meds;
   pets: Pets;
+  posts: Posts;
   walks: Walks;
   profile: Profile;
   newId: () => string;
@@ -81,6 +84,7 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
     accountData: createAccountData(client),
     households: createHouseholds(client),
     pets: createPets(client),
+    posts: createPosts(client),
     walks: createWalks(client),
     foods: createFoods(client),
     friends: createFriends(client),
@@ -145,6 +149,9 @@ const keys = {
   friends: ['friends'],
   friendPets: ['friendPets'],
   shownPets: ['shownPets'],
+  feed: ['feed'],
+  comments: (postId: string) => ['comments', postId],
+  sharedWalks: ['sharedWalks'],
   plans: ['plans'],
   feedings: ['feedings'],
   medicines: ['medicines'],
@@ -176,17 +183,18 @@ export function usePet(id: string) {
   });
 }
 
-export function usePhotoUrl(path: string | null): string | null {
-  const { pets } = useData();
-  const { data } = useQuery({
+/** `of` says who has the photo: pets and things, or posts. */
+export function usePhotoUrl(path: string | null, of: 'pets' | 'posts' = 'pets'): string | null {
+  const data = useData();
+  const { data: url } = useQuery({
     queryKey: keys.photo(path),
-    queryFn: () => pets.photoUrl(path!),
+    queryFn: () => data[of].photoUrl(path!),
     enabled: path !== null,
     // The link works for 60 minutes.
     staleTime: 50 * 60_000,
     refetchInterval: 50 * 60_000,
   });
-  return data ?? null;
+  return url ?? null;
 }
 
 export function useMeasurements(petId: string) {
@@ -588,7 +596,7 @@ export function useShownPets() {
   return useQuery<string[]>({ queryKey: keys.shownPets, queryFn: friends.shown });
 }
 
-const aboutFriends = () => [keys.friends, keys.friendPets];
+const aboutFriends = () => [keys.friends, keys.friendPets, keys.feed, ['comments']];
 
 export function useRequestFriend() {
   const { friends } = useData();
@@ -608,6 +616,80 @@ export function useChangeFriend(onDone?: () => void) {
 export function useShowPet() {
   const { friends } = useData();
   return useChange(({ pet, shown }: { pet: Pet; shown: boolean }) => friends.show(pet, shown), () => [keys.shownPets]);
+}
+
+type Pages = InfiniteData<Post[], string | null>;
+
+/** What this person and their friends shared, newest first. `fetchNextPage` loads older ones. */
+export function useFeed() {
+  const { posts } = useData();
+  return useInfiniteQuery({
+    queryKey: keys.feed,
+    queryFn: ({ pageParam }) => posts.feed(pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => (last.length < PAGE ? undefined : last.at(-1)!.createdAt),
+    select: ({ pages }: Pages) => pages.flat(),
+  });
+}
+
+/** The ids of the walks that this person shared. */
+export function useSharedWalks() {
+  const { posts } = useData();
+  return useQuery<string[]>({ queryKey: keys.sharedWalks, queryFn: posts.sharedWalks });
+}
+
+export function useSharePost(onDone: () => void) {
+  const { posts, profile } = useData();
+  return useChange((draft: PostDraft) => posts.share(profile.userId, draft), () => [keys.feed, keys.sharedWalks], onDone);
+}
+
+export function useDeletePost() {
+  const { posts } = useData();
+  return useChange((post: Post) => posts.remove(post), () => [keys.feed, keys.sharedWalks]);
+}
+
+/** Gives a heart, or takes it back. It shows at once. */
+export function useHeart() {
+  const { posts } = useData();
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, hearted }: Post) => posts.setHeart(id, !hearted),
+    onMutate: async ({ id, hearted }) => {
+      await queries.cancelQueries({ queryKey: keys.feed });
+      queries.setQueryData<Pages>(keys.feed, (loaded) => loaded && {
+        ...loaded,
+        pages: loaded.pages.map((page) => page.map((post) => (
+          post.id === id ? { ...post, hearted: !hearted, hearts: post.hearts + (hearted ? -1 : 1) } : post
+        ))),
+      });
+    },
+    onSettled: () => queries.invalidateQueries({ queryKey: keys.feed }),
+  });
+}
+
+/** Oldest first. */
+export function useComments(postId: string) {
+  const { posts } = useData();
+  return useQuery<Comment[]>({ queryKey: keys.comments(postId), queryFn: () => posts.comments(postId) });
+}
+
+export function useAddComment(postId: string) {
+  const { posts, newId } = useData();
+  return useChange((body: string) => posts.addComment(newId(), postId, body), () => [keys.comments(postId), keys.feed]);
+}
+
+export function useDeleteComment(postId: string) {
+  const { posts } = useData();
+  return useChange((id: string) => posts.deleteComment(id), () => [keys.comments(postId), keys.feed]);
+}
+
+/** Reports a post, or a comment on it. It then goes from the screen. */
+export function useReport(postId: string) {
+  const { posts } = useData();
+  return useChange(
+    ({ commentId, reason }: { commentId: string | null; reason: ReportReason }) => posts.report(postId, commentId, reason),
+    () => [keys.comments(postId), keys.feed],
+  );
 }
 
 /** The text of a JSON file with everything this person can see. */
