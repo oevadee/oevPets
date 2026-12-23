@@ -26,3 +26,20 @@ export async function photoUrl(client: Client, path: string): Promise<string> {
   if (error) throw new CloudError('load the photo', error);
   return data.signedUrl;
 }
+
+/** Every photo of a household, also those that a newer one took the place of. */
+export async function deletePhotos(client: Client, householdId: string): Promise<void> {
+  const bucket = client.storage.from(BUCKET);
+  const list = async (folder: string): Promise<string[]> => {
+    const { data, error } = await bucket.list(folder, { limit: 1000 });
+    if (error) throw new CloudError('delete the photos', error);
+    return data.map(({ name }) => `${folder}/${name}`);
+  };
+  // A folder for each pet or item. A folder goes away with its last file.
+  for (const folder of await list(householdId)) {
+    const files = await list(folder);
+    if (!files.length) continue;
+    const { error } = await bucket.remove(files);
+    if (error) throw new CloudError('delete the photos', error);
+  }
+}
