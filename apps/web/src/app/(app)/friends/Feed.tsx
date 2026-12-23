@@ -1,0 +1,78 @@
+'use client';
+
+import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
+import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl } from '@oevpets/data';
+import Link from 'next/link';
+import { Avatar, Button, buttonClass, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { useState } from 'react';
+
+import { momentOf, shortDay } from '@/lib/dates';
+import { Problem } from '@/ui/Problem';
+
+import { Comments } from './Comments';
+import { ReportForm } from './ReportForm';
+
+/** What this person and their friends shared, newest first. */
+export function Feed() {
+  const { data, error, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useFeed();
+  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (!data) return <Loading />;
+  return (
+    <>
+      <div><Link href="/friends/share" className={buttonClass({ variant: 'primary' })}>Share a photo</Link></div>
+      {data.length === 0 ? <p className="oev-muted">Nothing shared yet. You can also share a walk: open it in Walks.</p> : null}
+      {data.map((post) => <PostCard key={post.id} post={post} />)}
+      {hasNextPage ? <Button variant="secondary" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}
+    </>
+  );
+}
+
+function PostCard({ post }: { post: Post }) {
+  const { profile } = useData();
+  const heart = useHeart();
+  const remove = useDeletePost();
+  const photo = usePhotoUrl(post.photoPath, 'posts');
+  const [open, setOpen] = useState<'comments' | 'report' | 'delete' | null>(null);
+  const mine = post.userId === profile.userId;
+  const name = mine ? 'You' : post.displayName;
+  const toggle = (what: 'comments' | 'report') => setOpen(open === what ? null : what);
+  return (
+    <Card role="article" aria-label={`${name}, ${momentOf(post.createdAt)}`}>
+      <div className="stack">
+        <div className="row">
+          <Avatar name={post.displayName} seed={post.userId} />
+          <span className="grow">
+            {name}
+            <span className="oev-note block">{momentOf(post.createdAt)}</span>
+          </span>
+        </div>
+        {post.photoPath && photo ? <img src={photo} alt={post.body || `Photo from ${post.displayName}`} className="post-photo" /> : null}
+        {post.walk ? <p>Walk on {shortDay(post.walk.day)} · {describeSharedWalk(post.walk)}</p> : null}
+        {post.body ? <p className="words">{post.body}</p> : null}
+        <div className="row">
+          <Button
+            small variant={post.hearted ? 'soft' : 'secondary'} aria-pressed={post.hearted} aria-label={`Heart, ${post.hearts}`}
+            label={`${post.hearted ? '♥' : '♡'} ${post.hearts}`} disabled={heart.isPending} onPress={() => heart.mutate(post)}
+          />
+          <Button small variant="secondary" aria-expanded={open === 'comments'} label={`Comments ${post.comments}`} onPress={() => toggle('comments')} />
+          {mine
+            ? <Button small variant="danger" label="Delete" onPress={() => setOpen('delete')} />
+            : <Button small variant="quiet" aria-expanded={open === 'report'} label="Report" onPress={() => toggle('report')} />}
+        </div>
+        {heart.error ? <p role="alert" className="oev-error">{heart.error.message}</p> : null}
+        {open === 'report' ? <ReportForm postId={post.id} commentId={null} onCancel={() => setOpen(null)} /> : null}
+        {open === 'comments' ? <Comments post={post} /> : null}
+      </div>
+      <ConfirmDialog
+        open={open === 'delete'}
+        title="Delete this post?"
+        message={remove.error?.message ?? DELETE_POST_NOTE}
+        confirmLabel="Delete"
+        destructive
+        loading={remove.isPending}
+        onConfirm={() => remove.mutate(post)}
+        onCancel={() => setOpen(null)}
+      />
+    </Card>
+  );
+}

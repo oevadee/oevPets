@@ -1,4 +1,4 @@
-import { newPet, type Friend, type FriendPet, type Pet } from '@oevpets/core';
+import { newPet, type Friend, type FriendPet, type Pet, type Post } from '@oevpets/core';
 import { DataProvider } from '@oevpets/data';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -8,6 +8,8 @@ import { Alert } from 'react-native';
 
 import FriendsScreen from '@/app/(app)/friends';
 import FriendScreen from '@/app/(app)/friends/[id]';
+import ShareScreen from '@/app/(app)/friends/share';
+import { choosePhoto } from '@/photo/choosePhoto';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
 const mockFriends = {
@@ -15,18 +17,30 @@ const mockFriends = {
   block: jest.fn(), unblock: jest.fn(),
 };
 const mockPets = { list: jest.fn() };
+const mockPosts = {
+  feed: jest.fn(), sharedWalks: async () => [], share: jest.fn(), remove: jest.fn(), setHeart: jest.fn(), comments: jest.fn(), addComment: jest.fn(),
+  deleteComment: jest.fn(), report: jest.fn(), photoUrl: jest.fn(),
+};
+let mockParams: Record<string, string>;
 
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: 'ben' }) }));
+jest.mock('@/photo/choosePhoto', () => ({ choosePhoto: jest.fn() }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
 jest.mock('@oevpets/core', () => ({
   ...jest.requireActual('@oevpets/core'),
   createFriends: () => mockFriends,
   createPets: () => mockPets,
+  createPosts: () => mockPosts,
 }));
 
 const ana = { userId: 'ana', username: 'ana', displayName: 'Ana' };
 const ben: Friend = { userId: 'ben', username: 'ben', displayName: 'Ben', state: 'friend' };
 const rex: Pet = { ...newPet('rex', 'h1'), name: 'Rex', photoPath: null };
 const tom: FriendPet = { friendId: 'ben', id: 'tom', name: 'Tom', species: 'cat', breed: '', photoPath: null };
+
+const walk: Post = {
+  id: 'post', userId: 'ben', username: 'ben', displayName: 'Ben', createdAt: '2026-12-22T10:00:00Z', body: 'Snow!', photoPath: null,
+  walk: { day: '2026-12-22', minutes: 45, distance: 2500, petNames: ['Tom'] }, hearts: 0, hearted: false, comments: 0,
+};
 
 let cache: QueryClient;
 function Cache() {
@@ -49,6 +63,9 @@ afterEach(() => cache.clear());
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = { id: 'ben' };
+  mockPosts.feed.mockResolvedValue([walk]);
+  mockPosts.comments.mockResolvedValue([]);
   mockFriends.list.mockResolvedValue([ben]);
   mockFriends.pets.mockResolvedValue([tom]);
   mockFriends.shown.mockResolvedValue([]);
@@ -56,6 +73,7 @@ beforeEach(() => {
 });
 
 test('asks somebody by username, and says when there is nobody', async () => {
+  mockFriends.list.mockResolvedValue([]);
   mockFriends.request.mockResolvedValueOnce('unknown').mockResolvedValueOnce('sent');
   await show(<FriendsScreen />);
   await fireEvent.changeText(await screen.findByLabelText('Their username'), 'cleo');
@@ -70,11 +88,13 @@ test('a request is accepted from the list', async () => {
   mockFriends.list.mockResolvedValueOnce([{ ...ben, state: 'received' }]);
   await show(<FriendsScreen />);
   await press('Accept Ben');
+  await fireEvent.press(await screen.findByRole('radio', { name: 'People' }));
   expect(await screen.findByRole('button', { name: 'Ben, @ben · Tom' })).toBeTruthy();
   expect(mockFriends.accept).toHaveBeenCalledWith('ben');
 });
 
 test('no pet is shown until somebody turns it on', async () => {
+  mockFriends.list.mockResolvedValue([]);
   await show(<FriendsScreen />);
   const rexSwitch = await screen.findByRole('switch', { name: 'Rex' });
   expect(rexSwitch.props.value).toBe(false);
@@ -91,4 +111,41 @@ test('shows the pets of a friend, and asks before blocking them', async () => {
   await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
   await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
   expect(mockFriends.block).toHaveBeenCalledWith('ben');
+});
+
+test('shows what a friend shared, with a heart at once', async () => {
+  await show(<FriendsScreen />);
+  expect(await screen.findByText(/Tom · 45 min · 2.5 km/)).toBeTruthy();
+  mockPosts.setHeart.mockReturnValue(new Promise(() => {}));
+  await press('Give a heart, 0');
+  expect(await screen.findByRole('button', { name: 'Take back your heart, 1' })).toBeTruthy();
+  expect(mockPosts.setHeart).toHaveBeenCalledWith('post', true);
+});
+
+test('a comment is sent, and a post is reported with a reason', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await show(<FriendsScreen />);
+  await press('Show comments, 0');
+  await fireEvent.changeText(await screen.findByLabelText('Your comment'), 'Good cat');
+  await press('Send');
+  await waitFor(() => expect(mockPosts.addComment).toHaveBeenCalledWith('new-id', 'post', 'Good cat'));
+  mockPosts.feed.mockResolvedValue([]);
+  await press('Report');
+  await act(async () => alert.mock.lastCall![2]!.find(({ text }) => text === 'It is spam')!.onPress!());
+  expect(await screen.findByText(/Nothing shared yet/)).toBeTruthy();
+  expect(mockPosts.report).toHaveBeenCalledWith('post', null, 'spam');
+});
+
+test('a photo is shared only once there is one', async () => {
+  mockParams = {};
+  await show(<ShareScreen />);
+  await press('Share');
+  expect(await screen.findByText('Choose a photo.')).toBeTruthy();
+  const jpeg = new ArrayBuffer(3);
+  jest.mocked(choosePhoto).mockResolvedValueOnce({ jpeg, preview: 'data:image/jpeg;base64,AAA' });
+  await press('Add photo');
+  expect(await screen.findByLabelText('The photo that you chose')).toBeTruthy();
+  await press('Share');
+  await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+  expect(mockPosts.share).toHaveBeenCalledWith('ana', { id: 'new-id', jpeg, body: '', walkId: null });
 });

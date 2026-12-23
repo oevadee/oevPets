@@ -31,6 +31,32 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"comments": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id": string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"doses": {
                   Row: {
                     "at": string,"created_at": string,"deleted_at": string | null,"dose": string,"given_by": string | null,"household_id": string,"id": string,"medicine_id": string,"schedule_id": string | null,"slot_day": string | null,"slot_time": string | null,"status": string,"updated_at": string
@@ -249,6 +275,32 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"hearts": {
+                  Row: {
+                    "created_at": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hearts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hearts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"household_invites": {
                   Row: {
                     "code": string,"created_by": string | null,"expires_at": string,"household_id": string,"used_at": string | null
@@ -447,6 +499,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"posts": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"pet_names": (string)[],"photo_path": string | null,"user_id": string,"walk_day": string | null,"walk_distance_m": number | null,"walk_id": string | null,"walk_minutes": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"created_at"?: string,"id": string,"pet_names"?: (string)[],"photo_path"?: string | null,"user_id": string,"walk_day"?: string | null,"walk_distance_m"?: number | null,"walk_id"?: string | null,"walk_minutes"?: number | null
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"pet_names"?: (string)[],"photo_path"?: string | null,"user_id"?: string,"walk_day"?: string | null,"walk_distance_m"?: number | null,"walk_id"?: string | null,"walk_minutes"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "posts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "posts_walk_id_fkey"
+      columns: ["walk_id"]
+isOneToOne: false
+      referencedRelation: "walks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"updated_at": string,"user_id": string,"username": string
@@ -460,6 +538,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reports": {
+                  Row: {
+                    "author": string | null,"body": string,"comment_id": string | null,"created_at": string,"id": number,"photo_path": string | null,"post_id": string,"reason": string,"reporter": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author"?: string | null,"body": string,"comment_id"?: string | null,"created_at"?: string,"id"?: never,"photo_path"?: string | null,"post_id": string,"reason": string,"reporter"?: string | null
+                  }
+                  Update: {
+                    "author"?: string | null,"body"?: string,"comment_id"?: string | null,"created_at"?: string,"id"?: never,"photo_path"?: string | null,"post_id"?: string,"reason"?: string,"reporter"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "reports_reporter_fkey"
+      columns: ["reporter"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
                   ]
                 },"shown_pets": {
                   Row: {
@@ -614,6 +718,9 @@ isOneToOne: false
             "accept_friend":
 { Args: { "p_user": string }; Returns: string
                            },
+"add_comment":
+{ Args: { "p_body": string,"p_id": string,"p_post": string }; Returns: undefined
+                           },
 "block_person":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -631,10 +738,16 @@ isOneToOne: false
 "delete_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"delete_comment":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "delete_dose":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "delete_feeding":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"delete_post":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "delete_walk":
@@ -645,6 +758,11 @@ isOneToOne: false
                            },
 "export_data":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"feed":
+{ Args: { "p_before"?: string }; Returns: {
+              "body": string,"comments": number,"created_at": string,"display_name": string,"hearted": boolean,"hearts": number,"id": string,"pet_names": (string)[],"photo_path": string,"user_id": string,"username": string,"walk_day": string,"walk_distance_m": number,"walk_minutes": number
+            }[]
                            },
 "friend_pets":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -659,11 +777,19 @@ isOneToOne: false
               "display_name": string,"state": string,"user_id": string,"username": string
             }[]
                            },
+"post_comments":
+{ Args: { "p_post": string }; Returns: {
+              "body": string,"created_at": string,"display_name": string,"id": string,"user_id": string,"username": string
+            }[]
+                           },
 "remove_friend":
 { Args: { "p_user": string }; Returns: undefined
                            },
 "remove_from_household":
 { Args: { "p_household": string,"p_user": string }; Returns: string
+                           },
+"report":
+{ Args: { "p_comment": string,"p_post": string,"p_reason": string }; Returns: undefined
                            },
 "request_friend":
 { Args: { "p_username": string }; Returns: string
@@ -704,6 +830,12 @@ isOneToOne: false
                            },
 "save_wash":
 { Args: { "p_household": string,"p_id": string,"p_items": (string)[],"p_washed_by": string,"p_washed_on": string }; Returns: undefined
+                           },
+"set_heart":
+{ Args: { "p_on": boolean,"p_post": string }; Returns: undefined
+                           },
+"share_post":
+{ Args: { "p_body": string,"p_id": string,"p_photo": boolean,"p_walk"?: string }; Returns: undefined
                            },
 "unblock_person":
 { Args: { "p_user": string }; Returns: undefined

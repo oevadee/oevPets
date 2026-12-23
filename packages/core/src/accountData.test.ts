@@ -25,7 +25,7 @@ function fakeClient(people: Person[], removeError: { message: string } | null = 
       role: person.role, joined_at: `${index}`, profiles: { user_id: person.userId, username: person.username, display_name: person.displayName },
     })),
   };
-  const files: Record<string, string[]> = { h1: ['p1', 'i1'], 'h1/p1': ['old.jpg', 'new.jpg'], 'h1/i1': ['a.jpg'] };
+  const files: Record<string, string[]> = { h1: ['p1', 'i1'], 'h1/p1': ['old.jpg', 'new.jpg'], 'h1/i1': ['a.jpg'], a: ['post.jpg'] };
   const client = {
     from: () => ({ select: () => ({ order: async () => ({ data: [row], error: null }) }) }),
     rpc: vi.fn(async (name: string) => (done.push(name), { data: null, error: null })),
@@ -42,13 +42,13 @@ function fakeClient(people: Person[], removeError: { message: string } | null = 
 test('the photos go first, as nobody can reach them afterwards', async () => {
   const { client, done } = fakeClient([ana]);
   await createAccountData(client).deleteAccount('a');
-  expect(done).toEqual(['h1/p1/old.jpg', 'h1/p1/new.jpg', 'h1/i1/a.jpg', 'delete_account']);
+  expect(done).toEqual(['h1/p1/old.jpg', 'h1/p1/new.jpg', 'h1/i1/a.jpg', 'a/post.jpg', 'delete_account']);
 });
 
-test('the photos of a shared household stay', async () => {
+test('the photos of a shared household stay, but not those that somebody shared', async () => {
   const { client, done } = fakeClient([ana, ben]);
   await createAccountData(client).deleteAccount('a');
-  expect(done).toEqual(['delete_account']);
+  expect(done).toEqual(['a/post.jpg', 'delete_account']);
 });
 
 test('the account stays when the photos could not be deleted', async () => {

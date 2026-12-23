@@ -21,25 +21,31 @@ export async function sendPhoto(
 }
 
 /** A link that works for an hour, for people who may see the photo. */
-export async function photoUrl(client: Client, path: string): Promise<string> {
-  const { data, error } = await client.storage.from(BUCKET).createSignedUrl(path, 3600);
+export async function photoUrl(client: Client, path: string, bucket = BUCKET): Promise<string> {
+  const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 3600);
   if (error) throw new CloudError('load the photo', error);
   return data.signedUrl;
 }
 
+async function filesIn(client: Client, bucket: string, folder: string): Promise<string[]> {
+  const { data, error } = await client.storage.from(bucket).list(folder, { limit: 1000 });
+  if (error) throw new CloudError('delete the photos', error);
+  return data.map(({ name }) => `${folder}/${name}`);
+}
+
+/** Every photo in a folder. */
+async function empty(client: Client, bucket: string, folder: string): Promise<void> {
+  const files = await filesIn(client, bucket, folder);
+  if (!files.length) return;
+  const { error } = await client.storage.from(bucket).remove(files);
+  if (error) throw new CloudError('delete the photos', error);
+}
+
 /** Every photo of a household, also those that a newer one took the place of. */
 export async function deletePhotos(client: Client, householdId: string): Promise<void> {
-  const bucket = client.storage.from(BUCKET);
-  const list = async (folder: string): Promise<string[]> => {
-    const { data, error } = await bucket.list(folder, { limit: 1000 });
-    if (error) throw new CloudError('delete the photos', error);
-    return data.map(({ name }) => `${folder}/${name}`);
-  };
   // A folder for each pet or item. A folder goes away with its last file.
-  for (const folder of await list(householdId)) {
-    const files = await list(folder);
-    if (!files.length) continue;
-    const { error } = await bucket.remove(files);
-    if (error) throw new CloudError('delete the photos', error);
-  }
+  for (const folder of await filesIn(client, BUCKET, householdId)) await empty(client, BUCKET, folder);
 }
+
+/** Every photo that this person shared with friends. */
+export const deletePostPhotos = (client: Client, userId: string): Promise<void> => empty(client, 'posts', userId);

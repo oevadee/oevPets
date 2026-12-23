@@ -5,11 +5,14 @@ import { launchImageLibraryAsync } from 'expo-image-picker';
 /** Small enough to load quickly, and sharp on every screen we show it on. */
 const SIZE = 800;
 
+/** `preview` shows it before it is sent. */
+export type ChosenPhoto = { jpeg: ArrayBuffer; preview: string };
+
 /**
  * Lets somebody pick a picture and crop it to a square. Null when they cancel. Drawing it again as
  * a JPEG also drops where it was taken.
  */
-export async function choosePhoto(): Promise<ArrayBuffer | null> {
+export async function choosePhoto(): Promise<ChosenPhoto | null> {
   const { canceled, assets } = await launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1] });
   const picture = assets?.[0];
   if (canceled || !picture) return null;
@@ -20,10 +23,10 @@ export async function choosePhoto(): Promise<ArrayBuffer | null> {
     .crop({ originX: Math.floor((picture.width - side) / 2), originY: Math.floor((picture.height - side) / 2), width: side, height: side })
     .resize({ width: Math.min(side, SIZE) })
     .renderAsync();
-  const { uri } = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
+  const { uri, base64 } = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85, base64: true });
   const file = new File(uri);
   try {
-    return await file.arrayBuffer();
+    return { jpeg: await file.arrayBuffer(), preview: `data:image/jpeg;base64,${base64}` };
   } finally {
     file.delete();
   }

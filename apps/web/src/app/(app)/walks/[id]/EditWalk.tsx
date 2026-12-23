@@ -1,9 +1,10 @@
 'use client';
 
 import { walkFields, type Walk } from '@oevpets/core';
-import { useWalks, useWriteLog } from '@oevpets/data';
+import { useFriends, useSharedWalks, useWalks, useWriteLog } from '@oevpets/data';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
+import { Button, buttonClass, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { Problem } from '@/ui/Problem';
@@ -30,6 +31,7 @@ function Edit({ walk }: { walk: Walk }) {
     <>
       <h1 className="title">Edit walk</h1>
       <WithHome>{(home) => <WalkForm start={walkFields(walk)} home={home} />}</WithHome>
+      <Share walk={walk} />
       <Button variant="danger" label="Delete walk" onPress={() => setAsking(true)} />
       <ConfirmDialog
         open={asking}
@@ -43,4 +45,13 @@ function Edit({ walk }: { walk: Walk }) {
       />
     </>
   );
+}
+
+/** Nothing for somebody without friends. */
+function Share({ walk }: { walk: Walk }) {
+  const { data: friends = [] } = useFriends();
+  const { data: shared } = useSharedWalks();
+  if (!shared || !friends.some(({ state }) => state === 'friend')) return null;
+  if (shared.includes(walk.id)) return <p className="oev-muted">You shared this walk with your friends.</p>;
+  return <Link href={`/friends/share?walk=${walk.id}`} className={buttonClass({ variant: 'soft' })}>Share with friends</Link>;
 }

@@ -21,6 +21,10 @@ export {
   type Measurement, type Pet, type PetDraft, type PetErrors, type Pets,
 } from './pets';
 export {
+  checkWords, createPosts, DELETE_POST_NOTE, describeSharedWalk, PAGE, REPORT_NOTE, reportReasons, SHARE_PHOTO_NOTE, SHARE_WALK_NOTE,
+  type Comment, type Post, type PostDraft, type Posts, type ReportReason, type SharedWalk,
+} from './posts';
+export {
   collarHint, gearFor, gearNames, hasModule, isWorn, speciesList, speciesOf,
   type Availability, type GearType, type Module, type ModuleChoices, type Species,
 } from './species';

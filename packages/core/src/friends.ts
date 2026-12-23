@@ -18,9 +18,9 @@ export const requestMessages: Record<RequestResult, string> = {
   'too-many': 'You have many open requests. Wait for some answers, or take some back.',
 };
 
-export const SHOWN_NOTE = 'Your friends see the name, type, breed and photo of the pets you turn on here. They never see anything else.';
-export const REMOVE_NOTE = 'You will no longer see each other\u2019s pets. They are not told.';
-export const BLOCK_NOTE = 'You will no longer be friends, and they cannot find you or ask again. They are not told.';
+export const SHOWN_NOTE = 'Your friends see the name, type, breed and photo of the pets you turn on here. Beyond that, they see only what you share.';
+export const REMOVE_NOTE = 'You will no longer see each other\u2019s pets and posts. They are not told.';
+export const BLOCK_NOTE = 'You will no longer be friends or see each other\u2019s posts, and they cannot find you or ask again. They are not told.';
 
 export type Friends = ReturnType<typeof createFriends>;
 

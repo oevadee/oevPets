@@ -3,22 +3,41 @@
 import { requestMessages, SHOWN_NOTE, type Friend } from '@oevpets/core';
 import { useChangeFriend, useData, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
 import Link from 'next/link';
-import { Avatar, Button, Card, Loading, Switch, TextField } from 'oev-design-system/web';
+import { Avatar, Button, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { Problem } from '@/ui/Problem';
 
+import { Feed } from './Feed';
+
 export function FriendList() {
   const { data, error, isLoadingError, refetch } = useFriends();
-  const { data: pets = [] } = useFriendPets();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
-  const having = (state: Friend['state']) => data.filter((person) => person.state === state);
-  const friends = having('friend');
+  return <Friends all={data} />;
+}
+
+const VIEWS = [{ value: 'posts', label: 'Posts' }, { value: 'people', label: 'People' }] as const;
+
+function Friends({ all }: { all: Friend[] }) {
+  const having = (state: Friend['state']) => all.filter((person) => person.state === state);
+  // Without friends, the first thing to do is to ask somebody.
+  const [chosen, setView] = useState<'posts' | 'people' | null>(null);
+  const view = chosen ?? (having('friend').length ? 'posts' : 'people');
   return (
     <>
       <h1 className="title">Friends</h1>
       <Requests people={having('received')} />
+      <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
+      {view === 'posts' ? <Feed /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
+    </>
+  );
+}
+
+function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'blocked', Friend[]>) {
+  const { data: pets = [] } = useFriendPets();
+  return (
+    <>
       <Card title="Your friends">
         {friends.length ? (
           <People
@@ -28,9 +47,9 @@ export function FriendList() {
         ) : <p className="oev-muted">Nobody yet. Ask somebody below.</p>}
       </Card>
       <AskForm />
-      {having('sent').length ? <Card title="Waiting for an answer"><People people={having('sent')} /></Card> : null}
+      {sent.length ? <Card title="Waiting for an answer"><People people={sent} /></Card> : null}
       <ShownPets />
-      {having('blocked').length ? <Card title="Blocked"><People people={having('blocked')} /></Card> : null}
+      {blocked.length ? <Card title="Blocked"><People people={blocked} /></Card> : null}
     </>
   );
 }

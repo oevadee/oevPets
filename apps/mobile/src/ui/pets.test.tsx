@@ -130,7 +130,7 @@ test('a chosen photo is sent, and cancelling sends nothing', async () => {
   await press('Add photo');
   expect(mockPets.setPhoto).not.toHaveBeenCalled();
   const jpeg = new ArrayBuffer(3);
-  jest.mocked(choosePhoto).mockResolvedValueOnce(jpeg);
+  jest.mocked(choosePhoto).mockResolvedValueOnce({ jpeg, preview: '' });
   await press('Add photo');
   await waitFor(() => expect(mockPets.setPhoto).toHaveBeenCalledWith(expect.objectContaining({ id: 'p1' }), 'new-id', jpeg));
 });

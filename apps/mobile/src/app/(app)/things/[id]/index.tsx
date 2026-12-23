@@ -40,7 +40,7 @@ function Details({ item, home }: { item: Item; home: Home }) {
           {[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
         </Text>
         <View style={styles.actions}>
-          <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={(jpeg) => setPhoto.mutate({ item, jpeg })} />
+          <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={({ jpeg }) => setPhoto.mutate({ item, jpeg })} />
           <Button variant="secondary" label="Edit" onPress={() => router.push(`/things/${item.id}/edit`)} />
         </View>
       </View>
