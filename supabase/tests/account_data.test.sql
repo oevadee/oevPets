@@ -65,6 +65,12 @@ insert into fit_checks (id, household_id, item_id, pet_id, checked_on, result) v
 
 select pg_temp.sign_in('b'); do $$ begin perform join_household((select code from notes where what = 'ben')); end $$;
 select pg_temp.sign_in('c'); do $$ begin perform join_household((select code from notes where what = 'cleo')); end $$;
+select pg_temp.sign_in('a');
+insert into shown_pets (household_id, pet_id) values ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001');
+do $$ begin
+  perform request_friend('ben.test');
+  perform block_person('00000000-0000-0000-0000-00000000000d');
+end $$;
 reset role;
 update household_members set joined_at = now() - interval '1 day' where user_id = '00000000-0000-0000-0000-00000000000c';
 
