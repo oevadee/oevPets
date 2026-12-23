@@ -3,6 +3,8 @@ import Storage from 'expo-sqlite/kv-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { themeSync } from '@/theme/storage';
+
 import { account, client } from './client';
 
 /**
@@ -13,7 +15,7 @@ export type SessionState =
   | { status: 'loading' | 'signed-out' | 'needs-profile' | 'unknown' }
   | { status: 'ready'; profile: Profile };
 
-export type Session = SessionState & { reload: () => Promise<void> };
+export type Session = SessionState & { email: string | null; reload: () => Promise<void> };
 
 const SessionContext = createContext<Session | null>(null);
 
@@ -21,11 +23,16 @@ const profileKey = (userId: string) => `profile.${userId}`;
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  const [email, setEmail] = useState<string | null>(null);
   const [state, setState] = useState<SessionState>({ status: 'loading' });
 
   useEffect(() => {
     // Also reports the saved session at the start. Nothing here may wait for another auth call.
-    const { data } = client.auth.onAuthStateChange((_, session) => setUserId(session?.user.id ?? null));
+    const { data } = client.auth.onAuthStateChange((_, session) => {
+      setUserId(session?.user.id ?? null);
+      setEmail(session?.user.email ?? null);
+      themeSync.setUser(session?.user.id ?? null);
+    });
     const refresh = (active: boolean) =>
       void (active ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh());
     refresh(AppState.currentState === 'active');
@@ -64,7 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (userId) setState(await load(userId));
   }, [userId, load]);
 
-  const session = useMemo(() => ({ ...state, reload }), [state, reload]);
+  const session = useMemo(() => ({ ...state, email, reload }), [state, email, reload]);
   return <SessionContext value={session}>{children}</SessionContext>;
 }
 

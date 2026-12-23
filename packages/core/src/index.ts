@@ -51,6 +51,7 @@ export {
   describeRepeat, lastDose, nextDose, plannedDoses,
   type PlannedDose, type Repeat, type Schedule, type Slot,
 } from './medSchedule';
+export { createSettingsCall } from './settings';
 export { MAX_REMINDERS, planReminders, type Reminder, type ReminderChoice, type ReminderInput } from './reminders';
 export {
   createItems, describeWashing, fitDaysFor, fitDue, fitNames, fitNote, itemFields, lastFit, newItem, readItem, upkeepOf, WASH_DAYS, washNote,

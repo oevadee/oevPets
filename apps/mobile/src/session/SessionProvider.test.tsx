@@ -2,6 +2,8 @@ import { act, render, screen, waitFor } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import { Text } from 'react-native';
 
+import { themeSync } from '@/theme/storage';
+
 import { account, client } from './client';
 import { SessionProvider, useSession } from './SessionProvider';
 
@@ -18,7 +20,10 @@ jest.mock('expo-sqlite/kv-store', () => {
 });
 jest.mock('./client', () => ({
   account: { profile: jest.fn() },
-  client: { auth: { onAuthStateChange: jest.fn(), startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() } },
+  client: {
+    rpc: jest.fn(async () => ({ data: null, error: { code: '' } })),
+    auth: { onAuthStateChange: jest.fn(), startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() },
+  },
 }));
 
 const profile = { userId: 'u1', username: 'ana', displayName: 'Ana' };
@@ -70,6 +75,13 @@ test('without a connection or a saved profile it says so', async () => {
   load.mockRejectedValue(new Error('offline'));
   await start('u1');
   await waitFor(() => expect(screen.getByText('unknown')).toBeTruthy());
+});
+
+test('the theme of the account comes along', async () => {
+  load.mockResolvedValue(profile);
+  jest.mocked(client.rpc).mockResolvedValueOnce({ data: { accentTheme: 'cobalt', preference: 'light' }, error: null } as never);
+  await start('u2');
+  await waitFor(() => expect(themeSync.read()).toEqual({ accentTheme: 'cobalt', preference: 'light' }));
 });
 
 test('signing out hides the profile', async () => {

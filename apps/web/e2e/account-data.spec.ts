@@ -32,7 +32,8 @@ test('somebody exports everything, and leaves for good', async ({ page, browser 
   await expect(ben.getByRole('link', { name: /Rex/ })).toBeVisible();
 
   await page.reload();
-  await page.getByRole('link', { name: 'Delete account' }).click();
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await expect(page).toHaveURL('/settings/delete-account');
   await expect(page.getByText('Ben becomes the owner.')).toBeVisible();
   await page.getByRole('button', { name: 'Delete account' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
@@ -43,7 +44,8 @@ test('somebody exports everything, and leaves for good', async ({ page, browser 
   await expect(ben.getByRole('button', { name: 'Invite somebody' })).toBeVisible(); // Only an owner has it.
 
   // Ben is the last one, so everything goes.
-  await ben.getByRole('link', { name: 'Delete account' }).click();
+  await ben.getByRole('button', { name: 'Delete account' }).click();
+  await expect(ben).toHaveURL('/settings/delete-account');
   await expect(ben.getByText(/is deleted, with its pets/)).toBeVisible();
   await ben.getByRole('button', { name: 'Delete account' }).click();
   await ben.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
@@ -58,7 +60,8 @@ test('a deleted account cannot sign in, and its email is free again', async ({ p
   await page.getByLabel('Username').fill(`u_${unique()}`);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('link', { name: 'Settings' }).click();
-  await page.getByRole('link', { name: 'Delete account' }).click();
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await expect(page).toHaveURL('/settings/delete-account');
   await page.getByRole('button', { name: 'Delete account' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
   await expect(page).toHaveURL('/sign-in');

@@ -1,28 +1,17 @@
 import type { Metadata } from 'next';
-import { Card } from 'oev-design-system/web';
 
-import { getProfile } from '@/lib/server';
-import { ProfileForm } from '@/ui/ProfileForm';
+import { getAccount, getProfile } from '@/lib/server';
 
-import { DataSettings } from './DataSettings';
-import { HouseholdSettings } from './HouseholdSettings';
-import { SignOutButton } from './SignOutButton';
-import { ThemeSettings } from './ThemeSettings';
+import { SettingsScreen } from './SettingsScreen';
 
 export const metadata: Metadata = { title: 'Settings' };
 
 export default async function SettingsPage() {
-  const profile = await getProfile();
+  const [account, profile] = await Promise.all([getAccount(), getProfile()]);
   return (
     <>
       <h1 className="title">Settings</h1>
-      <Card title="Profile">{profile ? <ProfileForm profile={profile} submitLabel="Save" /> : null}</Card>
-      <HouseholdSettings />
-      <Card title="Look">
-        <ThemeSettings />
-      </Card>
-      <DataSettings />
-      <SignOutButton />
+      <SettingsScreen email={account?.email ?? null} profile={profile} />
     </>
   );
 }
