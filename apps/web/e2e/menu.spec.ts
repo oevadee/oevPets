@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+import { arrive } from './people';
+
+test('on a phone the links slide in from a menu button', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await arrive(page, 'Ana');
+  const button = page.getByRole('button', { name: 'Menu', exact: true });
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await expect(button).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Walks' })).toHaveCount(0); // Not until the menu is open.
+
+  await button.click();
+  await expect(menu.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await menu.getByRole('link', { name: 'Walks' }).click();
+  await expect(page).toHaveURL('/walks');
+  await expect(menu).toBeHidden();
+
+  // Every other way out.
+  await button.click();
+  await menu.getByRole('button', { name: 'Close menu' }).click();
+  await expect(menu).toBeHidden();
+  await button.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  await button.click();
+  await page.mouse.click(5, 300); // Beside the menu.
+  await expect(menu).toBeHidden();
+  await button.click();
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+  await expect(menu).toBeHidden();
+
+  // Turned on its side, the row of links is back and nothing covers the page.
+  await button.click();
+  await page.setViewportSize({ width: 800, height: 400 });
+  await expect(menu).toBeHidden();
+  await expect(button).toBeHidden();
+  await page.getByRole('link', { name: 'Food', exact: true }).click();
+  await expect(page).toHaveURL('/food');
+});
