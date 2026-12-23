@@ -1,9 +1,9 @@
 'use client';
 
 import {
-  CloudError, createAccountData, createFoods, createHouseholds, createItems, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
+  CloudError, createAccountData, createFoods, createFriends, createHouseholds, createItems, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
   withFed, withFeedings, withWashes, withWrites,
-  type AccountData, type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
+  type AccountData, type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Friend, type FriendPet, type Friends, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
   type Pets, type Plan, type Profile, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite, type Wash, type WashWrite,
 } from '@oevpets/core';
 import { focusManager, QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +19,7 @@ export type LogWrite = WalkWrite | FeedingWrite | DoseWrite | WashWrite;
 type Data = {
   accountData: AccountData;
   foods: Foods;
+  friends: Friends;
   households: Households;
   items: Items;
   meds: Meds;
@@ -82,6 +83,7 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
     pets: createPets(client),
     walks: createWalks(client),
     foods: createFoods(client),
+    friends: createFriends(client),
     meds: createMeds(client),
     items: createItems(client),
   };
@@ -140,6 +142,9 @@ const keys = {
   photo: (path: string | null) => ['photo', path],
   walks: ['walks'],
   foods: ['foods'],
+  friends: ['friends'],
+  friendPets: ['friendPets'],
+  shownPets: ['shownPets'],
   plans: ['plans'],
   feedings: ['feedings'],
   medicines: ['medicines'],
@@ -208,7 +213,7 @@ function useChange<Input, Output>(
 
 const everything = () => [
   keys.households, keys.pets, keys.walks, keys.foods, keys.plans, keys.feedings, keys.medicines, keys.schedules, keys.doses,
-  keys.items, keys.washes, keys.fitChecks,
+  keys.items, keys.washes, keys.fitChecks, keys.shownPets,
 ];
 
 export function useCreateHousehold() {
@@ -563,6 +568,46 @@ export function useCheckFit() {
 export function useDeleteFitCheck() {
   const { items } = useData();
   return useChange((id: string) => items.deleteFitCheck(id), () => [keys.fitChecks]);
+}
+
+/** Friends, open requests and blocked people, by name. */
+export function useFriends() {
+  const { friends } = useData();
+  return useQuery<Friend[]>({ queryKey: keys.friends, queryFn: friends.list });
+}
+
+/** The pets that friends show. */
+export function useFriendPets() {
+  const { friends } = useData();
+  return useQuery<FriendPet[]>({ queryKey: keys.friendPets, queryFn: friends.pets });
+}
+
+/** The ids of the pets that this person shows to their friends. */
+export function useShownPets() {
+  const { friends } = useData();
+  return useQuery<string[]>({ queryKey: keys.shownPets, queryFn: friends.shown });
+}
+
+const aboutFriends = () => [keys.friends, keys.friendPets];
+
+export function useRequestFriend() {
+  const { friends } = useData();
+  return useChange((username: string) => friends.request(username), aboutFriends);
+}
+
+/** Accepts, removes, blocks or unblocks somebody. Removing also declines a request or takes it back. */
+export function useChangeFriend(onDone?: () => void) {
+  const { friends } = useData();
+  return useChange(
+    ({ change, userId }: { change: 'accept' | 'remove' | 'block' | 'unblock'; userId: string }) => friends[change](userId),
+    aboutFriends,
+    onDone,
+  );
+}
+
+export function useShowPet() {
+  const { friends } = useData();
+  return useChange(({ pet, shown }: { pet: Pet; shown: boolean }) => friends.show(pet, shown), () => [keys.shownPets]);
 }
 
 /** The text of a JSON file with everything this person can see. */

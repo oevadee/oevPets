@@ -5,7 +5,7 @@ import {
   type Feeding, type Pet,
 } from '@oevpets/core';
 import {
-  useData, useDoses, useFeedings, useFitChecks, useFoods, useHouseholds, useItems, useMedicines, usePlans, useSchedules, useWalks, useWashes,
+  useData, useDoses, useFeedings, useFitChecks, useFoods, useFriends, useHouseholds, useItems, useMedicines, usePlans, useSchedules, useWalks, useWashes,
   useWriteLog, useZoneOf,
 } from '@oevpets/data';
 import Link from 'next/link';
@@ -42,6 +42,7 @@ function Pets({ pets }: { pets: Pet[] }) {
           </div>
         ) : null}
       </div>
+      <NewRequests />
       {pets.length === 0 ? <NoPets />
         : failed ? <Problem error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
         : loads.some((load) => !load.data) ? <Loading />
@@ -54,6 +55,18 @@ function Pets({ pets }: { pets: Pet[] }) {
           </>
         )}
     </>
+  );
+}
+
+/** Somebody wants to be friends. */
+function NewRequests() {
+  const { data = [] } = useFriends();
+  const [first, ...others] = data.filter(({ state }) => state === 'received');
+  if (!first) return null;
+  return (
+    <Link href="/friends" className={buttonClass({ variant: 'secondary' })}>
+      {others.length ? `${others.length + 1} people want to be friends` : `${first.displayName} wants to be friends`}
+    </Link>
   );
 }
 

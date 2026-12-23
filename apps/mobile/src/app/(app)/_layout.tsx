@@ -25,6 +25,8 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'oevPets' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
+        <Stack.Screen name="friends/index" options={{ title: 'Friends' }} />
+        <Stack.Screen name="friends/[id]" options={{ title: '' }} />
         <Stack.Screen name="pets/[id]/index" options={{ title: '' }} />
         {/* No swipe to close: it would lose what was typed. The forms have a Cancel button. */}
         <Stack.Screen name="pets/new" options={{ title: 'Add a pet', presentation: 'modal', gestureEnabled: false }} />

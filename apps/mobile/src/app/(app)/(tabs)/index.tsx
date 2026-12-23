@@ -1,6 +1,6 @@
 import { dayIn, describePet, describeTotals, hasModule, ofPet, totals, walkDay, type Pet } from '@oevpets/core';
 import {
-  useDoses, useFeedings, useFitChecks, useFoods, useItems, useMedicines, useNow, usePlans, useSchedules, useWalks, useWashes, useZoneOf,
+  useDoses, useFeedings, useFitChecks, useFoods, useFriends, useItems, useMedicines, useNow, usePlans, useSchedules, useWalks, useWashes, useZoneOf,
 } from '@oevpets/data';
 import { useRouter } from 'expo-router';
 import { Button, IconButton, Screen, spacing, Text } from 'oev-design-system/native';
@@ -28,14 +28,28 @@ export default function TodayScreen() {
           <>
             <View style={styles.head}>
               <Text variant="title">Today</Text>
-              <IconButton icon="gearshape.fill" label="Settings" size={44} onPress={() => router.push('/settings')} />
+              <View style={styles.icons}>
+                <IconButton icon="person.2.fill" label="Friends" size={44} onPress={() => router.push('/friends')} />
+                <IconButton icon="gearshape.fill" label="Settings" size={44} onPress={() => router.push('/settings')} />
+              </View>
             </View>
+            <NewRequests />
             {pets.length === 0 ? <NoPets /> : <Pets pets={pets} />}
           </>
         )}
       </WithHome>
     </Screen>
   );
+}
+
+/** Somebody wants to be friends. */
+function NewRequests() {
+  const router = useRouter();
+  const { data = [] } = useFriends();
+  const [first, ...others] = data.filter(({ state }) => state === 'received');
+  if (!first) return null;
+  const label = others.length ? `${others.length + 1} people want to be friends` : `${first.displayName} wants to be friends`;
+  return <Button variant="soft" icon="person.badge.plus" label={label} onPress={() => router.push('/friends')} />;
 }
 
 function Pets({ pets }: { pets: Pet[] }) {
@@ -90,5 +104,6 @@ function PetToday({ pet }: { pet: Pet }) {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
+  icons: { flexDirection: 'row', gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

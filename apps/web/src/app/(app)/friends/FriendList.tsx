@@ -1,0 +1,121 @@
+'use client';
+
+import { requestMessages, SHOWN_NOTE, type Friend } from '@oevpets/core';
+import { useChangeFriend, useData, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
+import Link from 'next/link';
+import { Avatar, Button, Card, Loading, Switch, TextField } from 'oev-design-system/web';
+import { useState, type FormEvent } from 'react';
+
+import { Problem } from '@/ui/Problem';
+
+export function FriendList() {
+  const { data, error, isLoadingError, refetch } = useFriends();
+  const { data: pets = [] } = useFriendPets();
+  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (!data) return <Loading />;
+  const having = (state: Friend['state']) => data.filter((person) => person.state === state);
+  const friends = having('friend');
+  return (
+    <>
+      <h1 className="title">Friends</h1>
+      <Requests people={having('received')} />
+      <Card title="Your friends">
+        {friends.length ? (
+          <People
+            people={friends}
+            note={({ userId }) => pets.filter(({ friendId }) => friendId === userId).map(({ name }) => name).join(', ') || 'Shows no pets'}
+          />
+        ) : <p className="oev-muted">Nobody yet. Ask somebody below.</p>}
+      </Card>
+      <AskForm />
+      {having('sent').length ? <Card title="Waiting for an answer"><People people={having('sent')} /></Card> : null}
+      <ShownPets />
+      {having('blocked').length ? <Card title="Blocked"><People people={having('blocked')} /></Card> : null}
+    </>
+  );
+}
+
+function People({ people, note }: { people: Friend[]; note?: (person: Friend) => string }) {
+  return (
+    <ul className="people">
+      {people.map((person) => (
+        <li key={person.userId}>
+          <Link href={`/friends/${person.userId}`} className="thing">
+            <Avatar name={person.displayName} seed={person.userId} />
+            <span className="grow">
+              {person.displayName}
+              <span className="oev-note block">@{person.username}{note ? ` · ${note(person)}` : ''}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Requests({ people }: { people: Friend[] }) {
+  const change = useChangeFriend();
+  if (people.length === 0) return null;
+  return (
+    <Card title={people.length === 1 ? '1 request' : `${people.length} requests`}>
+      {people.map((person) => (
+        <div key={person.userId} className="row">
+          <div className="grow"><People people={[person]} /></div>
+          <Button small label="Accept" aria-label={`Accept ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'accept', userId: person.userId })} />
+          <Button small variant="secondary" label="Decline" aria-label={`Decline ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'remove', userId: person.userId })} />
+        </div>
+      ))}
+      {change.error ? <p role="alert" className="oev-error">{change.error.message}</p> : null}
+    </Card>
+  );
+}
+
+function AskForm() {
+  const { profile } = useData();
+  const ask = useRequestFriend();
+  const [username, setUsername] = useState('');
+  const asked = ask.data === 'sent' || ask.data === 'friend';
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (username.trim()) ask.mutate(username, { onSuccess: (result) => (result === 'sent' || result === 'friend') && setUsername('') });
+  }
+
+  return (
+    <Card title="Add a friend">
+      <form className="stack" onSubmit={submit} noValidate>
+        <TextField
+          label="Their username"
+          autoComplete="off"
+          value={username}
+          onChangeText={(text) => {
+            setUsername(text);
+            ask.reset();
+          }}
+          note={`Yours is ${profile.username}.`}
+          error={ask.data && !asked ? requestMessages[ask.data] : ask.error?.message}
+        />
+        <Button type="submit" variant="secondary" label="Send request" loading={ask.isPending} />
+        <p role="status" className="oev-muted">{asked ? requestMessages[ask.data!] : ''}</p>
+      </form>
+    </Card>
+  );
+}
+
+function ShownPets() {
+  const { data: pets = [] } = usePets();
+  const { data: shown } = useShownPets();
+  const show = useShowPet();
+  if (!shown || pets.length === 0) return null;
+  return (
+    <Card title="What your friends see">
+      <div className="stack">
+        <p className="oev-muted">{SHOWN_NOTE}</p>
+        {pets.map((pet) => (
+          <Switch key={pet.id} label={pet.name} value={shown.includes(pet.id)} disabled={show.isPending} onChange={(on) => show.mutate({ pet, shown: on })} />
+        ))}
+        {show.error ? <p role="alert" className="oev-error">{show.error.message}</p> : null}
+      </div>
+    </Card>
+  );
+}

@@ -29,7 +29,7 @@ export const newPet = (id: string, householdId: string): PetDraft => ({
 });
 
 /** Such as `Dog · Beagle · about 3 years`. */
-export function describePet(pet: Pick<Pet, 'species' | 'breed' | 'birthDate' | 'birthDateEstimated'>, on: Day): string {
+export function describePet(pet: Pick<Pet, 'species' | 'breed'> & Partial<Pick<Pet, 'birthDate' | 'birthDateEstimated'>>, on: Day): string {
   const old = pet.birthDate && `${pet.birthDateEstimated ? 'about ' : ''}${age(pet.birthDate, on)}`;
   return [speciesOf(pet).name, pet.breed, old].filter(Boolean).join(' · ');
 }

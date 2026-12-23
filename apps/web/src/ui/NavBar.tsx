@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/food', label: 'Food' },
   { href: '/things', label: 'Things' },
   { href: '/pets', label: 'Pets' },
+  { href: '/friends', label: 'Friends' },
   { href: '/settings', label: 'Settings' },
 ];
 

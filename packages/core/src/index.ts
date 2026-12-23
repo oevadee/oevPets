@@ -7,6 +7,10 @@ export { checkDisplayName, checkUsername, cleanUsername, profileMessages, type P
 export { addDays, age, dayIn, isDay, momentIn, mondayOf, today, type Day } from './dates';
 export { CloudError } from './errors';
 export {
+  BLOCK_NOTE, createFriends, REMOVE_NOTE, requestMessages, SHOWN_NOTE,
+  type Friend, type FriendPet, type Friends, type FriendState, type RequestResult,
+} from './friends';
+export {
   checkHouseholdName, createHouseholds, formatCode, isOwner, joinMessages, LAST_OWNER,
   type Household, type Households, type Invite, type JoinResult, type LeaveResult, type Person, type Role,
 } from './households';

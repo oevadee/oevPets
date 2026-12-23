@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "doses": {
+            "blocks": {
+                  Row: {
+                    "blocked": string,"blocker": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked": string,"blocker": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked"?: string,"blocker"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_blocked_fkey"
+      columns: ["blocked"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "blocks_blocker_fkey"
+      columns: ["blocker"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"doses": {
                   Row: {
                     "at": string,"created_at": string,"deleted_at": string | null,"dose": string,"given_by": string | null,"household_id": string,"id": string,"medicine_id": string,"schedule_id": string | null,"slot_day": string | null,"slot_time": string | null,"status": string,"updated_at": string
                   }
@@ -195,6 +221,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "households"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"friendships": {
+                  Row: {
+                    "accepted_at": string | null,"addressee": string,"created_at": string,"requester": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"addressee": string,"created_at"?: string,"requester": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"addressee"?: string,"created_at"?: string,"requester"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "friendships_addressee_fkey"
+      columns: ["addressee"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "friendships_requester_fkey"
+      columns: ["requester"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"household_invites": {
@@ -409,6 +461,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"shown_pets": {
+                  Row: {
+                    "created_at": string,"household_id": string,"pet_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"household_id": string,"pet_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"household_id"?: string,"pet_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shown_pets_household_id_pet_id_fkey"
+      columns: ["household_id","pet_id"]
+isOneToOne: false
+      referencedRelation: "pets"
+      referencedColumns: ["household_id","id"]
+    },{
+      foreignKeyName: "shown_pets_household_id_user_id_fkey"
+      columns: ["household_id","user_id"]
+isOneToOne: false
+      referencedRelation: "household_members"
+      referencedColumns: ["household_id","user_id"]
+    }
+                  ]
                 },"walk_pets": {
                   Row: {
                     "household_id": string,"pee": boolean,"pet_id": string,"poop": boolean,"walk_id": string
@@ -533,7 +611,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "change_schedule":
+            "accept_friend":
+{ Args: { "p_user": string }; Returns: string
+                           },
+"block_person":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"change_schedule":
 { Args: { "p_dose": string,"p_ends_on": string,"p_every": number,"p_id": string,"p_old": string,"p_repeat": string,"p_starts_on": string,"p_times": (string)[] }; Returns: undefined
                            },
 "create_household":
@@ -562,11 +646,27 @@ isOneToOne: false
 "export_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"friend_pets":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "breed": string,"friend_id": string,"id": string,"name": string,"photo_path": string,"species": string
+            }[]
+                           },
 "join_household":
 { Args: { "p_code": string }; Returns: string
                            },
+"my_friends":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display_name": string,"state": string,"user_id": string,"username": string
+            }[]
+                           },
+"remove_friend":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "remove_from_household":
 { Args: { "p_household": string,"p_user": string }; Returns: string
+                           },
+"request_friend":
+{ Args: { "p_username": string }; Returns: string
                            },
 "save_dose":
 { Args: { "p_at": string,"p_by": string,"p_day": string,"p_dose": string,"p_household": string,"p_id": string,"p_medicine": string,"p_new": boolean,"p_offline": boolean,"p_schedule": string,"p_status": string,"p_time": string }; Returns: {
@@ -604,6 +704,9 @@ isOneToOne: false
                            },
 "save_wash":
 { Args: { "p_household": string,"p_id": string,"p_items": (string)[],"p_washed_by": string,"p_washed_on": string }; Returns: undefined
+                           },
+"unblock_person":
+{ Args: { "p_user": string }; Returns: undefined
                            }
           }
           Enums: {
