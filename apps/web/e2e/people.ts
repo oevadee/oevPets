@@ -1,5 +1,11 @@
 import type { Page } from '@playwright/test';
 
+/** A red square. */
+export const PHOTO = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 /** Different on each run, so that the tests need no clean database. */
 export const unique = () => Math.random().toString(36).slice(2, 10);
 
