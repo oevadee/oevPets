@@ -1,17 +1,19 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { AppIcon } from 'oev-design-system/app-icon';
 import { ThemeProvider, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo } from 'react';
 
 import { SessionProvider, useSession } from '@/session/SessionProvider';
-import { themeStorage } from '@/theme/storage';
+import { themeSync } from '@/theme/storage';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   return (
-    <ThemeProvider storage={themeStorage}>
+    <ThemeProvider storage={themeSync}>
+      <AppIcon />
       <SessionProvider>
         <Navigation />
       </SessionProvider>

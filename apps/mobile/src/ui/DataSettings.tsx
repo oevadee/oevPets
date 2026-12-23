@@ -1,15 +1,13 @@
 import { today } from '@oevpets/core';
 import { useExportData } from '@oevpets/data';
 import { File, Paths } from 'expo-file-system';
-import { useRouter } from 'expo-router';
 import { Button, SettingsCard, Text } from 'oev-design-system/native';
 import { Share } from 'react-native';
 
 import { ErrorText } from './ErrorText';
 
-/** Taking everything along, and leaving. */
+/** Taking everything along. */
 export function DataSettings() {
-  const router = useRouter();
   const data = useExportData();
   const share = async () => {
     const json = await data.mutateAsync();
@@ -25,7 +23,6 @@ export function DataSettings() {
       {/* What went wrong shows below. */}
       <Button variant="soft" icon="square.and.arrow.up" label="Export my data" loading={data.isPending} onPress={() => void share().catch(() => {})} />
       <ErrorText>{data.error?.message}</ErrorText>
-      <Button variant="danger" label="Delete account" onPress={() => router.push('/delete-account')} />
     </SettingsCard>
   );
 }

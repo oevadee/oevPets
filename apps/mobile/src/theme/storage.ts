@@ -1,9 +1,14 @@
+import { createSettingsCall } from '@oevpets/core';
 import Storage from 'expo-sqlite/kv-store';
-import type { ThemeStorage } from 'oev-design-system/native';
+import { createThemeSync, type ThemeStorage } from 'oev-design-system/native';
+
+import { client } from '@/session/client';
 
 const KEY = 'theme';
+const PENDING_KEY = 'theme-pending';
 
-export const themeStorage: ThemeStorage = {
+/** What this phone keeps. Only what somebody chose: the account must not take a default for a choice. */
+const local: ThemeStorage = {
   read: () => {
     try {
       return JSON.parse(Storage.getItemSync(KEY) ?? 'null');
@@ -11,5 +16,12 @@ export const themeStorage: ThemeStorage = {
       return null; // Unreadable: the default theme.
     }
   },
-  write: (change) => Storage.setItemSync(KEY, JSON.stringify({ ...themeStorage.read(), ...change })),
+  write: (change) => Storage.setItemSync(KEY, JSON.stringify({ ...local.read(), ...change })),
 };
+
+/** The theme of the account, the same in every oev app. `SessionProvider` says who is signed in. */
+export const themeSync = createThemeSync({
+  local,
+  pending: { read: () => Storage.getItemSync(PENDING_KEY), write: (text) => Storage.setItemSync(PENDING_KEY, text) },
+  call: createSettingsCall(client),
+});
