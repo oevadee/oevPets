@@ -16,7 +16,7 @@ jest.mock('expo-file-system', () => ({
 const image = {
   crop: jest.fn().mockReturnThis(),
   resize: jest.fn().mockReturnThis(),
-  renderAsync: jest.fn(async () => ({ saveAsync: async () => ({ uri: 'file:///small.jpg' }) })),
+  renderAsync: jest.fn(async () => ({ saveAsync: async () => ({ uri: 'file:///small.jpg', base64: 'AAA' }) })),
 };
 const pick = (width: number, height: number) =>
   jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///big.heic', width, height }] });
@@ -33,7 +33,9 @@ test('cancelling gives nothing', async () => {
 
 test('a large picture becomes a small square, and the copy on the phone goes', async () => {
   pick(4000, 3000);
-  expect((await choosePhoto())?.byteLength).toBe(3);
+  const photo = await choosePhoto();
+  expect(photo?.jpeg.byteLength).toBe(3);
+  expect(photo?.preview).toBe('data:image/jpeg;base64,AAA');
   expect(image.crop).toHaveBeenCalledWith({ originX: 500, originY: 0, width: 3000, height: 3000 });
   expect(image.resize).toHaveBeenCalledWith({ width: 800 });
   expect(mockDelete).toHaveBeenCalled();

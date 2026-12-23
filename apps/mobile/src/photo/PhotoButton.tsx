@@ -4,22 +4,22 @@ import { StyleSheet, View } from 'react-native';
 
 import { ErrorText } from '@/ui/ErrorText';
 
-import { choosePhoto } from './choosePhoto';
+import { choosePhoto, type ChosenPhoto } from './choosePhoto';
 
 /** Lets somebody pick the picture of a pet or a thing. */
 export function PhotoButton({ has, saving, problem, onChoose }: {
   has: boolean;
   saving: boolean;
   problem: string | undefined;
-  onChoose: (jpeg: ArrayBuffer) => void;
+  onChoose: (photo: ChosenPhoto) => void;
 }) {
   const [unreadable, setUnreadable] = useState(false);
 
   async function choose() {
     setUnreadable(false);
     try {
-      const jpeg = await choosePhoto();
-      if (jpeg) onChoose(jpeg);
+      const photo = await choosePhoto();
+      if (photo) onChoose(photo);
     } catch {
       setUnreadable(true);
     }

@@ -1,26 +1,41 @@
 import type { Friend } from '@oevpets/core';
 import { useFriendPets, useFriends } from '@oevpets/data';
-import { Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Screen, Segmented, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AskForm } from '@/friends/AskForm';
+import { Feed } from '@/friends/Feed';
 import { FriendRow } from '@/friends/FriendRow';
 import { Requests } from '@/friends/Requests';
 import { ShownPets } from '@/friends/ShownPets';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
+const VIEWS = [{ value: 'posts', label: 'Posts' }, { value: 'people', label: 'People' }] as const;
+
 export default function FriendsScreen() {
   const { data, error, isLoadingError, refetch } = useFriends();
-  const { data: pets = [] } = useFriendPets();
+  const [chosen, setView] = useState<'posts' | 'people' | null>(null);
   if (isLoadingError) return <Screen><Problem error={error} onRetry={refetch} /></Screen>;
   if (!data) return <Screen><Loading /></Screen>;
   const having = (state: Friend['state']) => data.filter((person) => person.state === state);
-  const [friends, sent, blocked] = [having('friend'), having('sent'), having('blocked')];
-  const petsOf = (person: Friend) => pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ');
+  // Without friends, the first thing to do is to ask somebody.
+  const view = chosen ?? (having('friend').length ? 'posts' : 'people');
   return (
     <Screen scroll style={styles.screen}>
       <Requests people={having('received')} />
+      <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
+      {view === 'posts' ? <Feed /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
+    </Screen>
+  );
+}
+
+function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'blocked', Friend[]>) {
+  const { data: pets = [] } = useFriendPets();
+  const petsOf = (person: Friend) => pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ');
+  return (
+    <>
       <SettingsCard title="Your friends" icon="person.2.fill">
         {friends.length
           ? friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person) || 'Shows no pets'} />)
@@ -38,7 +53,7 @@ export default function FriendsScreen() {
           {blocked.map((person) => <FriendRow key={person.userId} person={person} />)}
         </SettingsCard>
       ) : null}
-    </Screen>
+    </>
   );
 }
 

@@ -31,7 +31,7 @@ function Details({ pet }: { pet: Pet }) {
         <Text variant="title" style={styles.centered}>{pet.name}</Text>
         <Text color="textMuted" style={styles.centered}>{describePet(pet, today())}</Text>
         <View style={styles.actions}>
-          <PhotoButton has={!!pet.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={(jpeg) => setPhoto.mutate({ pet, jpeg })} />
+          <PhotoButton has={!!pet.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={({ jpeg }) => setPhoto.mutate({ pet, jpeg })} />
           <Button variant="secondary" label="Edit" onPress={() => router.push(`/pets/${pet.id}/edit`)} />
         </View>
       </View>
