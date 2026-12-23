@@ -1,7 +1,7 @@
 import type { Client } from './account';
 import { CloudError } from './errors';
 import { createHouseholds, isOwner, type Household } from './households';
-import { deletePhotos } from './photos';
+import { deletePhotos, deletePostPhotos } from './photos';
 
 /** Nobody else is in it, so it goes when this person deletes their account. */
 const isAlone = (household: Household, userId: string): boolean => household.people.every((person) => person.userId === userId);
@@ -34,6 +34,7 @@ export function createAccountData(client: Client) {
       for (const household of await createHouseholds(client).list()) {
         if (isAlone(household, userId)) await deletePhotos(client, household.id);
       }
+      await deletePostPhotos(client, userId);
       const { error } = await client.rpc('delete_account');
       if (error) throw new CloudError('delete your account', error);
     },
