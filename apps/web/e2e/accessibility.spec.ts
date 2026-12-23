@@ -77,7 +77,7 @@ test('every page passes the automatic accessibility checks', async ({ page }) =>
   await page.getByRole('link', { name: /Rex/ }).click();
   await expect(page.getByText('12.5 kg')).toBeVisible();
   await check();
-  for (const path of ['/', '/walks', '/food', '/things', '/pets', '/friends', '/things/wash', '/feedings/new', '/settings', '/settings/delete-account']) {
+  for (const path of ['/', '/walks', '/food', '/things', '/pets', '/friends', '/friends/share', '/things/wash', '/feedings/new', '/settings', '/settings/delete-account']) {
     await check(path);
   }
   expect([...new Set(found)]).toEqual([]);
