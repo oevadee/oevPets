@@ -70,3 +70,19 @@ test('several things are washed at once, and a collar is checked', async ({ page
   await page.getByRole('link', { name: 'Things', exact: true }).click();
   await expect(page.getByText('Put away (1)')).toBeVisible();
 });
+
+test('the page for a wash opens when the household is the last to load', async ({ page }) => {
+  await arrive(page, 'Ana');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await expect(page.getByText('No pets yet')).toBeVisible();
+
+  const last = ['washes', 'items', 'households'];
+  await page.route(/\/rest\/v1\/(washes|items|households)\?/, async (route) => {
+    const place = last.findIndex((table) => route.request().url().includes(`/${table}?`));
+    const response = await route.fetch();
+    await page.waitForTimeout(place * 300);
+    await route.fulfill({ response });
+  });
+  await page.goto('/things/wash');
+  await expect(page.getByText('There is nothing here that can be washed.')).toBeVisible();
+});
