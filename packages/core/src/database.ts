@@ -838,7 +838,7 @@ isOneToOne: false
 { Args: { "p_display_name": string,"p_username": string }; Returns: string
                            },
 "save_settings":
-{ Args: { "p_accent_theme": string,"p_preference": string,"p_seconds_ago": number }; Returns: Json
+{ Args: { "p_accent_theme"?: string,"p_preference"?: string,"p_seconds_ago"?: number }; Returns: Json
                            },
 "save_walk":
 { Args: { "p_distance_m": number,"p_ended_at": string,"p_household": string,"p_id": string,"p_new": boolean,"p_note": string,"p_pets": Json,"p_started_at": string,"p_walker": string }; Returns: undefined
