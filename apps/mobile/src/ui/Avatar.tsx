@@ -34,7 +34,7 @@ export function Avatar({ name, seed, picture, size = 40 }: AvatarProps) {
   );
 }
 
-export function Photo({ of, size }: { of: Pet | Item; size: number }) {
+export function Photo({ of, size }: { of: Pick<Pet | Item, 'id' | 'name' | 'photoPath'>; size: number }) {
   const url = usePhotoUrl(of.photoPath);
   return <Avatar name={of.name} seed={of.id} size={size} picture={url && of.photoPath ? { url, key: of.photoPath } : null} />;
 }
