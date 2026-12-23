@@ -5,12 +5,18 @@
     "version": "0.1.0",
     "scheme": "oevpets",
     "orientation": "portrait",
+    "icon": "./assets/icons/ultraviolet-dark.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0E0A1A",
     "platforms": ["ios"],
     "ios": {
       "bundleIdentifier": "com.oevadee.oevpets",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "icon": {
+        "light": "./assets/icons/ultraviolet-light.png",
+        "dark": "./assets/icons/ultraviolet-dark.png",
+        "tinted": "./assets/icons/tinted.png"
+      }
     },
     "plugins": [
       "expo-router",
@@ -24,7 +30,18 @@
         "microphonePermission": false
       }],
       "@react-native-community/datetimepicker",
-      ["expo-notifications", { "enableRemoteNotifications": false }]
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      [
+        "expo-alternate-app-icons",
+        [
+          { "name": "HotPink", "ios": { "light": "./assets/icons/hotPink-light.png", "dark": "./assets/icons/hotPink-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "ElectricLime", "ios": { "light": "./assets/icons/electricLime-light.png", "dark": "./assets/icons/electricLime-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "CyberAqua", "ios": { "light": "./assets/icons/cyberAqua-light.png", "dark": "./assets/icons/cyberAqua-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "Tangerine", "ios": { "light": "./assets/icons/tangerine-light.png", "dark": "./assets/icons/tangerine-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "Cobalt", "ios": { "light": "./assets/icons/cobalt-light.png", "dark": "./assets/icons/cobalt-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "Sunshine", "ios": { "light": "./assets/icons/sunshine-light.png", "dark": "./assets/icons/sunshine-dark.png", "tinted": "./assets/icons/tinted.png" } }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": true
