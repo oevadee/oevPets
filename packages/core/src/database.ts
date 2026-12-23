@@ -544,6 +544,9 @@ isOneToOne: false
               "code": string,"expires_at": string
             }[]
                            },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "delete_dose":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -555,6 +558,9 @@ isOneToOne: false
                            },
 "delete_wash":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"export_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "join_household":
 { Args: { "p_code": string }; Returns: string
