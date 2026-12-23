@@ -3,7 +3,10 @@ import type { AuthError, SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database';
 import type { Profile, SaveProfileResult } from './profile';
 
-export type Client = SupabaseClient<Database>;
+/** The tables of oevPets have their own schema, as other apps share the database. Every client passes this. */
+export const DB = { schema: 'pets' } as const;
+
+export type Client = SupabaseClient<Database, 'pets'>;
 
 /** `offline` is any answer that says nothing about what was typed. */
 export type SignInResult = 'ok' | 'wrong-password' | 'unconfirmed' | 'busy' | 'offline';
@@ -37,15 +40,25 @@ export function createAccount(client: Client) {
       await client.auth.signOut({ scope: 'local' });
     },
 
-    /** Null before a username was chosen. Throws when there is no answer. */
+    /**
+     * Null before a username was chosen. Somebody who chose one in another app gets their profile here.
+     * Throws when there is no answer.
+     */
     async profile(userId: string): Promise<Profile | null> {
-      const { data, error } = await client
-        .from('profiles')
-        .select('user_id, username, display_name')
-        .eq('user_id', userId) // People of the same household can be read too.
-        .maybeSingle();
-      if (error) throw new Error(`Could not load the profile (${error.code})`);
-      return data && { userId: data.user_id, username: data.username, displayName: data.display_name };
+      const own = async () => {
+        const { data, error } = await client
+          .from('profiles')
+          .select('user_id, username, display_name')
+          .eq('user_id', userId) // People of the same household can be read too.
+          .maybeSingle();
+        if (error) throw new Error(`Could not load the profile (${error.code})`);
+        return data && { userId: data.user_id, username: data.username, displayName: data.display_name };
+      };
+      const profile = await own();
+      if (profile) return profile;
+      const { data: started, error } = await client.rpc('start_profile');
+      if (error) throw new Error(`Could not start the profile (${error.code})`);
+      return started ? own() : null;
     },
 
     async saveProfile(username: string, displayName: string): Promise<SaveProfileResult> {

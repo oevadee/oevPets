@@ -2,6 +2,8 @@ import type { Client } from './account';
 import { CloudError } from './errors';
 
 const BUCKET = 'pet-photos';
+/** Another app has the bucket `posts`. */
+export const POST_BUCKET = 'pets-posts';
 
 /** A pet or an item. */
 export type Pictured = { id: string; householdId: string; photoPath: string | null };
@@ -48,4 +50,4 @@ export async function deletePhotos(client: Client, householdId: string): Promise
 }
 
 /** Every photo that this person shared with friends. */
-export const deletePostPhotos = (client: Client, userId: string): Promise<void> => empty(client, 'posts', userId);
+export const deletePostPhotos = (client: Client, userId: string): Promise<void> => empty(client, POST_BUCKET, userId);

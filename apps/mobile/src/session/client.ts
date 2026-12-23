@@ -1,4 +1,4 @@
-import { createAccount, type Database } from '@oevpets/core';
+import { createAccount, DB, type Database } from '@oevpets/core';
 import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 
@@ -16,7 +16,8 @@ if (!url || !key) throw new Error('Copy apps/mobile/.env.example to .env.local a
  */
 const options = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 
-export const client = createClient<Database>(url, key, {
+export const client = createClient<Database, 'pets'>(url, key, {
+  db: DB,
   auth: {
     storage: {
       getItem: (name) => SecureStore.getItemAsync(name, options),

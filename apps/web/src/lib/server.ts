@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { createAccount, type Database } from '@oevpets/core';
+import { createAccount, DB, type Database } from '@oevpets/core';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
@@ -10,7 +10,8 @@ import { SUPABASE_KEY, SUPABASE_URL } from './env';
 /** Who is signed in, for Server Components. Null when nobody is. Once per request. */
 export const getAccount = cache(async () => {
   const store = await cookies();
-  const client = createServerClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
+  const client = createServerClient<Database, 'pets'>(SUPABASE_URL, SUPABASE_KEY, {
+    db: DB,
     // A Server Component cannot set cookies. src/proxy.ts renews the session before it gets here.
     cookies: { getAll: () => store.getAll(), setAll: () => {} },
   });

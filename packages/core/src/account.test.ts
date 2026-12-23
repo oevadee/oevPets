@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from 'vitest';
 
-import { createAccount } from './account';
+import { createAccount, DB } from './account';
 import type { Database } from './database';
 
 /** An account whose server always gives this answer. No answer at all when it is null. */
@@ -11,7 +11,7 @@ function answering(status: number | null, body: unknown = {}) {
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   };
   const auth = { persistSession: false, autoRefreshToken: false };
-  return createAccount(createClient<Database>('http://localhost', 'key', { auth, db: { retry: false }, global: { fetch } }));
+  return createAccount(createClient<Database, 'pets'>('http://localhost', 'key', { auth, db: { ...DB, retry: false }, global: { fetch } }));
 }
 
 const user = { id: 'u1', aud: 'authenticated', email: 'ana@example.com', app_metadata: {}, user_metadata: {}, created_at: '' };
@@ -50,4 +50,17 @@ test('a profile that cannot be loaded is not a missing one', async () => {
 test('saving a profile passes on what the database says', async () => {
   expect(await answering(200, 'taken').saveProfile('ana', 'Ana')).toBe('taken');
   expect(await answering(null).saveProfile('ana', 'Ana')).toBe('offline');
+});
+
+test('somebody with a username from another app gets their profile without being asked', async () => {
+  const row = { user_id: 'u1', username: 'ana', display_name: 'Ana' };
+  let started = false;
+  const fetch = async (input: RequestInfo | URL) => {
+    const starts = String(input).endsWith('/rpc/start_profile');
+    if (starts) started = true;
+    return new Response(JSON.stringify(starts ? true : started ? [row] : []), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  const auth = { persistSession: false, autoRefreshToken: false };
+  const account = createAccount(createClient<Database, 'pets'>('http://localhost', 'key', { auth, db: DB, global: { fetch } }));
+  expect(await account.profile('u1')).toEqual({ userId: 'u1', username: 'ana', displayName: 'Ana' });
 });

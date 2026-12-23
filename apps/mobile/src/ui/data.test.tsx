@@ -13,7 +13,7 @@ import { account } from '@/session/client';
 
 import { DataSettings } from './DataSettings';
 
-const mockAccountData = { export: jest.fn(), deleteAccount: jest.fn() };
+const mockAccountData = { export: jest.fn(), deleteAccount: jest.fn(), otherApps: jest.fn(async (): Promise<string[]> => []) };
 const mockHouseholds = { list: jest.fn() };
 const mockWrite = jest.fn();
 
@@ -96,7 +96,7 @@ test('says what is deleted, asks, and forgets the person on this phone', async (
 
   await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
   await waitFor(() => expect(Storage.getAllKeysSync()).toEqual(['walk.u2']));
-  expect(mockAccountData.deleteAccount).toHaveBeenCalledWith('u1');
+  expect(mockAccountData.deleteAccount).toHaveBeenCalledWith('u1', false);
   expect(clearReminders).toHaveBeenCalled();
   expect(account.signOut).toHaveBeenCalled();
 });
@@ -111,4 +111,16 @@ test('stays signed in when it did not work, and VoiceOver says so', async () => 
   expect(await screen.findByText('Could not delete your account.')).toBeTruthy();
   expect(announce).toHaveBeenCalledWith('Could not delete your account.', { queue: true });
   expect(account.signOut).not.toHaveBeenCalled();
+});
+
+test('a login that oevFits uses too can stay, or go everywhere', async () => {
+  mockAccountData.otherApps.mockResolvedValue(['oevFits']);
+  mockAccountData.deleteAccount.mockResolvedValue(undefined);
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await show(<DeleteAccountScreen />);
+  expect(await screen.findByText(/Your login stays for oevFits/)).toBeTruthy();
+  await press('Delete oevFits too');
+  expect(alert.mock.lastCall![1]).toMatch(/oevPets and oevFits goes/);
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockAccountData.deleteAccount).toHaveBeenCalledWith('u1', true);
 });

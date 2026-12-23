@@ -169,6 +169,7 @@ const keys = {
   washes: ['washes'],
   fitChecks: ['fitChecks'],
   measurements: (petId: string) => ['measurements', petId],
+  otherApps: ['otherApps'],
 };
 
 export function useHouseholds() {
@@ -709,7 +710,13 @@ export function useExportData() {
 /** For good. `onSuccess` signs out. */
 export function useDeleteAccount() {
   const { accountData, profile } = useData();
-  return useMutation({ mutationFn: () => accountData.deleteAccount(profile.userId) });
+  return useMutation({ mutationFn: (everywhere: boolean) => accountData.deleteAccount(profile.userId, everywhere) });
+}
+
+/** The other apps that this login is for, asked anew each time. */
+export function useOtherApps() {
+  const { accountData } = useData();
+  return useQuery({ queryKey: keys.otherApps, queryFn: accountData.otherApps, staleTime: 0 });
 }
 
 /** The time, anew every half a minute, for screens on which a dose becomes due. */

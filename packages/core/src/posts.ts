@@ -1,7 +1,7 @@
 import type { Client } from './account';
 import type { Day } from './dates';
 import { CloudError } from './errors';
-import { photoUrl } from './photos';
+import { POST_BUCKET, photoUrl } from './photos';
 import { formatDistance, formatMinutes } from './walks';
 
 /** What friends see of a walk. It was copied when somebody shared it. */
@@ -54,8 +54,6 @@ export function describeSharedWalk({ petNames, minutes, distance }: SharedWalk):
 export const checkWords = (text: string): string | null =>
   ([...text.trim()].length > MAX_WORDS ? `Use up to ${MAX_WORDS} characters.` : null);
 
-const BUCKET = 'posts';
-
 export type Posts = ReturnType<typeof createPosts>;
 
 export function createPosts(client: Client) {
@@ -92,7 +90,7 @@ export function createPosts(client: Client) {
     async share(userId: string, { id, body, jpeg, walkId }: PostDraft): Promise<void> {
       const path = `${userId}/${id}.jpg`;
       if (jpeg) {
-        const { error } = await client.storage.from(BUCKET).upload(path, jpeg, { contentType: 'image/jpeg' });
+        const { error } = await client.storage.from(POST_BUCKET).upload(path, jpeg, { contentType: 'image/jpeg' });
         // It is there when an earlier try got this far.
         if (error && (error as { statusCode?: string }).statusCode !== '409') throw new CloudError('send the photo', error);
       }
@@ -106,7 +104,7 @@ export function createPosts(client: Client) {
       const { error } = await client.rpc('delete_post', { p_id: id });
       if (error) throw new CloudError('delete the post', error);
       // Friends can no longer see it. A file that stays behind goes with the account.
-      if (photoPath) await client.storage.from(BUCKET).remove([photoPath]);
+      if (photoPath) await client.storage.from(POST_BUCKET).remove([photoPath]);
     },
 
     async setHeart(id: string, on: boolean): Promise<void> {
@@ -141,6 +139,6 @@ export function createPosts(client: Client) {
       if (error) throw new CloudError('send the report', error);
     },
 
-    photoUrl: (path: string): Promise<string> => photoUrl(client, path, BUCKET),
+    photoUrl: (path: string): Promise<string> => photoUrl(client, path, POST_BUCKET),
   };
 }

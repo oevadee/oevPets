@@ -3,7 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "pets": {
           Tables: {
             "blocks": {
                   Row: {
@@ -769,13 +769,22 @@ isOneToOne: false
               "breed": string,"friend_id": string,"id": string,"name": string,"photo_path": string,"species": string
             }[]
                            },
+"households_of_only":
+{ Args: { "p_user": string }; Returns: string[]
+                           },
 "join_household":
 { Args: { "p_code": string }; Returns: string
+                           },
+"leave_pets":
+{ Args: { "p_user": string }; Returns: boolean
                            },
 "my_friends":
 { Args: Record<PropertyKey, never>; Returns: {
               "display_name": string,"state": string,"user_id": string,"username": string
             }[]
+                           },
+"my_other_apps":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
 "post_comments":
 { Args: { "p_post": string }; Returns: {
@@ -837,6 +846,9 @@ isOneToOne: false
 "share_post":
 { Args: { "p_body": string,"p_id": string,"p_photo": boolean,"p_walk"?: string }; Returns: undefined
                            },
+"start_profile":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "unblock_person":
 { Args: { "p_user": string }; Returns: undefined
                            }
@@ -852,7 +864,7 @@ isOneToOne: false
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "pets">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
@@ -956,7 +968,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "pets": {
           Enums: {
             
           }

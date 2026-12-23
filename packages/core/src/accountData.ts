@@ -17,6 +17,12 @@ export function describeLeaving(household: Household, userId: string): string {
   return `${stays} ${others[0]!.displayName} becomes the owner.`; // The first is the one who has been there longest.
 }
 
+/** What deleting the account in oevPets does to the login. `others` are the other apps that use it. */
+export const describeLogin = (others: string[]): string =>
+  (others.length
+    ? `Your name and what is only yours in oevPets are deleted at once, for good. Your login stays for ${others.join(' and ')}.`
+    : 'Your login, your name and your username are deleted at once, for good.');
+
 export type AccountData = ReturnType<typeof createAccountData>;
 
 export function createAccountData(client: Client) {
@@ -28,8 +34,23 @@ export function createAccountData(client: Client) {
       return JSON.stringify(data, null, 2);
     },
 
-    /** For good. Harmless to repeat. */
-    async deleteAccount(userId: string): Promise<void> {
+    /** The other apps that this login is for, such as oevFits. */
+    async otherApps(): Promise<string[]> {
+      const { data, error } = await client.rpc('my_other_apps');
+      if (error) throw new CloudError('look up your other apps', error);
+      return data;
+    },
+
+    /**
+     * What oevPets has, for good. The login goes too when no other app uses it, or when the person leaves
+     * `everywhere`, which empties the other apps. Harmless to repeat.
+     */
+    async deleteAccount(userId: string, everywhere = false): Promise<void> {
+      if (everywhere) {
+        const { error } = await client.functions.invoke('delete-account', { body: { app: 'pets', everywhere } });
+        if (error) throw new CloudError('delete your account', error);
+        return;
+      }
       // Asked anew, as somebody may have joined since the app loaded it.
       for (const household of await createHouseholds(client).list()) {
         if (isAlone(household, userId)) await deletePhotos(client, household.id);

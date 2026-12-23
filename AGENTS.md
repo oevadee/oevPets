@@ -14,9 +14,9 @@ Pet care app: an iPhone app (Expo SDK 58, iOS 17+) and a web app (Next.js App Ro
 
 ## Database
 
-- Migrations are append-only. After a new one: `pnpm db:reset && pnpm db:types && pnpm db:test`, and commit `packages/core/src/database.ts`.
-- Every table has row level security, starts with `revoke all`, and gets a test in `supabase/tests` that an outsider sees nothing.
-- A `security definer` function sets `search_path = ''`, checks who is asking, and is revoked from `public` and `anon`.
+- The database belongs to [oevDB](https://github.com/oevadee/oevDB), as Adi's other apps use it too. Write migrations and their tests there, in the schema `pets`. Never change `supabase/migrations` here: it is a copy.
+- After a change there: `pnpm db:copy && pnpm db:reset && pnpm db:types`, and commit all of it.
+- A client passes `db: DB` from `packages/core`, or it looks in the schema of another app.
 - Never commit a key other than the local publishable one in an example.
 
 ## Health
