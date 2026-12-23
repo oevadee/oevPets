@@ -1,12 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { arrive } from './people';
-
-/** A red square. */
-const PHOTO = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { arrive, PHOTO } from './people';
 
 async function addPet(page: Page, type: string, name: string) {
   await page.getByRole('link', { name: 'Add a pet' }).click();

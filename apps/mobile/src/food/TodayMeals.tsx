@@ -67,7 +67,8 @@ function FedLine({ feeding, what, pet }: { feeding: Feeding; what: string; pet: 
 
 const styles = StyleSheet.create({
   meals: { gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  meal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
-  words: { flex: 1 },
+  // With large text the button goes below.
+  meal: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
+  words: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
   fed: { minHeight: minTouch, justifyContent: 'center' },
 });

@@ -1,9 +1,9 @@
 'use client';
 
 import {
-  CloudError, createFoods, createHouseholds, createItems, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
+  CloudError, createAccountData, createFoods, createHouseholds, createItems, createMeds, createOutbox, createPets, createWalks, dayIn, DOSE_DAYS, STATS_WEEKS, withDoses,
   withFed, withFeedings, withWashes, withWrites,
-  type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
+  type AccountData, type Client, type Dose, type DoseWrite, type Feeding, type FeedingWrite, type FitCheck, type Food, type FoodDraft, type Foods, type Household, type Households, type Item, type Items, type KeyValue, type Measurement, type Medicine, type Meds, type Outbox, type Pet, type PetDraft,
   type Pets, type Plan, type Profile, type Schedule, type StockKind, type Waiting, type Walk, type Walks, type WalkWrite, type Wash, type WashWrite,
 } from '@oevpets/core';
 import { focusManager, QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +17,7 @@ import { keepCache, savedCache } from './keepCache';
 export type LogWrite = WalkWrite | FeedingWrite | DoseWrite | WashWrite;
 
 type Data = {
+  accountData: AccountData;
   foods: Foods;
   households: Households;
   items: Items;
@@ -76,6 +77,7 @@ function create(client: Client, userId: string, storage: KeyValue | undefined) {
     defaultOptions: { queries: { staleTime: 30_000, ...(storage && { gcTime: Infinity }) } },
   });
   const api = {
+    accountData: createAccountData(client),
     households: createHouseholds(client),
     pets: createPets(client),
     walks: createWalks(client),
@@ -561,6 +563,18 @@ export function useCheckFit() {
 export function useDeleteFitCheck() {
   const { items } = useData();
   return useChange((id: string) => items.deleteFitCheck(id), () => [keys.fitChecks]);
+}
+
+/** The text of a JSON file with everything this person can see. */
+export function useExportData() {
+  const { accountData } = useData();
+  return useMutation({ mutationFn: accountData.export });
+}
+
+/** For good. `onSuccess` signs out. */
+export function useDeleteAccount() {
+  const { accountData, profile } = useData();
+  return useMutation({ mutationFn: () => accountData.deleteAccount(profile.userId) });
 }
 
 /** The time, anew every half a minute, for screens on which a dose becomes due. */

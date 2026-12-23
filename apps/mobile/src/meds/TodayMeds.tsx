@@ -86,7 +86,8 @@ function OpenDose({ planned, today, pet }: { planned: DueDose; today: string; pe
 
 const styles = StyleSheet.create({
   doses: { gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  dose: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
-  words: { flex: 1 },
+  // With large text the button goes below.
+  dose: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
+  words: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
   open: { minHeight: minTouch, justifyContent: 'center' },
 });

@@ -4,6 +4,7 @@ import { Card } from 'oev-design-system/web';
 import { getProfile } from '@/lib/server';
 import { ProfileForm } from '@/ui/ProfileForm';
 
+import { DataSettings } from './DataSettings';
 import { HouseholdSettings } from './HouseholdSettings';
 import { SignOutButton } from './SignOutButton';
 import { ThemeSettings } from './ThemeSettings';
@@ -20,6 +21,7 @@ export default async function SettingsPage() {
       <Card title="Look">
         <ThemeSettings />
       </Card>
+      <DataSettings />
       <SignOutButton />
     </>
   );

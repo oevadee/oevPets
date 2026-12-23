@@ -5,6 +5,7 @@ import { clearReminders } from '@/reminders/notifications';
 import { ReminderSettings } from '@/reminders/ReminderSettings';
 import { account } from '@/session/client';
 import { useProfile } from '@/session/SessionProvider';
+import { DataSettings } from '@/ui/DataSettings';
 import { HouseholdSettings } from '@/ui/HouseholdSettings';
 import { ProfileForm } from '@/ui/ProfileForm';
 
@@ -28,6 +29,7 @@ export default function SettingsScreen() {
         <AccentThemePicker />
         <Segmented label="Appearance" options={APPEARANCES} value={preference} onChange={setPreference} />
       </SettingsCard>
+      <DataSettings />
       <Button label="Sign out" variant="secondary" onPress={() => void clearReminders().finally(() => account.signOut())} />
     </Screen>
   );
