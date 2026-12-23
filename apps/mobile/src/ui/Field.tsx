@@ -1,6 +1,8 @@
 import { spacing, Text, TextField, useTheme, type TextFieldProps } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
+import { useAnnounce } from './ErrorText';
+
 export type FieldProps = TextFieldProps & {
   label: string;
   /** A hint below the box. */
@@ -13,6 +15,7 @@ export type FieldProps = TextFieldProps & {
 export function Field({ label, note, error, style, ...props }: FieldProps) {
   const { colors } = useTheme();
   const below = error || note;
+  useAnnounce(error);
   return (
     <View style={styles.field}>
       <Text variant="caption" color="textMuted">{label}</Text>

@@ -44,9 +44,12 @@ function Start({ pets, onStart }: { pets: Pet[]; onStart: (walk: CurrentWalk) =>
   return (
     <SettingsCard title="Walk" icon="figure.walk">
       {pets.length > 1 ? (
-        <View style={styles.chips} accessibilityLabel="Who goes">
-          {pets.map((pet) => <Chip key={pet.id} label={pet.name} selected={chosen.includes(pet.id)} onPress={() => toggle(pet)} />)}
-        </View>
+        <>
+          <Text variant="caption" color="textMuted">Who goes</Text>
+          <View style={styles.chips}>
+            {pets.map((pet) => <Chip key={pet.id} label={pet.name} selected={chosen.includes(pet.id)} onPress={() => toggle(pet)} />)}
+          </View>
+        </>
       ) : null}
       <Button
         label="Start walk"
