@@ -47,6 +47,9 @@ importers:
       expo:
         specifier: ~58.1.4
         version: 58.1.4(@babel/core@7.29.21(supports-color@8.1.1))(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
+      expo-alternate-app-icons:
+        specifier: ^11.0.0
+        version: 11.0.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-build-properties:
         specifier: ~58.0.12
         version: 58.0.12(expo@58.1.4)
@@ -99,8 +102,8 @@ importers:
         specifier: ~58.0.7
         version: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)
       oev-design-system:
-        specifier: github:oevadee/oevDesignSystem#v0.2.1
-        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/10f0037e9b2971f6cb6dbda99c6864946cbc83c7(3d2d95e180b8a80375197c2c8c10982f)
+        specifier: github:oevadee/oevDesignSystem#39bc42f
+        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(e4fe7dafd4205ad897f991d55f638252)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -163,8 +166,8 @@ importers:
         specifier: ^16.5.3
         version: 16.5.3(@babel/core@7.29.21(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       oev-design-system:
-        specifier: github:oevadee/oevDesignSystem#v0.2.1
-        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/10f0037e9b2971f6cb6dbda99c6864946cbc83c7(3d2d95e180b8a80375197c2c8c10982f)
+        specifier: github:oevadee/oevDesignSystem#39bc42f
+        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(e4fe7dafd4205ad897f991d55f638252)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -2928,6 +2931,13 @@ packages:
     resolution: {integrity: sha512-0LNuMvs8/5mRYhnCR4k+lGV7fqPMs6Bnksda4S3zsCUmdxBpAn4zU4NNzXdq1pMKe/H4W5t/zVIDSJ/H3e0vDA==}
     engines: {node: ^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0}
 
+  expo-alternate-app-icons@11.0.0:
+    resolution: {integrity: sha512-9k25v/LIaX52FSOwKTZcCvh/VrpuITEtn9ini4Rs8k08YGDA26LIx7Jum6tngWfRQn9RbQD3uGA7vDTUEGUWFg==}
+    peerDependencies:
+      expo: '>=53'
+      react: 19.3.0
+      react-native: '*'
+
   expo-application@58.1.2:
     resolution: {integrity: sha512-WYFdNHGaxe/j69oYREhK0cKsKYszuIuz399WXYCP+M1grfO+FCWB/RbuMgaXJsLWlzqhNjA/zLgfJ+33FwrQvw==}
     peerDependencies:
@@ -4138,10 +4148,11 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/10f0037e9b2971f6cb6dbda99c6864946cbc83c7:
-    resolution: {gitHosted: true, integrity: sha512-1YOOUKFD9rBovRV3umyJDDGW8YrUKPK0042ajZU6Wytci1gr33jtuIYxA6v0TemUofnop78tfdQGPAjsZQdpPg==, tarball: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/10f0037e9b2971f6cb6dbda99c6864946cbc83c7}
-    version: 0.2.1
+  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe:
+    resolution: {gitHosted: true, integrity: sha512-QJF9xL8Ntl2Z2G7SOqssZcRBZlmg8Kg7wO0W7CK1uhgi0rQWfqDd/+Rgup+xf0tUvx1fYWm7tVWDBz501Sn0xg==, tarball: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe}
+    version: 0.3.0
     peerDependencies:
+      expo-alternate-app-icons: '*'
       expo-haptics: '*'
       expo-image: '*'
       expo-system-ui: '*'
@@ -4150,6 +4161,8 @@ packages:
       react-native: '*'
       react-native-safe-area-context: '*'
     peerDependenciesMeta:
+      expo-alternate-app-icons:
+        optional: true
       expo-haptics:
         optional: true
       expo-image:
@@ -8032,6 +8045,12 @@ snapshots:
       jest-mock: 30.5.2
       jest-util: 30.5.1
 
+  expo-alternate-app-icons@11.0.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.21(supports-color@8.1.1))(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
+
   expo-application@58.1.2(expo@58.1.4):
     dependencies:
       expo: 58.1.4(@babel/core@7.29.21(supports-color@8.1.1))(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
@@ -9685,10 +9704,11 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/10f0037e9b2971f6cb6dbda99c6864946cbc83c7(3d2d95e180b8a80375197c2c8c10982f):
+  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(e4fe7dafd4205ad897f991d55f638252):
     dependencies:
       react: 19.3.0
     optionalDependencies:
+      expo-alternate-app-icons: 11.0.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-haptics: 58.0.8(expo@58.1.4)
       expo-image: 58.0.19(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-system-ui: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)
