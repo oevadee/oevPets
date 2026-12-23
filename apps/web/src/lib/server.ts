@@ -17,7 +17,7 @@ export const getAccount = cache(async () => {
   });
   // getClaims checks the token. getSession would believe whatever the cookie says.
   const { data } = await client.auth.getClaims();
-  return data ? { ...createAccount(client), userId: data.claims.sub } : null;
+  return data ? { ...createAccount(client), userId: data.claims.sub, email: data.claims.email ?? null } : null;
 });
 
 export const getProfile = cache(async () => {

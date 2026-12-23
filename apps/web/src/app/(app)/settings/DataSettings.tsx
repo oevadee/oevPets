@@ -2,10 +2,9 @@
 
 import { today } from '@oevpets/core';
 import { useExportData } from '@oevpets/data';
-import Link from 'next/link';
 import { Button, Card } from 'oev-design-system/web';
 
-/** Taking everything along, and leaving. */
+/** Taking everything along. */
 export function DataSettings() {
   const data = useExportData();
   return (
@@ -19,7 +18,6 @@ export function DataSettings() {
           loading={data.isPending}
           onPress={() => data.mutate(undefined, { onSuccess: (json) => download(json, `oevpets-${today()}.json`) })}
         />
-        <Link href="/settings/delete-account">Delete account</Link>
       </div>
     </Card>
   );
