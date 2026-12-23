@@ -786,6 +786,9 @@ isOneToOne: false
 "my_other_apps":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"my_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "post_comments":
 { Args: { "p_post": string }; Returns: {
               "body": string,"created_at": string,"display_name": string,"id": string,"user_id": string,"username": string
@@ -833,6 +836,9 @@ isOneToOne: false
                            },
 "save_profile":
 { Args: { "p_display_name": string,"p_username": string }; Returns: string
+                           },
+"save_settings":
+{ Args: { "p_accent_theme": string,"p_preference": string,"p_seconds_ago": number }; Returns: Json
                            },
 "save_walk":
 { Args: { "p_distance_m": number,"p_ended_at": string,"p_household": string,"p_id": string,"p_new": boolean,"p_note": string,"p_pets": Json,"p_started_at": string,"p_walker": string }; Returns: undefined
