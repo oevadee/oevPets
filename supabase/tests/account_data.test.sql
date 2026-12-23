@@ -69,9 +69,15 @@ select pg_temp.sign_in('a');
 insert into shown_pets (household_id, pet_id) values ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001');
 do $$ begin
   perform request_friend('ben.test');
+  -- A post with a heart and a comment of her own.
+  perform share_post('90000000-0000-0000-0000-000000000001', '', false, (select id from walks where household_id = '10000000-0000-0000-0000-000000000001'));
+  perform set_heart('90000000-0000-0000-0000-000000000001', true);
+  perform add_comment(gen_random_uuid(), '90000000-0000-0000-0000-000000000001', 'Good dog');
   perform block_person('00000000-0000-0000-0000-00000000000d');
 end $$;
 reset role;
+insert into reports (reporter, author, post_id, reason, body) values
+  ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000d', gen_random_uuid(), 'spam', 'Buy this');
 update household_members set joined_at = now() - interval '1 day' where user_id = '00000000-0000-0000-0000-00000000000c';
 
 -- The export.
