@@ -2,7 +2,7 @@ import {
   addDays, checkMedicine, dayIn, dosesOf, DOSE_DAYS, VET_ADVICE,
   type Medicine, type MedicineErrors, type Schedule,
 } from '@oevpets/core';
-import { useArchiveMedicine, useChangeMedicine, useDoses, useEndSchedule, useNow, useZoneOf } from '@oevpets/data';
+import { useArchiveMedicine, useChangeMedicine, useDoses, useEndSchedule, useNow, usePet, useZoneOf } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { DoseLine } from '@/meds/DoseLine';
 import { describeSchedule, isOver } from '@/meds/Medicines';
 import { WithMedicine } from '@/meds/WithMedicine';
 import { ReminderHint } from '@/reminders/ReminderSettings';
+import { DetailHead } from '@/ui/DetailHead';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
@@ -30,6 +31,7 @@ export default function MedicineScreen() {
 
 function Details({ medicine, schedules }: { medicine: Medicine; schedules: Schedule[] }) {
   const router = useRouter();
+  const { data: pet } = usePet(medicine.petId);
   const archive = useArchiveMedicine(() => router.back());
 
   const ask = () =>
@@ -40,8 +42,8 @@ function Details({ medicine, schedules }: { medicine: Medicine; schedules: Sched
 
   return (
     <>
-      <Text variant="title">{medicine.name}</Text>
-      {medicine.archived ? <Text color="textMuted">No longer given.</Text> : (
+      <DetailHead title={medicine.name} line={[pet && `For ${pet.name}`, medicine.archived && 'No longer given'].filter(Boolean).join(' · ')} />
+      {medicine.archived ? null : (
         <>
           <ReminderHint />
           <Schedules medicine={medicine} schedules={schedules} />

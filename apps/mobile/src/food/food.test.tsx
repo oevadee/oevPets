@@ -182,3 +182,12 @@ test('says so when only the history cannot be loaded', async () => {
   await press('Try again');
   expect(await screen.findByText('Last two weeks')).toBeTruthy();
 });
+
+test('a food starts with what is left of it', async () => {
+  mockFoods.list.mockResolvedValue([{ ...kibble, isTreat: true }]);
+  mockFoods.plans.mockResolvedValue([]);
+  mockParams = { id: 'f1' };
+  await open(<FoodDetailsScreen />);
+  expect(await screen.findByRole('header', { name: 'Kibble' })).toBeTruthy();
+  expect(screen.getByText('Treat · 2 kg left')).toBeTruthy();
+});

@@ -250,3 +250,10 @@ test('reminders are asked for next to a medicine, and end when the dose is given
   await press('Give Rex 1 tablet of Apoquel, 20:00');
   await waitFor(() => expect(phone.reminders()[0]).toMatchObject({ trigger: { date: new Date(2026, 11, 23, 9) } }));
 });
+
+test('a stopped medicine says whose it was', async () => {
+  mockMeds.medicines.mockResolvedValue([{ ...apoquel, archived: true }]);
+  mockParams = { id: 'm1' };
+  await open(<MedicineScreen />);
+  expect(await screen.findByText('For Rex · No longer given')).toBeTruthy();
+});

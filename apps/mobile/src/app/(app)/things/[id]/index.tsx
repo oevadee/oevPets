@@ -14,6 +14,7 @@ import { shortDay } from '@/dates';
 import { PhotoButton } from '@/photo/PhotoButton';
 import { WithItem } from '@/things/WithItem';
 import { Photo } from '@/ui/Avatar';
+import { DetailHead } from '@/ui/DetailHead';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
@@ -40,17 +41,14 @@ function Details({ item, home }: { item: Item; home: Home }) {
   const failed = worn && checks.isLoadingError ? checks : washes.isLoadingError ? washes : null;
   return (
     <>
-      <View style={styles.head}>
-        <Photo of={item} size={120} />
-        <Text variant="title" style={styles.centered}>{item.name}</Text>
-        <Text color="textMuted" style={styles.centered}>
-          {[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
-        </Text>
-        <View style={styles.actions}>
-          <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={({ jpeg }) => setPhoto.mutate({ item, jpeg })} />
-          <Button variant="secondary" label="Edit" onPress={() => router.push(`/things/${item.id}/edit`)} />
-        </View>
-      </View>
+      <DetailHead
+        picture={<Photo of={item} size={120} />}
+        title={item.name}
+        line={[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
+      >
+        <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={({ jpeg }) => setPhoto.mutate({ item, jpeg })} />
+        <Button variant="secondary" label="Edit" onPress={() => router.push(`/things/${item.id}/edit`)} />
+      </DetailHead>
       {failed ? <Problem error={failed.error!} onRetry={failed.refetch} />
         : (worn && !checks.data) || !washes.data ? <Loading />
         : (
@@ -165,9 +163,6 @@ function Washes({ item, home, washes }: { item: Item; home: Home; washes: Wash[]
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
-  head: { alignItems: 'center', gap: spacing.sm },
-  centered: { textAlign: 'center' },
-  actions: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   grow: { flex: 1 },

@@ -5,6 +5,7 @@ import { Button, EmptyState, radius, Screen, spacing, Text, useTheme } from 'oev
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Avatar, Photo } from '@/ui/Avatar';
+import { DetailHead } from '@/ui/DetailHead';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
@@ -40,11 +41,11 @@ function Details({ person }: { person: Friend }) {
   const busy = stay.isPending || leave.isPending;
   return (
     <>
-      <View style={styles.head}>
-        <Avatar name={displayName} seed={userId} size={96} />
-        <Text variant="title" style={styles.centered}>{displayName}</Text>
-        <Text color="textMuted" style={styles.centered}>@{person.username} · {STATES[state]}</Text>
-      </View>
+      <DetailHead
+        picture={<Avatar name={displayName} seed={userId} size={120} />}
+        title={displayName}
+        line={`@${person.username} · ${STATES[state]}`}
+      />
       {state === 'friend' ? <Pets person={person} /> : null}
       <ErrorText>{(stay.error ?? leave.error)?.message}</ErrorText>
       {state === 'received' ? (
@@ -82,7 +83,6 @@ function Pets({ person }: { person: Friend }) {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
-  head: { alignItems: 'center', gap: spacing.sm },
   centered: { textAlign: 'center' },
   pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
   words: { flex: 1, gap: spacing.xs },
