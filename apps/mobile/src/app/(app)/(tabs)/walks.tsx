@@ -1,18 +1,19 @@
 import {
   byWalker, dayIn, describeNeeds, describeTotals, formatDistance, formatMinutes, hasModule, ofPet, walkMinutes, weekly,
-  type Pet, type Walk,
+  type Person, type Walk,
 } from '@oevpets/core';
 import { loggedId, useDiscardUnsent, useUnsent, useWalks, useZoneOf, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Chip, Screen, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Chip, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { momentOf } from '@/dates';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
+import { Row, Rows } from '@/ui/Rows';
 import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 import { WeekChart } from '@/walks/WeekChart';
@@ -27,6 +28,9 @@ export default function WalksScreen() {
     </Screen>
   );
 }
+
+const peopleOf = (home: Home) => home.households.flatMap((household) => household.people);
+const personName = (people: Person[], id: string | null) => people.find(({ userId }) => userId === id)?.displayName ?? 'Somebody who left';
 
 /** How many walks the list starts with, so that it opens at once. */
 const PAGE = 20;
@@ -44,15 +48,13 @@ function History({ home }: { home: Home }) {
 
   const walkers = home.pets.filter((pet) => hasModule(pet, 'walks') || ofPet(data, pet.id).length > 0);
   const walks = ofPet(data, petId);
-  const people = home.households.flatMap((household) => household.people);
-  const personName = (id: string | null) => people.find(({ userId }) => userId === id)?.displayName ?? 'Somebody who left';
-  const row = (walk: Walk) => <WalkRow walk={walk} pets={home.pets} walker={people.length > 1 ? personName(walk.walkerId) : null} />;
+  const people = peopleOf(home);
   return (
     <>
       <Button label="Log a walk" icon="plus" variant="soft" onPress={() => router.push('/walks/new')} />
       {unsent.map(({ id, write, refused }) => refused && 'walk' in write ? (
         <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
-          {row(write.walk)}
+          <WalkRow walk={write.walk} home={home} />
           <ErrorText>{refused}</ErrorText>
           <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
         </SettingsCard>
@@ -68,58 +70,44 @@ function History({ home }: { home: Home }) {
       </SettingsCard>
       {people.length > 1 && walks.length > 0 ? (
         <SettingsCard title="Who walked" icon="person.2.fill">
-          {byWalker(walks).map(({ walkerId, ...sum }) => (
-            <View key={walkerId ?? ''}>
-              <Text>{personName(walkerId)}</Text>
-              <Text variant="caption" color="textMuted">{describeTotals(sum)}</Text>
-            </View>
-          ))}
+          <Rows>
+            {byWalker(walks).map(({ walkerId, ...sum }) => <Row key={walkerId ?? ''} title={personName(people, walkerId)} lines={[describeTotals(sum)]} />)}
+          </Rows>
         </SettingsCard>
       ) : null}
       <SettingsCard title="History" icon="clock.fill">
         {walks.length === 0 ? <Text color="textMuted">No walks yet.</Text> : null}
-        {walks.slice(0, count).map((walk) => (
-          <View key={walk.id}>
-            {row(walk)}
-            {unsent.some((item) => !item.refused && loggedId(item.write) === walk.id) ? (
-              <Text variant="caption" color="accent">On this phone, waiting to be sent</Text>
-            ) : null}
-          </View>
-        ))}
+        <Rows>
+          {walks.slice(0, count).map((walk) => (
+            <WalkRow key={walk.id} walk={walk} home={home} waiting={unsent.some((item) => !item.refused && loggedId(item.write) === walk.id)} />
+          ))}
+        </Rows>
         {walks.length > count ? <Button label="Show more" variant="quiet" onPress={() => setCount(count + PAGE)} /> : null}
       </SettingsCard>
     </>
   );
 }
 
-function WalkRow({ walk, pets, walker }: { walk: Walk; pets: Pet[]; walker: string | null }) {
+function WalkRow({ walk, home, waiting = false }: { walk: Walk; home: Home; waiting?: boolean }) {
   const router = useRouter();
-  const { colors } = useTheme();
-  const nameOf = (id: string) => pets.find((pet) => pet.id === id)?.name ?? 'Removed pet';
-  const needs = describeNeeds(walk, nameOf);
+  const people = peopleOf(home);
+  const nameOf = (id: string) => home.pets.find((pet) => pet.id === id)?.name ?? 'Removed pet';
+  const about = [
+    momentOf(walk.startedAt),
+    formatMinutes(walkMinutes(walk)),
+    walk.distance && formatDistance(walk.distance),
+    people.length > 1 && personName(people, walk.walkerId),
+  ].filter(Boolean).join(' · ');
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Row
+      title={walk.pets.map(({ petId }) => nameOf(petId)).join(', ')}
+      lines={[about, describeNeeds(walk, nameOf), walk.note, waiting && 'On this phone, waiting to be sent']}
       onPress={() => router.push(`/walks/${walk.id}`)}
-      style={({ pressed }) => [styles.walk, { borderColor: colors.line, opacity: pressed ? 0.7 : 1 }]}
-    >
-      <Text>{walk.pets.map(({ petId }) => nameOf(petId)).join(', ')}</Text>
-      <Text variant="caption" color="textMuted">
-        {[
-          momentOf(walk.startedAt),
-          formatMinutes(walkMinutes(walk)),
-          walk.distance && formatDistance(walk.distance),
-          walker,
-        ].filter(Boolean).join(' · ')}
-      </Text>
-      {needs ? <Text variant="caption" color="textMuted">{needs}</Text> : null}
-      {walk.note ? <Text variant="caption" color="textMuted">{walk.note}</Text> : null}
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  walk: { gap: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
 });

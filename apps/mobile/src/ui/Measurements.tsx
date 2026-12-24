@@ -3,15 +3,15 @@ import {
   type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
-import { Button, Segmented, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, Segmented, SettingsCard, Text } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { DayField } from './DayField';
 import { ErrorText } from './ErrorText';
 import { Field } from './Field';
 import { Loading } from './Loading';
 import { Problem } from './Problem';
+import { Row, Rows } from './Rows';
 
 export function Measurements({ pet }: { pet: Pet }) {
   const kinds = speciesOf(pet).measurements;
@@ -26,23 +26,25 @@ export function Measurements({ pet }: { pet: Pet }) {
         <Segmented label="Measurement" value={kind} onChange={setKind} options={kinds.map((value) => ({ value, label: measurementName(value) }))} />
       ) : null}
       <MeasureForm key={kind} pet={pet} kind={kind} />
-      {!shown ? <Loading /> : shown.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : shown.map(({ id, value, measuredOn }) => (
-        <View key={id} style={styles.row}>
-          <View style={styles.grow}>
-            <Text>{formatMeasurement(kind, value)}</Text>
-            <Text variant="caption" color="textMuted">
-              {new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-            </Text>
-          </View>
-          <Button
-            variant="danger"
-            label="Delete"
-            accessibilityLabel={`Delete ${formatMeasurement(kind, value)}`}
-            disabled={remove.isPending}
-            onPress={() => remove.mutate(id)}
-          />
-        </View>
-      ))}
+      {!shown ? <Loading /> : shown.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : (
+        <Rows>
+          {shown.map(({ id, value, measuredOn }) => (
+            <Row
+              key={id}
+              title={formatMeasurement(kind, value)}
+              lines={[new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })]}
+            >
+              <Button
+                variant="danger"
+                label="Delete"
+                accessibilityLabel={`Delete ${formatMeasurement(kind, value)}`}
+                disabled={remove.isPending}
+                onPress={() => remove.mutate(id)}
+              />
+            </Row>
+          ))}
+        </Rows>
+      )}
       <ErrorText>{remove.error?.message}</ErrorText>
     </SettingsCard>
   );
@@ -76,8 +78,3 @@ function MeasureForm({ pet, kind }: { pet: Pet; kind: MeasurementKind }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  grow: { flex: 1 },
-});

@@ -11,6 +11,7 @@ import { Requests } from '@/friends/Requests';
 import { ShownPets } from '@/friends/ShownPets';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 
 const VIEWS = [{ value: 'posts', label: 'Posts' }, { value: 'people', label: 'People' }] as const;
 
@@ -39,20 +40,20 @@ function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'bloc
     <>
       <SettingsCard title="Your friends" icon="person.2.fill">
         {friends.length
-          ? friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person)} />)
+          ? <Rows>{friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person)} />)}</Rows>
           : <Text color="textMuted">Nobody yet. Ask somebody below.</Text>}
         {friends.length && isLoadingError ? <Problem soft error={error} onRetry={refetch} /> : null}
       </SettingsCard>
       <AskForm />
       {sent.length ? (
         <SettingsCard title="Waiting for an answer" icon="hourglass">
-          {sent.map((person) => <FriendRow key={person.userId} person={person} />)}
+          <Rows>{sent.map((person) => <FriendRow key={person.userId} person={person} />)}</Rows>
         </SettingsCard>
       ) : null}
       <ShownPets />
       {blocked.length ? (
         <SettingsCard title="Blocked" icon="hand.raised.fill">
-          {blocked.map((person) => <FriendRow key={person.userId} person={person} />)}
+          <Rows>{blocked.map((person) => <FriendRow key={person.userId} person={person} />)}</Rows>
         </SettingsCard>
       ) : null}
     </>

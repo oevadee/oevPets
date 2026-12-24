@@ -1,9 +1,8 @@
 import { formatGrams, parseGrams, type Food, type Pet } from '@oevpets/core';
 import { useAddPlan, useArchivePlan, useData, useFoods, usePlans } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, SettingsCard } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { clockOf, fromClock } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
@@ -12,6 +11,7 @@ import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { MomentField } from '@/ui/MomentField';
 import { Problem } from '@/ui/Problem';
+import { Row, Rows } from '@/ui/Rows';
 
 /** What this pet gets every day. */
 export function Meals({ pet }: { pet: Pet }) {
@@ -25,15 +25,17 @@ export function Meals({ pet }: { pet: Pet }) {
   const choices = foods.data.filter(({ householdId }) => householdId === pet.householdId);
   return (
     <SettingsCard title="Meals every day" icon="fork.knife">
-      {plans.data.filter(({ petId }) => petId === pet.id).map((plan) => {
-        const name = `${plan.at} · ${foods.data!.find(({ id }) => id === plan.foodId)?.name ?? 'Removed food'} · ${formatGrams(plan.grams)}`;
-        return (
-          <View key={plan.id} style={styles.row}>
-            <Text style={styles.grow}>{name}</Text>
-            <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${name}`} disabled={remove.isPending} onPress={() => remove.mutate(plan.id)} />
-          </View>
-        );
-      })}
+      <Rows>
+        {plans.data.filter(({ petId }) => petId === pet.id).map((plan) => {
+          const name = foods.data!.find(({ id }) => id === plan.foodId)?.name ?? 'Removed food';
+          const details = `${plan.at} · ${formatGrams(plan.grams)}`;
+          return (
+            <Row key={plan.id} title={name} lines={[details]}>
+              <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${name}, ${details}`} disabled={remove.isPending} onPress={() => remove.mutate(plan.id)} />
+            </Row>
+          );
+        })}
+      </Rows>
       <ErrorText>{remove.error?.message}</ErrorText>
       {choices.length ? <MealForm pet={pet} foods={choices} /> : (
         <Button variant="soft" label="Add a food first" onPress={() => router.push('/food/new')} />
@@ -70,8 +72,3 @@ function MealForm({ pet, foods }: { pet: Pet; foods: Food[] }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  grow: { flex: 1 },
-});

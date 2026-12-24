@@ -10,6 +10,7 @@ import { describeStock } from '@/food/describeStock';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { Row, Rows } from '@/ui/Rows';
 import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
@@ -82,6 +83,7 @@ function History({ home }: { home: Home }) {
   const foodName = (id: string) => foods.find((food) => food.id === id)?.name ?? 'Removed food';
   const row = (feeding: Feeding) => (
     <FeedingRow
+      key={feeding.id}
       feeding={feeding}
       name={petName(feeding.petId)}
       about={[foodName(feeding.foodId), formatGrams(feeding.grams), momentOf(feeding.fedAt)].join(' · ')}
@@ -99,7 +101,7 @@ function History({ home }: { home: Home }) {
       ) : null)}
       {feedings.length ? (
         <SettingsCard title="Last two weeks" icon="clock.fill">
-          {feedings.slice(0, count).map((feeding) => <View key={feeding.id}>{row(feeding)}</View>)}
+          <Rows>{feedings.slice(0, count).map(row)}</Rows>
           {feedings.length > count ? <Button label="Show more" variant="quiet" onPress={() => setCount(count + PAGE)} /> : null}
         </SettingsCard>
       ) : null}
@@ -109,23 +111,11 @@ function History({ home }: { home: Home }) {
 
 function FeedingRow({ feeding, name, about, waiting }: { feeding: Feeding; name: string; about: string; waiting: boolean }) {
   const router = useRouter();
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.push(`/feedings/${feeding.id}`)}
-      style={({ pressed }) => [styles.feeding, { borderColor: colors.line, opacity: pressed ? 0.7 : 1 }]}
-    >
-      <Text>{name}</Text>
-      <Text variant="caption" color="textMuted">{about}</Text>
-      {waiting ? <Text variant="caption" color="accent">On this phone, waiting to be sent</Text> : null}
-    </Pressable>
-  );
+  return <Row title={name} lines={[about, waiting && 'On this phone, waiting to be sent']} onPress={() => router.push(`/feedings/${feeding.id}`)} />;
 }
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
   food: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
   grow: { flex: 1, gap: spacing.xs },
-  feeding: { gap: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
 });

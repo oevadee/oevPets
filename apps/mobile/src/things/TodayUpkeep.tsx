@@ -4,6 +4,7 @@ import { Button, SettingsCard, spacing } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { ErrorText } from '@/ui/ErrorText';
+import { Rows } from '@/ui/Rows';
 
 import { ItemRow } from './ItemRow';
 
@@ -23,12 +24,14 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
     <>
       {dirty.length ? (
         <SettingsCard title="To wash" icon="washer.fill">
-          {dirty.map((item) => (
-            <View key={item.id} style={styles.row}>
-              <View style={styles.grow}><ItemRow item={item} /></View>
-              <Button variant="soft" label="Washed" accessibilityLabel={`${item.name} was washed today`} disabled={isPending} onPress={() => void wash([item], today).catch(() => {})} />
-            </View>
-          ))}
+          <Rows>
+            {dirty.map((item) => (
+              <View key={item.id} style={styles.row}>
+                <View style={styles.grow}><ItemRow item={item} /></View>
+                <Button variant="soft" label="Washed" accessibilityLabel={`${item.name} was washed today`} disabled={isPending} onPress={() => void wash([item], today).catch(() => {})} />
+              </View>
+            ))}
+          </Rows>
           {dirty.length > 1 ? (
             <Button variant="secondary" label={`All ${dirty.length} washed today`} disabled={isPending} onPress={() => void wash(dirty, today).catch(() => {})} />
           ) : null}
@@ -37,13 +40,15 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
       ) : null}
       {fits.length ? (
         <SettingsCard title="Check the fit" icon="ruler.fill">
-          {fits.map(({ item, petId, last }) => (
-            <ItemRow
-              key={`${item.id} ${petId}`}
-              item={item}
-              note={[petName(petId), last && last !== 'good' ? fitNames[last] : null].filter(Boolean).join(' · ')}
-            />
-          ))}
+          <Rows>
+            {fits.map(({ item, petId, last }) => (
+              <ItemRow
+                key={`${item.id} ${petId}`}
+                item={item}
+                note={[petName(petId), last && last !== 'good' ? fitNames[last] : null].filter(Boolean).join(' · ')}
+              />
+            ))}
+          </Rows>
         </SettingsCard>
       ) : null}
     </>

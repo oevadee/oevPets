@@ -17,6 +17,7 @@ import { Photo } from '@/ui/Avatar';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 import { WithHome } from '@/ui/WithHome';
 
 export default function ThingScreen() {
@@ -106,12 +107,14 @@ function FitCard({ item, pet, checks }: { item: Item; pet: Pet; checks: FitCheck
           />
         ))}
       </View>
-      {mine.slice(0, SHOWN).map((one) => (
-        <View key={one.id} style={styles.row}>
-          <Text style={styles.grow}>{shortDay(one.checkedOn)} · {fitNames[one.result]}</Text>
-          <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => ask(one)} />
-        </View>
-      ))}
+      <Rows>
+        {mine.slice(0, SHOWN).map((one) => (
+          <View key={one.id} style={styles.row}>
+            <Text style={styles.grow}>{shortDay(one.checkedOn)} · {fitNames[one.result]}</Text>
+            <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => ask(one)} />
+          </View>
+        ))}
+      </Rows>
       <ErrorText>{check.error?.message ?? remove.error?.message}</ErrorText>
     </SettingsCard>
   );
@@ -147,12 +150,14 @@ function Washes({ item, home, washes }: { item: Item; home: Home; washes: Wash[]
       {item.washable && !item.retired ? (
         <Button variant="soft" label="Log a wash" onPress={() => router.push({ pathname: '/things/wash', params: { itemId: item.id } })} />
       ) : null}
-      {mine.slice(0, SHOWN).map((wash) => (
-        <View key={wash.id} style={styles.row}>
-          <Text style={styles.grow}>{about(wash)}</Text>
-          <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => ask(wash)} />
-        </View>
-      ))}
+      <Rows>
+        {mine.slice(0, SHOWN).map((wash) => (
+          <View key={wash.id} style={styles.row}>
+            <Text style={styles.grow}>{about(wash)}</Text>
+            <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => ask(wash)} />
+          </View>
+        ))}
+      </Rows>
       <ErrorText>{write.error?.message}</ErrorText>
     </SettingsCard>
   );

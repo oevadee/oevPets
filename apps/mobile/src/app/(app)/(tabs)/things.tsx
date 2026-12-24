@@ -10,6 +10,7 @@ import { RefusedWashes } from '@/things/RefusedWashes';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
@@ -52,7 +53,7 @@ function Things({ pets }: Pick<Home, 'pets'>) {
         const items = inUse.filter((item) => item.kind === kind);
         return items.length ? (
           <SettingsCard key={kind} title={title} icon={icon}>
-            {items.map((item) => <ItemRow key={item.id} item={item} note={about(item)} />)}
+            <Rows>{items.map((item) => <ItemRow key={item.id} item={item} note={about(item)} />)}</Rows>
           </SettingsCard>
         ) : null;
       })}
@@ -60,7 +61,7 @@ function Things({ pets }: Pick<Home, 'pets'>) {
       {away.length ? <Button label={showAway ? 'Hide what was put away' : `Show what was put away (${away.length})`} variant="quiet" onPress={() => setShowAway(!showAway)} /> : null}
       {showAway && away.length ? (
         <SettingsCard title="Put away" icon="archivebox.fill">
-          {away.map((item) => <ItemRow key={item.id} item={item} note={about(item)} />)}
+          <Rows>{away.map((item) => <ItemRow key={item.id} item={item} note={about(item)} />)}</Rows>
         </SettingsCard>
       ) : null}
     </>

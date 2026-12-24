@@ -17,6 +17,7 @@ import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 
 export default function MedicineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -72,28 +73,30 @@ function Schedules({ medicine, schedules }: { medicine: Medicine; schedules: Sch
 
   return (
     <SettingsCard title="Schedule" icon="calendar">
-      {schedules.filter((schedule) => !isOver(schedule, today)).map((schedule) => {
-        const name = describeSchedule(schedule);
-        const days = [
-          schedule.startsOn > today && `from ${shortDay(schedule.startsOn)}`,
-          schedule.endsOn && `until ${shortDay(schedule.endsOn)}`,
-        ].filter(Boolean).join(' ');
-        return (
-          <View key={schedule.id} style={styles.schedule}>
-            <Text>{name}</Text>
-            {days ? <Text variant="caption" color="textMuted">{days}</Text> : null}
-            <View style={styles.actions}>
-              <Button
-                variant="soft"
-                label={schedule.repeat === 'as_needed' ? 'Log a dose' : 'Log an extra dose'}
-                onPress={() => router.push({ pathname: '/doses/new', params: { medicineId: medicine.id, scheduleId: schedule.id } })}
-              />
-              <Button variant="secondary" label="Change" accessibilityLabel={`Change ${name}`} onPress={() => change(schedule.id)} />
-              <Button variant="danger" label="End" accessibilityLabel={`End ${name}`} disabled={end.isPending} onPress={() => ask(schedule)} />
+      <Rows>
+        {schedules.filter((schedule) => !isOver(schedule, today)).map((schedule) => {
+          const name = describeSchedule(schedule);
+          const days = [
+            schedule.startsOn > today && `from ${shortDay(schedule.startsOn)}`,
+            schedule.endsOn && `until ${shortDay(schedule.endsOn)}`,
+          ].filter(Boolean).join(' ');
+          return (
+            <View key={schedule.id} style={styles.schedule}>
+              <Text>{name}</Text>
+              {days ? <Text variant="caption" color="textMuted">{days}</Text> : null}
+              <View style={styles.actions}>
+                <Button
+                  variant="soft"
+                  label={schedule.repeat === 'as_needed' ? 'Log a dose' : 'Log an extra dose'}
+                  onPress={() => router.push({ pathname: '/doses/new', params: { medicineId: medicine.id, scheduleId: schedule.id } })}
+                />
+                <Button variant="secondary" label="Change" accessibilityLabel={`Change ${name}`} onPress={() => change(schedule.id)} />
+                <Button variant="danger" label="End" accessibilityLabel={`End ${name}`} disabled={end.isPending} onPress={() => ask(schedule)} />
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </Rows>
       <ErrorText>{end.error?.message}</ErrorText>
       <Button variant="quiet" label="Add a schedule" onPress={() => change()} />
     </SettingsCard>
