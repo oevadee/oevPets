@@ -79,7 +79,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .chart { display: flex; height: 160px; border-bottom: 1px solid var(--oev-line); }
 /* The whole column can be pointed at, as a week with little has a tiny bar. */
 .chart-week { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 1px; border: 0; background: none; cursor: pointer; }
-.chart-bar { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--oev-accent); opacity: 0.55; }
+.chart-bar { width: 100%; max-width: 24px; border-radius: var(--oev-radius-sm) var(--oev-radius-sm) 0 0; background: var(--oev-accent-text); opacity: 0.55; }
 .chart-week[aria-pressed='true'] .chart-bar { opacity: 1; }
 .chart-value { margin: 0; }
 .chart-value strong { font-size: 28px; }

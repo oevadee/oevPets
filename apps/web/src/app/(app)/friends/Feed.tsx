@@ -35,6 +35,14 @@ export function Feed() {
   );
 }
 
+function Heart({ filled }: { filled: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z" />
+    </svg>
+  );
+}
+
 function PostCard({ post }: { post: Post }) {
   const { profile } = useData();
   const heart = useHeart();
@@ -60,7 +68,7 @@ function PostCard({ post }: { post: Post }) {
         <div className="row">
           <Button
             small variant={post.hearted ? 'soft' : 'secondary'} aria-pressed={post.hearted} aria-label={`Heart, ${post.hearts}`}
-            label={`${post.hearted ? '♥' : '♡'} ${post.hearts}`} disabled={heart.isPending} onPress={() => heart.mutate(post)}
+            icon={<Heart filled={post.hearted} />} label={String(post.hearts)} disabled={heart.isPending} onPress={() => heart.mutate(post)}
           />
           <Button small variant="secondary" aria-expanded={open === 'comments'} label={`Comments ${post.comments}`} onPress={() => toggle('comments')} />
           {mine
