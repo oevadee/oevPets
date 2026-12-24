@@ -46,7 +46,7 @@ test('every page passes the automatic accessibility checks', async ({ page }) =>
   await page.getByRole('button', { name: 'Add pet' }).click();
   await expect(page.getByRole('heading', { name: 'Rex' })).toBeVisible();
   await page.getByLabel('Weight (kg)').fill('12.5');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add weight' }).click();
   await expect(page.getByText('12.5 kg')).toBeVisible();
 
   await check('/meds/new');
@@ -69,7 +69,7 @@ test('every page passes the automatic accessibility checks', async ({ page }) =>
   await page.getByRole('radio', { name: 'Gear' }).check({ force: true });
   await page.getByRole('button', { name: 'Collar', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).fill('Red collar');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add thing' }).click();
   await expect(page.getByRole('heading', { name: 'Red collar' })).toBeVisible();
   await check();
 

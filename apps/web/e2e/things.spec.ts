@@ -21,7 +21,7 @@ test('several things are washed at once, and a collar is checked', async ({ page
     await opener(page, 'Add a thing').click();
     await page.getByRole('radio', { name: kind }).check({ force: true });
     await page.getByLabel('Name', { exact: true }).fill(name);
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Add thing' }).click();
     await expect(page.getByRole('heading', { name })).toBeVisible();
   }
 
@@ -55,7 +55,7 @@ test('several things are washed at once, and a collar is checked', async ({ page
   await page.getByRole('radio', { name: 'Gear' }).check({ force: true });
   await page.getByRole('button', { name: 'Collar', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).fill('Red collar');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add thing' }).click();
   await expect(page.getByText(/two fingers under the collar/)).toBeVisible();
   await page.getByRole('button', { name: 'Too tight on Rex' }).click();
   await expect(page.getByText('Check it today')).toBeVisible();

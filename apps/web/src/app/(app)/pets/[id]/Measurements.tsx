@@ -77,7 +77,7 @@ function MeasureForm({ pet, kind }: { pet: Pet; kind: MeasurementKind }) {
     <form className="row end" onSubmit={submit} noValidate>
       <TextField label={`${measurementName(kind)} (${measurementUnit(kind)})`} inputMode="decimal" autoComplete="off" value={text} onChangeText={setText} />
       <TextField label="Day" type="date" max={today()} value={day} onChangeText={setDay} />
-      <Button type="submit" variant="secondary" label="Add" loading={measure.isPending} />
+      <Button type="submit" variant="secondary" label={`Add ${measurementName(kind).toLowerCase()}`} loading={measure.isPending} />
       {problem || measure.error ? <p role="alert" className="oev-error full">{problem ?? measure.error?.message}</p> : null}
     </form>
   );

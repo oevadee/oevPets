@@ -69,7 +69,7 @@ test('a schedule changes after what was given today, and a medicine is stopped',
   await page.getByRole('button', { name: 'Add medicine' }).click();
 
   await page.getByRole('link', { name: 'Log a dose' }).click();
-  await page.getByRole('button', { name: 'Log' }).click();
+  await page.getByRole('button', { name: 'Log dose' }).click();
   await expect(page.getByRole('link', { name: /^Given / })).toBeVisible();
 
   await page.getByRole('link', { name: /^Change 2 drops/ }).click();

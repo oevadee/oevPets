@@ -81,7 +81,7 @@ export function ItemForm({ start, isNew = false, home }: { start: ItemFields; is
         ) : null}
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
-          <Button type="submit" label={isNew ? 'Add' : 'Save'} loading={form.saving} />
+          <Button type="submit" label={isNew ? 'Add thing' : 'Save'} loading={form.saving} />
           <CancelButton form={item} />
         </div>
       </form>

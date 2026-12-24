@@ -64,7 +64,7 @@ export function DoseForm({ start, medicine, isNew = false, home }: { start: Dose
         {taken ? <p role="alert">{taken}</p> : null}
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
-          <Button type="submit" label={isNew ? 'Log' : 'Save'} loading={form.saving} />
+          <Button type="submit" label={isNew ? 'Log dose' : 'Save'} loading={form.saving} />
           <CancelButton form={dose} />
         </div>
       </form>

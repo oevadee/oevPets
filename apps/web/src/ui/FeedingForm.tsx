@@ -65,7 +65,7 @@ export function FeedingForm({ start, isNew = false, home }: { start: FeedingFiel
         ) : null}
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
-          <Button type="submit" label={isNew ? 'Add' : 'Save'} loading={form.saving} />
+          <Button type="submit" label={isNew ? 'Log food' : 'Save'} loading={form.saving} />
           <CancelButton form={feeding} />
         </div>
       </form>

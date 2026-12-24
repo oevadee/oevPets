@@ -21,7 +21,7 @@ test('two people take care of the same pets, and a third sees none', async ({ pa
   await expect(page.getByText('Dog · Beagle')).toBeVisible();
 
   await page.getByLabel('Weight (kg)').fill('12,5');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add weight' }).click();
   await expect(page.getByText('12.5 kg')).toBeVisible();
   await page.getByLabel('Photo').setInputFiles({ name: 'rex.png', mimeType: 'image/png', buffer: PHOTO });
   await expect(page.locator('img.pet-photo')).toBeVisible();
@@ -113,7 +113,7 @@ test('typed work and what was measured only go after a question', async ({ page 
   await addPet(page, 'Dog', 'Rex');
   await page.getByRole('button', { name: 'Add pet' }).click();
   await page.getByLabel('Weight (kg)').fill('12.5');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add weight' }).click();
   const remove = page.getByRole('button', { name: 'Delete 12.5 kg' });
   await remove.click();
   await expect(dialog.getByText(/^12\.5 kg · /)).toBeVisible();
