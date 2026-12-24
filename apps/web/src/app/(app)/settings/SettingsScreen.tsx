@@ -6,7 +6,7 @@ import { Card, Settings } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { account } from '@/lib/browser';
-import { ProfileForm } from '@/ui/ProfileForm';
+import { EditProfile } from '@/ui/EditProfile';
 
 import { DataSettings } from './DataSettings';
 import { HouseholdSettings } from './HouseholdSettings';
@@ -23,7 +23,7 @@ export function SettingsScreen({ email, profile }: { email: string | null; profi
   };
   return (
     <Settings
-      profile={profile ? <Card title="Profile"><ProfileForm profile={profile} submitLabel="Save" /></Card> : null}
+      profile={profile ? <Card title="Profile"><EditProfile name={profile.displayName} username={profile.username} /></Card> : null}
       data={<DataSettings />}
       account={{
         email,

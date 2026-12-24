@@ -18,7 +18,7 @@ test('a new person creates an account, signs out and comes back', async ({ page 
   await expect(page.getByLabel('Username')).toHaveValue(`ana_${id}`);
   await page.getByLabel('Name', { exact: true }).fill('Ana K');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL('/sign-in');
 
@@ -59,7 +59,7 @@ test('an email and a username belong to one person', async ({ page, browser }) =
 
   const other = await (await browser.newContext()).newPage();
   await createAccount(other, `${id}@example.com`);
-  await expect(other.getByText('There is already an account with this email.')).toBeVisible();
+  await expect(other.getByText(/There is an account with this email already/)).toBeVisible();
   await createAccount(other, `2${id}@example.com`);
   await chooseUsername(other, 'Eve', `BEN_${id}`);
   await expect(other.getByText('Somebody already has this username.')).toBeVisible();
