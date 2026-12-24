@@ -30,7 +30,7 @@ export function PetRow({ pet, lines, children }: { pet: Pet; lines: string[]; ch
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
+  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
   pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   words: { flex: 1, gap: spacing.xs },
 });

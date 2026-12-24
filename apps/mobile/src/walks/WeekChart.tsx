@@ -1,5 +1,5 @@
 import { formatMetric, metricNames, type Metric, type Week } from '@oevpets/core';
-import { Segmented, spacing, Text, useTheme } from 'oev-design-system/native';
+import { radius, Segmented, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -35,7 +35,7 @@ export function WeekChart({ weeks }: { weeks: Week[] }) {
             <View
               style={[
                 styles.bar,
-                { backgroundColor: colors.accent, height: most ? `${(week[metric] / most) * 100}%` : 0, opacity: week === shown ? 1 : 0.55 },
+                { backgroundColor: colors.accentText, height: most ? `${(week[metric] / most) * 100}%` : 0, opacity: week === shown ? 1 : 0.55 },
               ]}
             />
           </Pressable>
@@ -52,6 +52,6 @@ export function WeekChart({ weeks }: { weeks: Week[] }) {
 const styles = StyleSheet.create({
   chart: { flexDirection: 'row', height: 140, borderBottomWidth: 1 },
   week: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: 1 },
-  bar: { width: '80%', maxWidth: 24, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  bar: { width: '80%', maxWidth: 24, borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, borderCurve: 'continuous' },
   ends: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -spacing.sm },
 });

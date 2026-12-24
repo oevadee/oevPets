@@ -5,6 +5,7 @@ import { Button, minTouch, spacing, Text, useTheme } from 'oev-design-system/nat
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { timeOf } from '@/dates';
+import { DoneLine } from '@/ui/DoneLine';
 
 /** The meals of a pet today, each fed with one tap, and what it had besides. */
 export function TodayMeals({ pet, today }: { pet: Pet; today: string }) {
@@ -60,7 +61,7 @@ function FedLine({ feeding, what, pet }: { feeding: Feeding; what: string; pet: 
       onPress={() => router.push(`/feedings/${feeding.id}`)}
       style={({ pressed }) => [styles.fed, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <Text variant="caption" color="accent">✓ {line}{waiting ? ' · not sent yet' : ''}</Text>
+      <DoneLine>{waiting ? `${line} · not sent yet` : line}</DoneLine>
     </Pressable>
   );
 }

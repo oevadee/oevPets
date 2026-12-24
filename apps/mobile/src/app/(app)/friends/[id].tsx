@@ -84,6 +84,6 @@ function Pets({ person }: { person: Friend }) {
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
   centered: { textAlign: 'center' },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
+  pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
   words: { flex: 1, gap: spacing.xs },
 });

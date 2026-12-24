@@ -84,9 +84,9 @@ function PostCard({ post }: { post: Post }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
+  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   words: { flex: 1 },
-  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.md },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.sm, borderCurve: 'continuous' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

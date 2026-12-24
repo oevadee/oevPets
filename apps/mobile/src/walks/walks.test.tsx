@@ -1,4 +1,4 @@
-import { CloudError, newPet, type Household, type Pet, type Walk, type WalkWrite } from '@oevpets/core';
+import { CloudError, newPet, weekly, type Household, type Pet, type Walk, type WalkWrite } from '@oevpets/core';
 import { DataProvider } from '@oevpets/data';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -11,6 +11,8 @@ import TodayScreen from '@/app/(app)/(tabs)/index';
 import WalksScreen from '@/app/(app)/(tabs)/walks';
 import EditWalkScreen from '@/app/(app)/walks/[id]';
 import NewWalkScreen from '@/app/(app)/walks/new';
+
+import { WeekChart } from './WeekChart';
 
 const mockRouter = { push: jest.fn(), back: jest.fn() };
 let mockParams: Record<string, string> = {};
@@ -193,4 +195,17 @@ test('a walk can start while the rest of Today has failed, and stays the main th
     JSON.stringify(screen.getByRole('button', { name }).props.style).includes(`"backgroundColor":"${accentThemes.ultraviolet.dark.accent}"`);
   expect(isFilled('Start walk')).toBe(true);
   expect(isFilled('Try again')).toBe(false);
+});
+
+test('the bars can be seen on a light card, where the accent itself is too pale', async () => {
+  const { accent, accentText } = accentThemes.electricLime.light;
+  const storage = { read: () => ({ preference: 'light', accentTheme: 'electricLime' }), write: () => {} };
+  const weeks = weekly([], () => 'Europe/Warsaw', '2026-12-22').map((week) => ({ ...week, minutes: 30 }));
+  await render(<ThemeProvider storage={storage}><WeekChart weeks={weeks} /></ThemeProvider>);
+  const bars = screen.getAllByRole('button', { name: /^Week of/ }).map((week) => JSON.stringify(week.children.map((bar) => typeof bar !== 'string' && bar.props.style)));
+  expect(bars).toHaveLength(weeks.length);
+  for (const bar of bars) {
+    expect(bar).toContain(`"backgroundColor":"${accentText}"`);
+    expect(bar).not.toContain(`"backgroundColor":"${accent}"`);
+  }
 });

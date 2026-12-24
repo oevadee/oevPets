@@ -68,5 +68,5 @@ function WalkLine({ walk }: { walk: Walk }) {
 }
 
 const styles = StyleSheet.create({
-  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.md },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.xl, borderCurve: 'continuous' },
 });

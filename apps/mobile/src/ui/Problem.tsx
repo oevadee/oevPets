@@ -12,7 +12,7 @@ export function Problem({ error, onRetry, soft = false }: ProblemProps) {
   const retry = { label: 'Try again', onPress: () => void onRetry() };
   return (
     <>
-      <EmptyState title="Something went wrong" body={error.message} action={soft ? undefined : retry} />
+      <EmptyState title="Could not load this" body={error.message} action={soft ? undefined : retry} />
       {soft ? <Button variant="soft" {...retry} /> : null}
     </>
   );
