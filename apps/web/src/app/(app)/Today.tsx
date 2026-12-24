@@ -21,7 +21,19 @@ import { WithHome } from '@/ui/WithHome';
 
 /** What every pet had today, and its meals. */
 export function Today() {
-  return <WithHome>{({ pets }) => <Pets pets={pets} />}</WithHome>;
+  return <WithHome title="Today" actions={({ pets }) => <Actions pets={pets} />}>{({ pets }) => <Pets pets={pets} />}</WithHome>;
+}
+
+function Actions({ pets }: { pets: Pet[] }) {
+  if (pets.length === 0) return null;
+  return (
+    <>
+      <Link href="/feedings/new" className={buttonClass({ variant: 'secondary' })}>Log food</Link>
+      {pets.some((pet) => hasModule(pet, 'walks')) ? (
+        <Link href="/walks/new" className={buttonClass({ variant: 'primary' })}>Log a walk</Link>
+      ) : null}
+    </>
+  );
 }
 
 function Pets({ pets }: { pets: Pet[] }) {
@@ -31,17 +43,6 @@ function Pets({ pets }: { pets: Pet[] }) {
   const failed = loads.find((load) => load.isLoadingError);
   return (
     <>
-      <div className="row between">
-        <h1 className="title">Today</h1>
-        {pets.length ? (
-          <div className="row">
-            <Link href="/feedings/new" className={buttonClass({ variant: 'secondary' })}>Log food</Link>
-            {pets.some((pet) => hasModule(pet, 'walks')) ? (
-              <Link href="/walks/new" className={buttonClass({ variant: 'primary' })}>Log a walk</Link>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
       <NewRequests />
       {pets.length === 0 ? <NoPets />
         : failed ? <Problem error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />

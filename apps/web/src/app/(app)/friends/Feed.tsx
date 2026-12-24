@@ -2,8 +2,7 @@
 
 import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl } from '@oevpets/data';
-import Link from 'next/link';
-import { Avatar, Button, buttonClass, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { Avatar, Button, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { momentOf, shortDay } from '@/lib/dates';
@@ -19,7 +18,6 @@ export function Feed() {
   if (!data) return <Loading />;
   return (
     <>
-      <div><Link href="/friends/share" className={buttonClass({ variant: 'primary' })}>Share a photo</Link></div>
       {data.length === 0 ? <p className="oev-muted">Nothing shared yet. You can also share a walk: open it in Walks.</p> : null}
       {data.map((post) => <PostCard key={post.id} post={post} />)}
       {hasNextPage ? <Button variant="secondary" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}

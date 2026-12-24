@@ -11,13 +11,9 @@ import { WithHome } from '@/ui/WithHome';
 
 export function Foods() {
   return (
-    <WithHome>
+    <WithHome title="Food" actions={() => <Link href="/food/new" className={buttonClass({ variant: 'primary' })}>Add a food</Link>}>
       {(home) => (
         <>
-          <div className="row between">
-            <h1 className="title">Food</h1>
-            <Link href="/food/new" className={buttonClass({ variant: 'primary' })}>Add a food</Link>
-          </div>
           <List />
           <History home={home} />
         </>

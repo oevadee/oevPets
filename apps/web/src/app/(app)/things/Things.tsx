@@ -18,24 +18,18 @@ const GROUPS: { kind: ItemKind; title: string }[] = [
 
 export function Things() {
   return (
-    <WithHome>
-      {({ pets }) => (
-        <>
-          <div className="row between">
-            <h1 className="title">Things</h1>
-            {pets.length ? (
-              <div className="row">
-                <Link href="/things/wash" className={buttonClass({ variant: 'secondary' })}>Log a wash</Link>
-                <Link href="/things/new" className={buttonClass({ variant: 'primary' })}>Add a thing</Link>
-              </div>
-            ) : null}
-          </div>
-          {pets.length ? <List pets={pets} /> : <NoPets />}
-        </>
-      )}
+    <WithHome title="Things" actions={({ pets }) => pets.length ? <Actions /> : null}>
+      {({ pets }) => (pets.length ? <List pets={pets} /> : <NoPets />)}
     </WithHome>
   );
 }
+
+const Actions = () => (
+  <>
+    <Link href="/things/wash" className={buttonClass({ variant: 'secondary' })}>Log a wash</Link>
+    <Link href="/things/new" className={buttonClass({ variant: 'primary' })}>Add a thing</Link>
+  </>
+);
 
 function List({ pets }: Pick<Home, 'pets'>) {
   const { data, error, isLoadingError, refetch } = useItems();

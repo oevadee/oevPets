@@ -3,17 +3,18 @@
 import { requestMessages, SHOWN_NOTE, type Friend } from '@oevpets/core';
 import { useChangeFriend, useData, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
 import Link from 'next/link';
-import { Avatar, Button, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
+import { Avatar, Button, buttonClass, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
+import { PageHead } from '@/ui/PageHead';
 import { Problem } from '@/ui/Problem';
 
 import { Feed } from './Feed';
 
 export function FriendList() {
   const { data, error, isLoadingError, refetch } = useFriends();
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
-  if (!data) return <Loading />;
+  if (isLoadingError) return <><PageHead title="Friends" /><Problem error={error} onRetry={refetch} /></>;
+  if (!data) return <><PageHead title="Friends" /><Loading /></>;
   return <Friends all={data} />;
 }
 
@@ -26,7 +27,9 @@ function Friends({ all }: { all: Friend[] }) {
   const view = chosen ?? (having('friend').length ? 'posts' : 'people');
   return (
     <>
-      <h1 className="title">Friends</h1>
+      <PageHead title="Friends">
+        {view === 'posts' ? <Link href="/friends/share" className={buttonClass({ variant: 'primary' })}>Share a photo</Link> : null}
+      </PageHead>
       <Requests people={having('received')} />
       <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
       {view === 'posts' ? <Feed /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
@@ -80,7 +83,7 @@ function Requests({ people }: { people: Friend[] }) {
       {people.map((person) => (
         <div key={person.userId} className="row">
           <div className="grow"><People people={[person]} /></div>
-          <Button small label="Accept" aria-label={`Accept ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'accept', userId: person.userId })} />
+          <Button small variant="soft" label="Accept" aria-label={`Accept ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'accept', userId: person.userId })} />
           <Button small variant="secondary" label="Decline" aria-label={`Decline ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'remove', userId: person.userId })} />
         </div>
       ))}

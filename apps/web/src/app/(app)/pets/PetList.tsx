@@ -9,37 +9,26 @@ import { Photo } from '@/ui/Photo';
 import { WithHome } from '@/ui/WithHome';
 
 export function PetList() {
-  return <WithHome>{({ pets }) => <Pets pets={pets} />}</WithHome>;
+  return <WithHome title="Pets" actions={({ pets }) => pets.length ? <Add /> : null}>{({ pets }) => <Pets pets={pets} />}</WithHome>;
 }
 
+const Add = () => <Link href="/pets/new" className={buttonClass({ variant: 'primary' })}>Add a pet</Link>;
+
 function Pets({ pets }: { pets: Pet[] }) {
-  if (pets.length === 0) {
-    return (
-      <>
-        <h1 className="title">Pets</h1>
-        <NoPets />
-      </>
-    );
-  }
+  if (pets.length === 0) return <NoPets />;
   return (
-    <>
-      <div className="row between">
-        <h1 className="title">Pets</h1>
-        <Link href="/pets/new" className={buttonClass({ variant: 'primary' })}>Add a pet</Link>
-      </div>
-      <ul className="pet-grid">
-        {pets.map((pet) => (
-          <li key={pet.id}>
-            <Link href={`/pets/${pet.id}`} className="pet-card">
-              <Photo of={pet} size={64} />
-              <span className="pet-words">
-                <span className="oev-heading">{pet.name}</span>
-                <span className="oev-note">{describePet(pet, today())}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <ul className="pet-grid">
+      {pets.map((pet) => (
+        <li key={pet.id}>
+          <Link href={`/pets/${pet.id}`} className="pet-card">
+            <Photo of={pet} size={64} />
+            <span className="pet-words">
+              <span className="oev-heading">{pet.name}</span>
+              <span className="oev-note">{describePet(pet, today())}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

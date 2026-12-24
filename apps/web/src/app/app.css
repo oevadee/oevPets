@@ -5,6 +5,7 @@ body { margin: 0; }
 .form-page { justify-self: center; width: 100%; max-width: 400px; }
 .stack { display: grid; gap: var(--oev-spacing-md); }
 .stack > p { margin: 0; }
+.page-head { min-height: var(--oev-min-touch); }
 .title { margin: 0; font-size: 28px; line-height: 1.2; }
 
 .bar { border-bottom: 1px solid var(--oev-line); }

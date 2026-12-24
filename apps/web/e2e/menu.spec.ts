@@ -42,6 +42,18 @@ test('on a phone the links slide in from a menu button', async ({ page }) => {
   await expect(page).toHaveURL('/food');
 });
 
+test('a list has its title while it loads', async ({ page }) => {
+  await arrive(page, 'Ana');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await expect(page.getByText('No pets yet')).toBeVisible();
+  await page.route('**/rest/v1/**', () => {}); // Never answers.
+  for (const [path, title] of [['/', 'Today'], ['/walks', 'Walks'], ['/food', 'Food'], ['/pets', 'Pets'], ['/things', 'Things'], ['/friends', 'Friends']] as const) {
+    await page.goto(path);
+    await expect(page.getByText('Loading…')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  }
+});
+
 test('the bar has the tabs of the iPhone in order, and marks a section on its pages', async ({ page }) => {
   await arrive(page, 'Ana');
   await page.getByRole('button', { name: 'Create household' }).click();

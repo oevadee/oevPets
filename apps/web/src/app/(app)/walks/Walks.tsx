@@ -15,8 +15,14 @@ import { WeekChart } from '@/ui/WeekChart';
 import { WithHome } from '@/ui/WithHome';
 
 export function Walks() {
-  return <WithHome>{(home) => (home.pets.length ? <History home={home} /> : <NoPets />)}</WithHome>;
+  return (
+    <WithHome title="Walks" actions={({ pets }) => pets.length ? <Log /> : null}>
+      {(home) => (home.pets.length ? <History home={home} /> : <NoPets />)}
+    </WithHome>
+  );
 }
+
+const Log = () => <Link href="/walks/new" className={buttonClass({ variant: 'primary' })}>Log a walk</Link>;
 
 function History({ home }: { home: Home }) {
   const { data, error, isLoadingError, refetch } = useWalks();
@@ -31,10 +37,6 @@ function History({ home }: { home: Home }) {
   const personName = (id: string | null) => people.find(({ userId }) => userId === id)?.displayName ?? 'Somebody who left';
   return (
     <>
-      <div className="row between">
-        <h1 className="title">Walks</h1>
-        <Link href="/walks/new" className={buttonClass({ variant: 'primary' })}>Log a walk</Link>
-      </div>
       {walkers.length > 1 ? (
         <div className="row" role="group" aria-label="Show walks of">
           <Chip label="All" selected={petId === null} onPress={() => setPetId(null)} />
