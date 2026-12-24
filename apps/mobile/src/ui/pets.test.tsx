@@ -153,3 +153,21 @@ test('only an owner can invite and remove people', async () => {
   expect(screen.queryByRole('button', { name: 'Invite somebody' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Remove Ben' })).toBeNull();
 });
+
+test('a new pet is thrown away only after a question, and the screen closes while it cannot load', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await show(<NewPetScreen />);
+  await screen.findByLabelText('Name');
+  await type('Name', 'Tom');
+  await press('Cancel');
+  expect(alert).toHaveBeenCalledWith('Discard your changes?', expect.any(String), expect.any(Array));
+  expect(mockRouter.back).not.toHaveBeenCalled();
+  await act(async () => cache.clear());
+  await screen.unmount();
+
+  mockPets.list.mockRejectedValue(new Error('No connection.'));
+  await show(<NewPetScreen />);
+  await screen.findByText('No connection.');
+  await press('Close');
+  expect(mockRouter.back).toHaveBeenCalled();
+});

@@ -1,12 +1,12 @@
 import { fitNote, gearNames, isWorn, washNote, type GearType, type Item, type ItemFields, type ItemKind } from '@oevpets/core';
 import { useItemForm, type Home } from '@oevpets/data';
-import { useRouter } from 'expo-router';
 import { Button, Chip, Segmented, spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
+import { CancelButton } from '@/ui/ModalScreen';
 import { SwitchRow } from '@/ui/SwitchRow';
 
 const KINDS: { value: ItemKind; label: string }[] = [
@@ -21,7 +21,6 @@ export function ItemForm({ start, isNew = false, home, onSaved }: {
   home: Home;
   onSaved: (item: Item) => void;
 }) {
-  const router = useRouter();
   const { item, errors, edit, ...form } = useItemForm({ start, isNew, home, onSaved });
   return (
     <>
@@ -76,7 +75,7 @@ export function ItemForm({ start, isNew = false, home, onSaved }: {
       ) : null}
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={item} />
     </>
   );
 }

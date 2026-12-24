@@ -6,6 +6,7 @@ import { Button } from 'oev-design-system/native';
 import { ChipGroup } from '@/ui/ChipGroup';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
+import { CancelButton } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 export function FeedingForm({ start, isNew = false, home }: { start: FeedingFields; isNew?: boolean; home: Home }) {
@@ -28,7 +29,7 @@ export function FeedingForm({ start, isNew = false, home }: { start: FeedingFiel
       ) : null}
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={feeding} />
     </>
   );
 }

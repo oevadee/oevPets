@@ -1,14 +1,14 @@
 import type { Medicine, Schedule } from '@oevpets/core';
 import { useDoses, useScheduleForm } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Screen, spacing, Text } from 'oev-design-system/native';
-import { StyleSheet } from 'react-native';
+import { Button, Text } from 'oev-design-system/native';
 
 import { shortDay } from '@/dates';
 import { ScheduleFields } from '@/meds/ScheduleFields';
 import { WithMedicine } from '@/meds/WithMedicine';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
+import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
 
 /** One more schedule, or with `old` a new one in its place. */
 export default function ScheduleScreen() {
@@ -16,13 +16,13 @@ export default function ScheduleScreen() {
   // When it can begin depends on what was given.
   const { data, isLoadingError } = useDoses();
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithMedicine id={id}>
         {(medicine, schedules) => (data || isLoadingError
           ? <Form medicine={medicine} old={schedules.find((schedule) => schedule.id === old) ?? null} />
           : <Loading />)}
       </WithMedicine>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -36,9 +36,7 @@ function Form({ medicine, old }: { medicine: Medicine; old: Schedule | null }) {
       <ScheduleFields form={schedule} />
       <ErrorText>{form.problem}</ErrorText>
       <Button label={old ? 'Change schedule' : 'Add schedule'} loading={form.saving} onPress={form.submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={schedule.fields} />
     </>
   );
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

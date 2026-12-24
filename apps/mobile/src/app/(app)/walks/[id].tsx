@@ -1,27 +1,27 @@
 import { walkFields, type Walk } from '@oevpets/core';
 import { loggedId, useFriends, useSharedWalks, useUnsent, useWalks, useWriteLog } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, Screen, spacing, Text } from 'oev-design-system/native';
+import { Button, EmptyState, Text } from 'oev-design-system/native';
 import { useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert } from 'react-native';
 
 import { Loading } from '@/ui/Loading';
+import { ModalScreen } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 import { WalkForm } from '@/walks/WalkForm';
 
 export default function EditWalkScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, error, isLoadingError, refetch } = useWalks();
   const walk = data?.find((one) => one.id === id);
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       {isLoadingError ? <Problem error={error} onRetry={refetch} />
         : !data ? <Loading />
-        : !walk ? <EmptyState title="This walk is not here" body="It may have been deleted." action={{ label: 'Close', onPress: () => router.back() }} />
+        : !walk ? <EmptyState title="This walk is not here" body="It may have been deleted." />
         : <Edit walk={walk} />}
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -55,5 +55,3 @@ function Share({ walk }: { walk: Walk }) {
   if (shared.includes(walk.id)) return <Text color="textMuted">You shared this walk with your friends.</Text>;
   return <Button variant="soft" icon="square.and.arrow.up" label="Share with friends" onPress={() => router.push({ pathname: '/friends/share', params: { walk: walk.id } })} />;
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

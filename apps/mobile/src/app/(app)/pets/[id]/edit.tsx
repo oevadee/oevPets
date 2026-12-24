@@ -1,19 +1,20 @@
 import type { Pet } from '@oevpets/core';
 import { useArchivePet } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Screen, spacing } from 'oev-design-system/native';
-import { Alert, StyleSheet } from 'react-native';
+import { Button } from 'oev-design-system/native';
+import { Alert } from 'react-native';
 
 import { ErrorText } from '@/ui/ErrorText';
+import { ModalScreen } from '@/ui/ModalScreen';
 import { PetForm } from '@/ui/PetForm';
 import { WithPet } from '@/ui/WithPet';
 
 export default function EditPetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithPet id={id}>{(pet) => <Edit pet={pet} />}</WithPet>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -35,5 +36,3 @@ function Edit({ pet }: { pet: Pet }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

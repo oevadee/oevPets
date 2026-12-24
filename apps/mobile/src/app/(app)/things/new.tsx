@@ -1,18 +1,17 @@
 import { newItem } from '@oevpets/core';
 import { useData, type Home } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Screen, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
 import { ItemForm } from '@/things/ItemForm';
+import { ModalScreen } from '@/ui/ModalScreen';
 import { WithHome } from '@/ui/WithHome';
 
 export default function NewThingScreen() {
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithHome>{(home) => <Form home={home} />}</WithHome>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -37,5 +36,3 @@ function Form({ home }: { home: Home }) {
     />
   );
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

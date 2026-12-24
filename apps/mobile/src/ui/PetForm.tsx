@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { DayField } from './DayField';
 import { ErrorText } from './ErrorText';
 import { Field } from './Field';
+import { CancelButton } from './ModalScreen';
 import { SwitchRow } from './SwitchRow';
 
 const SPECIES = speciesList.map(({ id, name }) => ({ value: id, label: name }));
@@ -71,7 +72,7 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
       ) : null}
       <ErrorText>{save.error?.message}</ErrorText>
       <Button label={isNew ? 'Add pet' : 'Save'} loading={save.isPending} onPress={submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={pet} />
     </>
   );
 }

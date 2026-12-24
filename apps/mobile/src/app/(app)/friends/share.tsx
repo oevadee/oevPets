@@ -2,7 +2,7 @@ import { checkWords, describeSharedWalk, SHARE_PHOTO_NOTE, SHARE_WALK_NOTE, walk
 import { useData, usePets, useSharePost, useWalks, useZoneOf } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, radius, Screen, spacing, Text } from 'oev-design-system/native';
+import { Button, EmptyState, radius, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -12,21 +12,21 @@ import { PhotoButton } from '@/photo/PhotoButton';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
+import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 
 /** A photo, or a walk that can have a photo too. */
 export default function ShareScreen() {
   const { walk } = useLocalSearchParams<{ walk?: string }>();
-  return <Screen scroll style={styles.screen}>{walk ? <WithWalk id={walk} /> : <Form walk={null} />}</Screen>;
+  return <ModalScreen>{walk ? <WithWalk id={walk} /> : <Form walk={null} />}</ModalScreen>;
 }
 
 function WithWalk({ id }: { id: string }) {
-  const router = useRouter();
   const { data, error, isLoadingError, refetch } = useWalks();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   const walk = data.find((one) => one.id === id);
-  if (!walk) return <EmptyState title="This walk is not here" body="It may have been deleted." action={{ label: 'Close', onPress: () => router.back() }} />;
+  if (!walk) return <EmptyState title="This walk is not here" body="It may have been deleted." />;
   return <Form walk={walk} />;
 }
 
@@ -54,7 +54,7 @@ function Form({ walk }: { walk: Walk | null }) {
       <Text variant="caption" color="textMuted">{walk ? SHARE_WALK_NOTE : SHARE_PHOTO_NOTE}</Text>
       <ErrorText>{share.error?.message}</ErrorText>
       <Button label="Share" loading={share.isPending} onPress={submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={[id, body]} />
     </>
   );
 }
@@ -68,6 +68,5 @@ function WalkLine({ walk }: { walk: Walk }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.md },
   photo: { width: '100%', aspectRatio: 1, borderRadius: radius.md },
 });

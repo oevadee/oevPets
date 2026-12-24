@@ -1,22 +1,23 @@
 import { dayIn, today, upkeepOf, type Item } from '@oevpets/core';
 import { useItems, useWash, useWashes, useZoneOf, type Home } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Chip, Screen, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DayField } from '@/ui/DayField';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
+import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
 import { WithHome } from '@/ui/WithHome';
 
 export default function WashScreen() {
   const items = useItems().data;
   const washes = useWashes().data;
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithHome>{({ pets }) => (items && washes ? <Form items={items.filter(({ washable, retired }) => washable && !retired)} pets={pets} /> : <Loading />)}</WithHome>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -56,12 +57,11 @@ function Form({ items, pets }: { items: Item[]; pets: Home['pets'] }) {
       <DayField label="Day" value={day} onChange={setDay} />
       <ErrorText>{error?.message}</ErrorText>
       <Button label={chosen.length > 1 ? `Log ${chosen.length} as washed` : 'Log as washed'} loading={isPending} onPress={submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={[chosen, day]} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

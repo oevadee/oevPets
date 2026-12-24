@@ -1,16 +1,15 @@
 import type { WalkFields } from '@oevpets/core';
 import { useWalkForm, type Home } from '@oevpets/data';
-import { useRouter } from 'expo-router';
 import { Button, Chip, Segmented, spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
 import { ErrorText } from '@/ui/ErrorText';
 import { Field } from '@/ui/Field';
+import { CancelButton } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; isNew: boolean; home: Home; onSaved: () => void }) {
-  const router = useRouter();
   const { walk, errors, edit, ...form } = useWalkForm({ start, isNew, home, onSaved });
   return (
     <>
@@ -60,7 +59,7 @@ export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; i
       <Field label="Note" autoCapitalize="sentences" autoCorrect spellCheck multiline value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add walk' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={walk} />
     </>
   );
 }
