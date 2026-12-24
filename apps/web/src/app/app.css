@@ -59,11 +59,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .code { color: var(--oev-text); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; user-select: all; }
 
 .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--oev-spacing-md); }
-.pet-card {
-  display: flex; align-items: center; gap: var(--oev-spacing-md); padding: var(--oev-spacing-md);
-  background: var(--oev-surface); border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg);
-  color: var(--oev-text); text-decoration: none;
-}
+.pet-grid > li { display: grid; }
+/* With `oev-card`: its picture on the left, and the whole of it a link. */
+.pet-card { flex-direction: row; align-items: center; gap: var(--oev-spacing-md); text-decoration: none; }
 .pet-card:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; }
 .pet-words { min-width: 0; overflow-wrap: anywhere; }
 .thing { display: flex; align-items: center; gap: var(--oev-spacing-md); min-height: var(--oev-min-touch); color: var(--oev-text); text-decoration: none; }
@@ -90,10 +88,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .chart-table th:first-child { text-align: left; }
 summary { cursor: pointer; }
 
-.pet-today { padding: var(--oev-spacing-md); background: var(--oev-surface); border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg); }
 .pet-head { display: flex; align-items: center; gap: var(--oev-spacing-md); color: var(--oev-text); text-decoration: none; }
 .pet-head:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; border-radius: var(--oev-radius-sm); }
-.meals { display: grid; gap: var(--oev-spacing-sm); list-style: none; margin: var(--oev-spacing-md) 0 0; padding: var(--oev-spacing-sm) 0 0; border-top: 1px solid var(--oev-line); }
+.meals { display: grid; gap: var(--oev-spacing-sm); list-style: none; margin: 0; padding: var(--oev-spacing-sm) 0 0; border-top: 1px solid var(--oev-line); }
 .meals .oev-note { display: block; }
 .stack a:not([class]) { color: var(--oev-accent-text); }
 

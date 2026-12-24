@@ -44,7 +44,7 @@ function List() {
     <ul className="pet-grid">
       {data.map((food) => (
         <li key={food.id}>
-          <Link href={`/food/${food.id}`} className="pet-card">
+          <Link href={`/food/${food.id}`} className="oev-card pet-card">
             <span className="pet-words">
               <span className="oev-heading">{food.name}</span>
               <span className="oev-note">{describeStock(food, lastsUntil(food, plans, today()))}</span>

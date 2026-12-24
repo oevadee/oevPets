@@ -9,7 +9,7 @@ import {
   useWriteLog, useZoneOf,
 } from '@oevpets/data';
 import Link from 'next/link';
-import { Button, buttonClass, Loading } from 'oev-design-system/web';
+import { Button, buttonClass, Card, Loading } from 'oev-design-system/web';
 
 import { timeOf } from '@/lib/dates';
 import { TodayMeds } from '@/ui/Meds';
@@ -50,7 +50,7 @@ function Pets({ pets }: { pets: Pet[] }) {
         : (
           <>
             <ul className="pet-grid">
-              {pets.map((pet) => <li key={pet.id} className="pet-today"><PetToday pet={pet} /></li>)}
+              {pets.map((pet) => <li key={pet.id}><PetToday pet={pet} /></li>)}
             </ul>
             <TodayUpkeep pets={pets} />
           </>
@@ -78,7 +78,7 @@ function PetToday({ pet }: { pet: Pet }) {
   const mine = ofPet(walks, pet.id).filter((walk) => walkDay(walk, zoneOf) === now);
   const last = mine[0];
   return (
-    <>
+    <Card>
       <Link href={`/pets/${pet.id}`} className="pet-head">
         <Photo of={pet} size={64} />
         <span className="pet-words">
@@ -93,7 +93,7 @@ function PetToday({ pet }: { pet: Pet }) {
       </Link>
       <TodayMeds pet={pet} />
       <Meals pet={pet} today={now} />
-    </>
+    </Card>
   );
 }
 

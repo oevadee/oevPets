@@ -3,7 +3,7 @@
 import { BLOCK_NOTE, describePet, REMOVE_NOTE, today, type Friend } from '@oevpets/core';
 import { useChangeFriend, useFriendPets, useFriends } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Avatar, Button, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
+import { Avatar, Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { Photo } from '@/ui/Photo';
@@ -80,12 +80,14 @@ function Pets({ person }: { person: Friend }) {
   return (
     <ul className="pet-grid">
       {pets.map((pet) => (
-        <li key={pet.id} className="pet-card">
-          <Photo of={pet} size={64} />
-          <span className="pet-words">
-            <span className="oev-heading">{pet.name}</span>
-            <span className="oev-note">{describePet(pet, today())}</span>
-          </span>
+        <li key={pet.id}>
+          <Card className="pet-card">
+            <Photo of={pet} size={64} />
+            <span className="pet-words">
+              <span className="oev-heading">{pet.name}</span>
+              <span className="oev-note">{describePet(pet, today())}</span>
+            </span>
+          </Card>
         </li>
       ))}
     </ul>

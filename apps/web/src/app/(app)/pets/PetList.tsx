@@ -20,7 +20,7 @@ function Pets({ pets }: { pets: Pet[] }) {
     <ul className="pet-grid">
       {pets.map((pet) => (
         <li key={pet.id}>
-          <Link href={`/pets/${pet.id}`} className="pet-card">
+          <Link href={`/pets/${pet.id}`} className="oev-card pet-card">
             <Photo of={pet} size={64} />
             <span className="pet-words">
               <span className="oev-heading">{pet.name}</span>
