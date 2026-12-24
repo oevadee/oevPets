@@ -2,6 +2,7 @@ body { margin: 0; }
 
 .narrow { max-width: 400px; margin: 0 auto; padding: var(--oev-spacing-xxl) var(--oev-spacing-md); }
 .page { max-width: 880px; margin: 0 auto; padding: var(--oev-spacing-lg) var(--oev-spacing-md); }
+.form-page { justify-self: center; width: 100%; max-width: 400px; }
 .stack { display: grid; gap: var(--oev-spacing-md); }
 .stack > p { margin: 0; }
 .title { margin: 0; font-size: 28px; line-height: 1.2; }
