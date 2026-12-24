@@ -59,7 +59,8 @@ test('the bar has the tabs of the iPhone in order, and marks a section on its pa
   await page.getByRole('button', { name: 'Create household' }).click();
   await expect(page.getByText('No pets yet')).toBeVisible();
   const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-  await expect(links).toHaveText(['Today', 'Walks', 'Food', 'Pets', 'Things', 'Friends', 'Settings']);
+  await expect(links).toHaveText(['Today', 'Walks', 'Food', 'Pets', 'Things', 'Friends', 'AProfile and settings']); // The A stands for Ana's picture.
+  await expect(links.last()).toHaveAccessibleName('Profile and settings');
   const marked = page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]');
   await expect(marked).toHaveText(['Today']);
 
@@ -67,7 +68,7 @@ test('the bar has the tabs of the iPhone in order, and marks a section on its pa
   await expect(marked).toHaveText(['Pets']);
   await expect(marked).toHaveAttribute('aria-current', 'true');
   await page.goto('/settings');
-  await expect(marked).toHaveText(['Settings']);
+  await expect(marked).toHaveAccessibleName('Profile and settings');
   await expect(marked).toHaveAttribute('aria-current', 'page');
 });
 
@@ -75,7 +76,7 @@ test('an address that leads nowhere keeps the bar', async ({ page }) => {
   await arrive(page, 'Ana');
   await page.goto('/nowhere/at/all');
   await expect(page.getByRole('heading', { name: 'This page is not here' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Profile and settings' })).toBeVisible();
   await page.getByRole('button', { name: 'Go to Today' }).click();
   await expect(page).toHaveURL('/');
 });

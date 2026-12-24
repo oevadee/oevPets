@@ -25,7 +25,7 @@ test('two people cannot both give the same dose', async ({ page, browser }) => {
   await expect(page.getByText(`1 tablet · Every day at ${time}`)).toBeVisible();
 
   // Sam joins, and both look at Today.
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
   await page.getByRole('button', { name: 'Invite somebody' }).click();
   const code = (await page.locator('.code').textContent())!;
   const other = await browser.newContext();

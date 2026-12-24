@@ -3,10 +3,11 @@
 import { requestMessages, SHOWN_NOTE, type Friend } from '@oevpets/core';
 import { useChangeFriend, useData, useFeed, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
 import Link from 'next/link';
-import { Avatar, Button, buttonClass, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
+import { Button, buttonClass, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { PageHead } from '@/ui/PageHead';
+import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Problem } from '@/ui/Problem';
 
 import { Feed } from './Feed';
@@ -72,7 +73,7 @@ function People({ people, note }: { people: Friend[]; note?: (person: Friend) =>
       {people.map((person) => (
         <li key={person.userId}>
           <Link href={`/friends/${person.userId}`} className="thing">
-            <Avatar name={person.displayName} seed={person.userId} />
+            <PersonAvatar of={person} />
             <span className="grow">
               {person.displayName}
               <span className="oev-note block">@{person.username}{note ? ` · ${note(person)}` : ''}</span>

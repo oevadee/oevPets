@@ -13,7 +13,7 @@ import { WithPet } from '@/ui/WithPet';
 export function NewMedicine({ petId }: { petId: string }) {
   return (
     <>
-      <h1 className="title">Add a medicine</h1>
+      <h1 className="oev-title">Add a medicine</h1>
       <WithPet id={petId}>{(pet) => <Form pet={pet} />}</WithPet>
     </>
   );

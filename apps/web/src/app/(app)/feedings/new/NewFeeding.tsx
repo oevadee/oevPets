@@ -12,7 +12,7 @@ import { WithHome } from '@/ui/WithHome';
 export function NewFeeding() {
   return (
     <>
-      <h1 className="title">Log food</h1>
+      <h1 className="oev-title">Log food</h1>
       <WithHome>{(home) => (home.pets.length ? <Form home={home} /> : <NoPets />)}</WithHome>
     </>
   );

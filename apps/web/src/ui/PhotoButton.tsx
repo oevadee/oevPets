@@ -3,7 +3,7 @@
 import { Button } from 'oev-design-system/web';
 import { useRef, useState, type ChangeEvent } from 'react';
 
-import { squarePhoto } from '@/lib/photo';
+import { squarePhoto, UNREADABLE } from '@/lib/photo';
 
 /** Lets somebody pick the picture of a pet or a thing. */
 export function PhotoButton({ has, saving, problem, onChoose }: {
@@ -27,7 +27,7 @@ export function PhotoButton({ has, saving, problem, onChoose }: {
     }
   }
 
-  const shown = unreadable ? 'This picture cannot be opened. Try a JPEG or PNG.' : problem;
+  const shown = unreadable ? UNREADABLE : problem;
   return (
     <div>
       <input ref={input} type="file" accept="image/*" hidden aria-label="Photo" onChange={choose} />

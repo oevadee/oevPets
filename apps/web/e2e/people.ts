@@ -11,10 +11,10 @@ export const unique = () => Math.random().toString(36).slice(2, 10);
 
 export async function createAccount(page: Page, email: string) {
   await page.goto('/sign-in');
-  await page.getByRole('radio', { name: 'Create account' }).check({ force: true });
+  await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('correct horse');
-  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
 }
 
 export async function chooseUsername(page: Page, name: string, username: string) {

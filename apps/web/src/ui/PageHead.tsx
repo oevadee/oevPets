@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="row between page-head">
-      <h1 className="title">{title}</h1>
+      <h1 className="oev-title">{title}</h1>
       {children ? <div className="row">{children}</div> : null}
     </div>
   );

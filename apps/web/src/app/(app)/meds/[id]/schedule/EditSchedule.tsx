@@ -35,7 +35,7 @@ function Form({ medicine, old }: { medicine: Medicine; old: Schedule | null }) {
 
   return (
     <>
-      <h1 className="title">{old ? 'Change the schedule' : 'Add a schedule'}</h1>
+      <h1 className="oev-title">{old ? 'Change the schedule' : 'Add a schedule'}</h1>
       <Card title={medicine.name}>
         <form className="stack" onSubmit={submit} noValidate>
           {old && schedule.fields.startsOn ? <p className="oev-muted">{`The old schedule goes on until the day before ${shortDay(schedule.fields.startsOn)}.`}</p> : null}

@@ -2,10 +2,11 @@
 
 import { checkWords, type Comment, type Post } from '@oevpets/core';
 import { useAddComment, useComments, useData, useDeleteComment } from '@oevpets/data';
-import { Avatar, Button, ConfirmDialog, Loading, TextField } from 'oev-design-system/web';
+import { Button, ConfirmDialog, Loading, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { momentOf } from '@/lib/dates';
+import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Problem } from '@/ui/Problem';
 
 import { ReportForm } from './ReportForm';
@@ -32,7 +33,7 @@ function Row({ comment, post }: { comment: Comment; post: Post }) {
   return (
     <div className="stack">
       <div className="row">
-        <Avatar name={comment.displayName} seed={comment.userId} size={32} />
+        <PersonAvatar of={comment} size={32} />
         <span className="grow">
           <span className="oev-note block">{name} · {momentOf(comment.createdAt)}</span>
           <span className="words">{comment.body}</span>
