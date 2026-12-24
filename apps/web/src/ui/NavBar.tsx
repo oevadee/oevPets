@@ -1,12 +1,15 @@
 'use client';
 
+import { useData } from '@oevpets/data';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IconButton } from 'oev-design-system/web';
 import { useEffect, useRef } from 'react';
 
+import { PersonAvatar } from './PersonAvatar';
+
 /** The same places as the tabs of the iPhone, in the same order. Then what opens from the side there. */
-const GROUPS = [
+const GROUPS: { href: string; label: string; picture?: boolean }[][] = [
   [
     { href: '/', label: 'Today' },
     { href: '/walks', label: 'Walks' },
@@ -16,7 +19,7 @@ const GROUPS = [
   ],
   [
     { href: '/friends', label: 'Friends' },
-    { href: '/settings', label: 'Settings' },
+    { href: '/settings', label: 'Profile and settings', picture: true },
   ],
 ];
 
@@ -26,6 +29,7 @@ const current = (path: string, href: string) => (path === href ? 'page' : path.s
 /** The links in a row, or on a small screen behind a button that slides them in. app.css picks which. */
 export function NavBar() {
   const path = usePathname();
+  const { profile } = useData();
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
 
@@ -39,9 +43,10 @@ export function NavBar() {
 
   const links = GROUPS.map((group) => (
     <div key={group[0]!.href} className="nav-group">
-      {group.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={current(path, href)} onClick={close}>
-          {label}
+      {group.map(({ href, label, picture }) => (
+        <Link key={href} href={href} className={picture ? 'nav-profile' : undefined} aria-current={current(path, href)} onClick={close}>
+          {picture ? <PersonAvatar of={profile} size={32} /> : null}
+          <span>{label}</span>
         </Link>
       ))}
     </div>

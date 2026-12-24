@@ -15,7 +15,7 @@ test('somebody exports everything, and leaves for good', async ({ page, browser 
   await expect(page.locator('img.pet-photo')).toBeVisible();
   const photo = (await page.locator('img.pet-photo').getAttribute('src'))!;
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export my data' }).click();
   const file = await download;
@@ -59,7 +59,7 @@ test('a deleted account cannot sign in, and its email is free again', async ({ p
   await page.getByLabel('Name', { exact: true }).fill('Ana');
   await page.getByLabel('Username').fill(`u_${unique()}`);
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
   await page.getByRole('button', { name: 'Delete account' }).click();
   await expect(page).toHaveURL('/settings/delete-account');
   await page.getByRole('button', { name: 'Delete account' }).click();

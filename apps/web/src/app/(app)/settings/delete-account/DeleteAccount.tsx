@@ -32,7 +32,7 @@ export function DeleteAccount() {
           <div className="stack">
             <p>{describeLogin(others)}</p>
             {households.map((household) => <p key={household.id}>{describeLeaving(household, profile.userId)}</p>)}
-            <p className="oev-muted">To keep a copy, export your data in <Link href="/settings">Settings</Link> first.</p>
+            <p className="oev-muted">To keep a copy, export your data in <Link href="/settings">Profile and settings</Link> first.</p>
             <Button variant="danger" label="Delete account" onPress={() => setAsking('here')} />
             {others.length ? <Button variant="danger" label={`Delete ${names} too`} onPress={() => setAsking('everywhere')} /> : null}
           </div>

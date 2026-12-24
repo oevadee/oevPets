@@ -38,7 +38,7 @@ test('two people take care of the same pets, and a third sees none', async ({ pa
   await page.getByRole('link', { name: 'Edit' }).click();
   await expect(walks).toBeChecked();
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
   await page.getByRole('button', { name: 'Invite somebody' }).click();
   const code = await page.locator('.code').innerText();
 

@@ -14,7 +14,7 @@ test('a new person creates an account, signs out and comes back', async ({ page 
   await chooseUsername(page, 'Ana', `Ana_${id}`);
   await expect(page.getByRole('heading', { name: 'Hi Ana' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
   await expect(page.getByLabel('Username')).toHaveValue(`ana_${id}`);
   await page.getByLabel('Name', { exact: true }).fill('Ana K');
   await page.getByRole('button', { name: 'Save' }).click();

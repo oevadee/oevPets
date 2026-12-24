@@ -1,6 +1,6 @@
 'use client';
 
-import type { Profile } from '@oevpets/core';
+import { useData } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
 import { Card, Settings } from 'oev-design-system/web';
 import { useState } from 'react';
@@ -12,8 +12,9 @@ import { DataSettings } from './DataSettings';
 import { HouseholdSettings } from './HouseholdSettings';
 
 /** In the order that every oev app has. */
-export function SettingsScreen({ email, profile }: { email: string | null; profile: Profile | null }) {
+export function SettingsScreen({ email, version }: { email: string | null; version: string }) {
   const router = useRouter();
+  const { profile } = useData();
   const [leaving, setLeaving] = useState(false);
   const signOut = async () => {
     setLeaving(true);
@@ -23,7 +24,8 @@ export function SettingsScreen({ email, profile }: { email: string | null; profi
   };
   return (
     <Settings
-      profile={profile ? <Card title="Profile"><EditProfile name={profile.displayName} username={profile.username} /></Card> : null}
+      version={version}
+      profile={<Card title="Profile"><EditProfile name={profile.displayName} username={profile.username} /></Card>}
       data={<DataSettings />}
       account={{
         email,
