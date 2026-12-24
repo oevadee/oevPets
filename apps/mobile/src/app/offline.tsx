@@ -6,7 +6,7 @@ import { useSession } from '@/session/SessionProvider';
 export default function OfflineScreen() {
   const { reload } = useSession();
   return (
-    <Screen edges={['top', 'bottom']}>
+    <Screen>
       <EmptyState
         title="Could not reach oevPets"
         body="Check your connection and try again."

@@ -21,7 +21,7 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      ["expo-build-properties", { "ios": { "deploymentTarget": "17.0" } }],
+      ["expo-build-properties", { "ios": { "deploymentTarget": "27.0" } }],
       ["expo-splash-screen", { "backgroundColor": "#0E0A1A" }],
       ["expo-secure-store", { "faceIDPermission": false }],
       ["expo-image-picker", {

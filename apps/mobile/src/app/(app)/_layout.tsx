@@ -2,6 +2,7 @@ import { DataProvider, setAppActive } from '@oevpets/data';
 import { randomUUID } from 'expo-crypto';
 import { Stack } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
+import { useHeaderOptions } from 'oev-design-system/navigation';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -12,6 +13,7 @@ import { useProfile } from '@/session/SessionProvider';
 /** Everything for somebody who is signed in. */
 export default function AppLayout() {
   const profile = useProfile();
+  const headerOptions = useHeaderOptions();
 
   useEffect(() => {
     const appState = AppState.addEventListener('change', (next) => setAppActive(next === 'active'));
@@ -21,7 +23,7 @@ export default function AppLayout() {
   if (!profile) return null; // Signing out right now.
   return (
     <DataProvider client={client} profile={profile} newId={randomUUID} storage={Storage}>
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'oevPets' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />

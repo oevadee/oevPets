@@ -4,7 +4,7 @@ Food, walks, meds, toys and gear for your pets. An iPhone app for quick logging,
 
 | Folder | What |
 |---|---|
-| `apps/mobile` | iPhone app: Expo SDK 58, iOS 17+ |
+| `apps/mobile` | iPhone app: Expo SDK 58, iOS 27+ |
 | `apps/web` | Web app: Next.js |
 | `packages/core` | What both share: rules, messages and the calls to Supabase |
 | `packages/data` | React hooks for the data, used by both apps |
