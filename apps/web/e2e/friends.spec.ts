@@ -120,6 +120,14 @@ test('friends see a shared walk and photo, answer it, and report what is not rig
   await shared.getByLabel('Your comment').fill('Good dog');
   await shared.getByRole('button', { name: 'Send' }).click();
   await expect(shared.getByRole('button', { name: 'Comments 1' })).toBeVisible();
+  await expect(shared.getByLabel('Your comment')).toHaveValue('');
+  await shared.getByLabel('Your comment').fill('Wrong dog');
+  await shared.getByRole('button', { name: 'Send' }).click();
+  await expect(shared.getByText('Wrong dog', { exact: true })).toBeVisible();
+  await shared.getByRole('button', { name: 'Delete the comment from you' }).last().click();
+  await expect(ben.getByRole('dialog').getByText('You: “Wrong dog”')).toBeVisible();
+  await ben.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(shared.getByText('Wrong dog', { exact: true })).toHaveCount(0);
 
   await ben.getByRole('article').filter({ has: ben.getByAltText('Photo from Ana') }).getByRole('button', { name: 'Report' }).click();
   await ben.getByRole('button', { name: 'It is spam' }).click();

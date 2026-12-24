@@ -2,19 +2,23 @@
 
 import {
   formatMeasurement, isDay, measurementName, measurementUnit, parseMeasurement, speciesOf, today,
-  type MeasurementKind, type Pet,
+  type Measurement, type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
-import { Button, Card, Loading, Segmented, TextField } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, Loading, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { Problem } from '@/ui/Problem';
+
+/** Such as `4 Jan 2026`. */
+const longDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' });
 
 export function Measurements({ pet }: { pet: Pet }) {
   const kinds = speciesOf(pet).measurements;
   const [kind, setKind] = useState<MeasurementKind>(kinds[0]!);
   const { data, error, isLoadingError, refetch } = useMeasurements(pet.id);
   const remove = useDeleteMeasurement(pet.id);
+  const [deleting, setDeleting] = useState<Measurement | null>(null);
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   const shown = data?.filter((one) => one.kind === kind);
   return (
@@ -25,18 +29,30 @@ export function Measurements({ pet }: { pet: Pet }) {
       <MeasureForm key={kind} pet={pet} kind={kind} />
       {!shown ? <Loading /> : shown.length === 0 ? <p className="oev-muted">Nothing here yet.</p> : (
         <ul className="people">
-          {shown.map(({ id, value, measuredOn }) => (
-            <li key={id} className="row">
+          {shown.map((one) => (
+            <li key={one.id} className="row">
               <span className="grow">
-                {formatMeasurement(kind, value)}
-                <span className="oev-note">{new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
+                {formatMeasurement(kind, one.value)}
+                <span className="oev-note">{longDay(one.measuredOn)}</span>
               </span>
-              <Button small variant="danger" label="Delete" aria-label={`Delete ${formatMeasurement(kind, value)}`} disabled={remove.isPending} onPress={() => remove.mutate(id)} />
+              <Button small variant="danger" label="Delete" aria-label={`Delete ${formatMeasurement(kind, one.value)}`} onPress={() => setDeleting(one)} />
             </li>
           ))}
         </ul>
       )}
-      {remove.error ? <p role="alert" className="oev-error">{remove.error.message}</p> : null}
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this measurement?"
+        message={remove.error?.message ?? (deleting ? `${formatMeasurement(deleting.kind, deleting.value)} · ${longDay(deleting.measuredOn)}` : '')}
+        confirmLabel="Delete"
+        destructive
+        loading={remove.isPending}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+        onCancel={() => {
+          setDeleting(null);
+          remove.reset();
+        }}
+      />
     </Card>
   );
 }

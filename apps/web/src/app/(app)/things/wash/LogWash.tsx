@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button, Card, Chip, EmptyState, Loading, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
+import { CancelButton } from '@/ui/CancelButton';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
@@ -78,7 +79,7 @@ function Form({ items, pets, itemId }: { items: Item[]; pets: Home['pets']; item
         {error ? <p role="alert" className="oev-error">{error.message}</p> : null}
         <div className="row">
           <Button type="submit" label={chosen.length > 1 ? `Log ${chosen.length} as washed` : 'Log as washed'} loading={isPending} />
-          <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+          <CancelButton form={[chosen, day]} />
         </div>
       </form>
     </Card>

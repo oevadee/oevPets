@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Button, Card, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
+import { CancelButton } from './CancelButton';
+
 const SPECIES = speciesList.map(({ id, name }) => ({ value: id, label: name }));
 
 export type PetFormProps = {
@@ -76,7 +78,7 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
         {save.error ? <p role="alert" className="oev-error">{save.error.message}</p> : null}
         <div className="row">
           <Button type="submit" label={isNew ? 'Add pet' : 'Save'} loading={save.isPending} />
-          <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+          <CancelButton form={pet} />
         </div>
       </form>
     </Card>

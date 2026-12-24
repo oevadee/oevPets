@@ -8,6 +8,7 @@ import { useState, type FormEvent } from 'react';
 
 import { fromLocal, shortDay, toLocal } from '@/lib/dates';
 
+import { CancelButton } from './CancelButton';
 import { describeRecorded } from './Meds';
 
 const STATUSES: { value: Dose['status']; label: string }[] = [
@@ -64,7 +65,7 @@ export function DoseForm({ start, medicine, isNew = false, home }: { start: Dose
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
           <Button type="submit" label={isNew ? 'Log' : 'Save'} loading={form.saving} />
-          <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+          <CancelButton form={dose} />
         </div>
       </form>
     </Card>

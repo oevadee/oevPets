@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Button, Card, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
+import { CancelButton } from './CancelButton';
+
 export function FoodForm({ start, isNew = false, households = [] }: { start: FoodDraft; isNew?: boolean; households?: Household[] }) {
   const router = useRouter();
   const save = useSaveFood(isNew);
@@ -38,7 +40,7 @@ export function FoodForm({ start, isNew = false, households = [] }: { start: Foo
         <Switch label="This is a treat" value={food.isTreat} onChange={(isTreat) => edit({ isTreat })} />
         <div className="row">
           <Button type="submit" label={isNew ? 'Add food' : save.isSuccess ? 'Saved' : 'Save'} loading={save.isPending} />
-          {isNew ? <Button variant="quiet" label="Cancel" onPress={() => router.back()} /> : null}
+          {isNew ? <CancelButton form={food} /> : null}
         </div>
       </form>
     </Card>

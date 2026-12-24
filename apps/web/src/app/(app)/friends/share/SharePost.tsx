@@ -7,6 +7,7 @@ import { Button, Card, EmptyState, Loading, TextField } from 'oev-design-system/
 import { useEffect, useState, type FormEvent } from 'react';
 
 import { shortDay } from '@/lib/dates';
+import { CancelButton } from '@/ui/CancelButton';
 import { PhotoButton } from '@/ui/PhotoButton';
 import { Problem } from '@/ui/Problem';
 
@@ -57,7 +58,7 @@ function Form({ walk }: { walk: Walk | null }) {
         {share.error ? <p role="alert" className="oev-error">{share.error.message}</p> : null}
         <div className="row">
           <Button type="submit" label="Share" loading={share.isPending} />
-          <Button variant="secondary" label="Cancel" onPress={() => router.back()} />
+          <CancelButton form={[body, jpeg !== null]} />
         </div>
       </form>
     </Card>

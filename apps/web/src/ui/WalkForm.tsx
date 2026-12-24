@@ -8,6 +8,8 @@ import { useState, type FormEvent } from 'react';
 
 import { fromLocal, toLocal } from '@/lib/dates';
 
+import { CancelButton } from './CancelButton';
+
 export function WalkForm({ start, isNew = false, home }: { start: WalkFields; isNew?: boolean; home: Home }) {
   const router = useRouter();
   const { walk, errors, edit, ...form } = useWalkForm({ start, isNew, home, onSaved: () => router.replace('/walks') });
@@ -72,7 +74,7 @@ export function WalkForm({ start, isNew = false, home }: { start: WalkFields; is
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
           <Button type="submit" label={isNew ? 'Add walk' : 'Save'} loading={form.saving} />
-          <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+          <CancelButton form={walk} />
         </div>
       </form>
     </Card>

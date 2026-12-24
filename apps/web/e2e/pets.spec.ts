@@ -89,3 +89,37 @@ test('the form keeps mistakes out, and a removed pet is gone', async ({ page }) 
   await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText('No pets yet')).toBeVisible();
 });
+
+test('typed work and what was measured only go after a question', async ({ page }) => {
+  await arrive(page, 'Ana');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  const dialog = page.getByRole('dialog');
+  const cancel = page.getByRole('button', { name: 'Cancel' });
+
+  // Nothing typed, nothing to ask.
+  await opener(page, 'Add a pet').click();
+  await cancel.click();
+  await expect(page).toHaveURL('/');
+
+  await addPet(page, 'Cat', 'Tom');
+  await cancel.click();
+  await expect(dialog.getByText('Discard your changes?')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Tom');
+  await cancel.click();
+  await dialog.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByText('No pets yet')).toBeVisible();
+
+  await addPet(page, 'Dog', 'Rex');
+  await page.getByRole('button', { name: 'Add pet' }).click();
+  await page.getByLabel('Weight (kg)').fill('12.5');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  const remove = page.getByRole('button', { name: 'Delete 12.5 kg' });
+  await remove.click();
+  await expect(dialog.getByText(/^12\.5 kg · /)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await expect(remove).toHaveCount(0);
+});

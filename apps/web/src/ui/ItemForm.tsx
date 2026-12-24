@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Button, Card, Chip, Segmented, Switch, TextField } from 'oev-design-system/web';
 import type { FormEvent } from 'react';
 
+import { CancelButton } from './CancelButton';
+
 const KINDS: { value: ItemKind; label: string }[] = [
   { value: 'toy', label: 'Toy' },
   { value: 'gear', label: 'Gear' },
@@ -80,7 +82,7 @@ export function ItemForm({ start, isNew = false, home }: { start: ItemFields; is
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
           <Button type="submit" label={isNew ? 'Add' : 'Save'} loading={form.saving} />
-          <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+          <CancelButton form={item} />
         </div>
       </form>
     </Card>
