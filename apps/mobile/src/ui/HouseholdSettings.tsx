@@ -1,13 +1,12 @@
 import { formatCode, isOwner, LAST_OWNER, type Household, type Person } from '@oevpets/core';
 import { useData, useHouseholds, useInvite, useRemovePerson } from '@oevpets/data';
-import { Button, SettingsCard, spacing, Text } from 'oev-design-system/native';
-import { Alert, Share, StyleSheet, View } from 'react-native';
+import { Avatar, Button, ErrorText, SettingsCard, Text } from 'oev-design-system/native';
+import { Alert, Share, StyleSheet } from 'react-native';
 
-import { Avatar } from './Avatar';
-import { ErrorText } from './ErrorText';
 import { JoinForm } from './JoinForm';
 import { Loading } from './Loading';
 import { Problem } from './Problem';
+import { Row, Rows } from './Rows';
 
 export function HouseholdSettings() {
   const { data, error, isLoadingError, refetch } = useHouseholds();
@@ -45,21 +44,23 @@ function HouseholdCard({ household }: { household: Household }) {
   }
 
   return (
-    <SettingsCard title={household.name} icon="house.fill">
-      {household.people.map((person) => (
-        <View key={person.userId} style={styles.row}>
-          <Avatar name={person.displayName} seed={person.userId} />
-          <View style={styles.grow}>
-            <Text>{person.displayName}</Text>
-            <Text variant="caption" color="textMuted">@{person.username}{person.role === 'owner' ? ' · Owner' : ''}</Text>
-          </View>
-          {person.userId === profile.userId ? (
-            <Button variant="danger" label="Leave" accessibilityLabel={`Leave ${household.name}`} disabled={remove.isPending} onPress={() => ask(person)} />
-          ) : owner ? (
-            <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${person.displayName}`} disabled={remove.isPending} onPress={() => ask(person)} />
-          ) : null}
-        </View>
-      ))}
+    <SettingsCard title={household.name} icon="house">
+      <Rows>
+        {household.people.map((person) => (
+          <Row
+            key={person.userId}
+            title={person.displayName}
+            lines={[`@${person.username}${person.role === 'owner' ? ' · Owner' : ''}`]}
+            picture={<Avatar name={person.displayName} seed={person.userId} url={person.pictureUrl} />}
+          >
+            {person.userId === profile.userId ? (
+              <Button variant="danger" label="Leave" accessibilityLabel={`Leave ${household.name}`} disabled={remove.isPending} onPress={() => ask(person)} />
+            ) : owner ? (
+              <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${person.displayName}`} disabled={remove.isPending} onPress={() => ask(person)} />
+            ) : null}
+          </Row>
+        ))}
+      </Rows>
       <ErrorText>{remove.data === 'last-owner' ? LAST_OWNER : remove.error?.message}</ErrorText>
       {owner ? <Invite household={household} /> : null}
     </SettingsCard>
@@ -99,8 +100,4 @@ function Invite({ household }: { household: Household }) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  grow: { flex: 1 },
-  code: { letterSpacing: 2 },
-});
+const styles = StyleSheet.create({ code: { letterSpacing: 2 } });

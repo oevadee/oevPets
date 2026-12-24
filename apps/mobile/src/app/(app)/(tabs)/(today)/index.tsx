@@ -3,8 +3,8 @@ import {
   useDoses, useFeedings, useFitChecks, useFoods, useFriends, useItems, useMedicines, useNow, usePlans, useSchedules, useWalks, useWashes, useZoneOf,
 } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, IconButton, Screen, spacing, Text } from 'oev-design-system/native';
-import { StyleSheet, View } from 'react-native';
+import { Button, Screen, spacing } from 'oev-design-system/native';
+import { StyleSheet } from 'react-native';
 
 import { timeOf } from '@/dates';
 import { TodayMeals } from '@/food/TodayMeals';
@@ -20,19 +20,11 @@ import { WalkTimer } from '@/walks/WalkTimer';
 
 /** What every pet had today, and the walk that is going on. */
 export default function TodayScreen() {
-  const router = useRouter();
   return (
     <Screen scroll style={styles.screen}>
       <WithHome>
         {({ pets }) => (
           <>
-            <View style={styles.head}>
-              <Text variant="title">Today</Text>
-              <View style={styles.icons}>
-                <IconButton icon="person.2.fill" label="Friends" size={44} onPress={() => router.push('/friends')} />
-                <IconButton icon="gearshape.fill" label="Settings" size={44} onPress={() => router.push('/settings')} />
-              </View>
-            </View>
             <NewRequests />
             {pets.length === 0 ? <NoPets /> : <Pets pets={pets} />}
           </>
@@ -62,7 +54,7 @@ function Pets({ pets }: { pets: Pet[] }) {
   return (
     <>
       {walkers.length ? <WalkTimer pets={walkers} /> : null}
-      {failed ? <Problem error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
+      {failed ? <Problem soft={walkers.length > 0} error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
         : loads.some((load) => !load.data) ? <Loading />
         : (
           <>
@@ -102,8 +94,4 @@ function PetToday({ pet }: { pet: Pet }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { gap: spacing.md },
-  icons: { flexDirection: 'row', gap: spacing.sm },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+const styles = StyleSheet.create({ screen: { gap: spacing.md } });

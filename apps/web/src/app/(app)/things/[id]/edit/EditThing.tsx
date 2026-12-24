@@ -13,7 +13,7 @@ export function EditThing({ id }: { id: string }) {
         <WithItem id={id}>
           {(item) => (
             <>
-              <h1 className="title">Edit {item.name}</h1>
+              <h1 className="oev-title">Edit {item.name}</h1>
               <ItemForm start={itemFields(item)} home={home} />
             </>
           )}

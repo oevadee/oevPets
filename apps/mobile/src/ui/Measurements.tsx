@@ -1,48 +1,53 @@
 import {
   formatMeasurement, measurementName, measurementUnit, parseMeasurement, speciesOf, today,
-  type MeasurementKind, type Pet,
+  type Measurement, type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
-import { Button, Segmented, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Segmented, SettingsCard, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert } from 'react-native';
 
 import { DayField } from './DayField';
-import { ErrorText } from './ErrorText';
-import { Field } from './Field';
 import { Loading } from './Loading';
 import { Problem } from './Problem';
+import { Row, Rows } from './Rows';
 
 export function Measurements({ pet }: { pet: Pet }) {
   const kinds = speciesOf(pet).measurements;
   const [kind, setKind] = useState<MeasurementKind>(kinds[0]!);
   const { data, error, isLoadingError, refetch } = useMeasurements(pet.id);
   const remove = useDeleteMeasurement(pet.id);
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
   const shown = data?.filter((one) => one.kind === kind);
+  const dayOf = ({ measuredOn }: Measurement) => new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' });
+
+  const ask = (one: Measurement) =>
+    Alert.alert(`Delete ${formatMeasurement(kind, one.value)}?`, `The ${measurementName(kind).toLowerCase()} of ${dayOf(one)} is deleted for good.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(one.id) },
+    ]);
+
   return (
-    <SettingsCard title="Measurements" icon="ruler.fill">
+    <SettingsCard title="Measurements" icon="ruler">
       {kinds.length > 1 ? (
         <Segmented label="Measurement" value={kind} onChange={setKind} options={kinds.map((value) => ({ value, label: measurementName(value) }))} />
       ) : null}
       <MeasureForm key={kind} pet={pet} kind={kind} />
-      {!shown ? <Loading /> : shown.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : shown.map(({ id, value, measuredOn }) => (
-        <View key={id} style={styles.row}>
-          <View style={styles.grow}>
-            <Text>{formatMeasurement(kind, value)}</Text>
-            <Text variant="caption" color="textMuted">
-              {new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-            </Text>
-          </View>
-          <Button
-            variant="danger"
-            label="Delete"
-            accessibilityLabel={`Delete ${formatMeasurement(kind, value)}`}
-            disabled={remove.isPending}
-            onPress={() => remove.mutate(id)}
-          />
-        </View>
-      ))}
+      {!shown ? <Loading /> : shown.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : (
+        <Rows>
+          {shown.map((one) => (
+            <Row key={one.id} title={formatMeasurement(kind, one.value)} lines={[dayOf(one)]}>
+              <Button
+                variant="danger"
+                label="Delete"
+                accessibilityLabel={`Delete ${formatMeasurement(kind, one.value)}`}
+                disabled={remove.isPending}
+                onPress={() => ask(one)}
+              />
+            </Row>
+          ))}
+        </Rows>
+      )}
       <ErrorText>{remove.error?.message}</ErrorText>
     </SettingsCard>
   );
@@ -64,7 +69,7 @@ function MeasureForm({ pet, kind }: { pet: Pet; kind: MeasurementKind }) {
 
   return (
     <>
-      <Field
+      <TextField
         label={`${measurementName(kind)} (${measurementUnit(kind)})`}
         keyboardType="decimal-pad"
         value={text}
@@ -76,8 +81,3 @@ function MeasureForm({ pet, kind }: { pet: Pet; kind: MeasurementKind }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  grow: { flex: 1 },
-});

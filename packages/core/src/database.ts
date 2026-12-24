@@ -527,14 +527,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string,"updated_at": string,"user_id": string,"username": string
+                    "avatar_path": string | null,"created_at": string,"display_name": string,"updated_at": string,"user_id": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"updated_at"?: string,"user_id": string,"username": string
+                    "avatar_path"?: string | null,"created_at"?: string,"display_name": string,"updated_at"?: string,"user_id": string,"username": string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"updated_at"?: string,"user_id"?: string,"username"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"display_name"?: string,"updated_at"?: string,"user_id"?: string,"username"?: string
                   }
                   Relationships: [
                     
@@ -761,7 +761,7 @@ isOneToOne: false
                            },
 "feed":
 { Args: { "p_before"?: string }; Returns: {
-              "body": string,"comments": number,"created_at": string,"display_name": string,"hearted": boolean,"hearts": number,"id": string,"pet_names": (string)[],"photo_path": string,"user_id": string,"username": string,"walk_day": string,"walk_distance_m": number,"walk_minutes": number
+              "avatar_path": string,"body": string,"comments": number,"created_at": string,"display_name": string,"hearted": boolean,"hearts": number,"id": string,"pet_names": (string)[],"photo_path": string,"user_id": string,"username": string,"walk_day": string,"walk_distance_m": number,"walk_minutes": number
             }[]
                            },
 "friend_pets":
@@ -780,18 +780,21 @@ isOneToOne: false
                            },
 "my_friends":
 { Args: Record<PropertyKey, never>; Returns: {
-              "display_name": string,"state": string,"user_id": string,"username": string
+              "avatar_path": string,"display_name": string,"state": string,"user_id": string,"username": string
             }[]
                            },
 "my_other_apps":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"my_profile":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "post_comments":
 { Args: { "p_post": string }; Returns: {
-              "body": string,"created_at": string,"display_name": string,"id": string,"user_id": string,"username": string
+              "avatar_path": string,"body": string,"created_at": string,"display_name": string,"id": string,"user_id": string,"username": string
             }[]
                            },
 "remove_friend":
@@ -845,6 +848,9 @@ isOneToOne: false
                            },
 "save_wash":
 { Args: { "p_household": string,"p_id": string,"p_items": (string)[],"p_washed_by": string,"p_washed_on": string }; Returns: undefined
+                           },
+"set_avatar":
+{ Args: { "p_path": string }; Returns: string
                            },
 "set_heart":
 { Args: { "p_on": boolean,"p_post": string }; Returns: undefined

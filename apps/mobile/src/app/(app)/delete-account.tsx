@@ -1,12 +1,11 @@
 import { describeLeaving, describeLogin } from '@oevpets/core';
 import { useData, useDeleteAccount, useHouseholds, useOtherApps } from '@oevpets/data';
-import { Button, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { Alert, StyleSheet } from 'react-native';
 
 import { clearReminders } from '@/reminders/notifications';
 import { account } from '@/session/client';
 import { forget } from '@/session/forget';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
@@ -33,7 +32,7 @@ export default function DeleteAccountScreen() {
   if (!households || isLoading) return <Screen><Loading /></Screen>;
   return (
     <Screen scroll style={styles.screen}>
-      <SettingsCard title="What happens" icon="trash.fill">
+      <SettingsCard title="What happens" icon="trash">
         <Text>{describeLogin(others)}</Text>
         {households.map((household) => <Text key={household.id}>{describeLeaving(household, profile.userId)}</Text>)}
         <Text color="textMuted">To keep a copy, export your data in Settings first.</Text>

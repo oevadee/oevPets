@@ -3,6 +3,7 @@ import { DataProvider } from '@oevpets/data';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from 'oev-design-system/native';
+import { accentThemes } from 'oev-design-system/tokens';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 
@@ -32,13 +33,13 @@ jest.mock('@oevpets/core', () => ({
   createPosts: () => mockPosts,
 }));
 
-const ana = { userId: 'ana', username: 'ana', displayName: 'Ana' };
-const ben: Friend = { userId: 'ben', username: 'ben', displayName: 'Ben', state: 'friend' };
+const ana = { userId: 'ana', username: 'ana', displayName: 'Ana', pictureUrl: null };
+const ben: Friend = { userId: 'ben', username: 'ben', displayName: 'Ben', pictureUrl: null, state: 'friend' };
 const rex: Pet = { ...newPet('rex', 'h1'), name: 'Rex', photoPath: null };
 const tom: FriendPet = { friendId: 'ben', id: 'tom', name: 'Tom', species: 'cat', breed: '', photoPath: null };
 
 const walk: Post = {
-  id: 'post', userId: 'ben', username: 'ben', displayName: 'Ben', createdAt: '2026-12-22T10:00:00Z', body: 'Snow!', photoPath: null,
+  id: 'post', userId: 'ben', username: 'ben', displayName: 'Ben', pictureUrl: null, createdAt: '2026-12-22T10:00:00Z', body: 'Snow!', photoPath: null,
   walk: { day: '2026-12-22', minutes: 45, distance: 2500, petNames: ['Tom'] }, hearts: 0, hearted: false, comments: 0,
 };
 
@@ -150,4 +151,63 @@ test('a photo is shared only once there is one', async () => {
   await press('Share');
   await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
   expect(mockPosts.share).toHaveBeenCalledWith('ana', { id: 'new-id', jpeg, body: '', walkId: null });
+});
+
+test('one button at most stands out', async () => {
+  const filled = () => screen.getAllByRole('button')
+    .filter(({ props }) => JSON.stringify(props.style).includes(`"backgroundColor":"${accentThemes.ultraviolet.dark.accent}"`))
+    .map(({ props }) => props.accessibilityLabel);
+  const asks = (id: string): Friend => ({ userId: id, username: id, displayName: id, pictureUrl: null, state: 'received' });
+
+  await show(<FriendsScreen />);
+  await screen.findByText(/Tom · 45 min/);
+  expect(filled()).toEqual(['Share a photo']);
+
+  mockFriends.list.mockResolvedValue([ben, asks('Cleo')]);
+  await act(async () => cache.invalidateQueries());
+  await screen.findByRole('button', { name: 'Accept Cleo' });
+  expect(filled()).toEqual(['Accept Cleo']);
+
+  mockFriends.list.mockResolvedValue([ben, asks('Cleo'), asks('Dan')]);
+  await act(async () => cache.invalidateQueries());
+  await screen.findByRole('button', { name: 'Accept Dan' });
+  expect(filled()).toEqual([]);
+});
+
+test('says that a friend shows no pets only once that is known', async () => {
+  mockFriends.pets.mockRejectedValue(new Error('No connection.'));
+  await show(<FriendsScreen />);
+  await fireEvent.press(await screen.findByRole('radio', { name: 'People' }));
+  await screen.findByText('No connection.');
+  expect(screen.getByRole('button', { name: 'Ben, @ben' })).toBeTruthy();
+  mockFriends.pets.mockResolvedValue([]);
+  await press('Try again');
+  expect(await screen.findByRole('button', { name: 'Ben, @ben · Shows no pets' })).toBeTruthy();
+});
+
+test('a comment is deleted only after a question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  mockPosts.comments.mockResolvedValue([{ id: 'c1', userId: 'ana', username: 'ana', displayName: 'Ana', pictureUrl: null, body: 'Hi', createdAt: '2026-12-22T11:00:00Z' }]);
+  await show(<FriendsScreen />);
+  await press('Show comments, 0');
+  await press('Delete the comment from you');
+  expect(alert.mock.lastCall![0]).toBe('Delete your comment?');
+  expect(mockPosts.deleteComment).not.toHaveBeenCalled();
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockPosts.deleteComment).toHaveBeenCalledWith('c1');
+});
+
+test('people show the picture that they have in every app', async () => {
+  const pictureUrl = 'https://example.com/ben.jpg';
+  mockFriends.list.mockResolvedValue([{ ...ben, pictureUrl }]);
+  mockPosts.feed.mockResolvedValue([{ ...walk, pictureUrl, comments: 1 }]);
+  mockPosts.comments.mockResolvedValue([{ ...walk, id: 'c1', body: 'Hi', pictureUrl }]);
+  const pictures = () => JSON.stringify(screen.toJSON()).split(pictureUrl).length - 1;
+  await show(<FriendsScreen />);
+  await press('Show comments, 1');
+  await screen.findByText('Hi');
+  expect(pictures()).toBe(2);
+  await fireEvent.press(screen.getByRole('radio', { name: 'People' }));
+  await screen.findByRole('button', { name: 'Ben, @ben · Tom' });
+  expect(pictures()).toBe(1);
 });

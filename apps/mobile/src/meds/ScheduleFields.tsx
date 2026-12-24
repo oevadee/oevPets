@@ -1,12 +1,10 @@
 import { DOSE_NOTE, type Repeat } from '@oevpets/core';
 import type { ScheduleForm } from '@oevpets/data';
-import { Button, Segmented, spacing } from 'oev-design-system/native';
+import { Button, ErrorText, Segmented, spacing, TextField } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { clockOf, fromClock } from '@/dates';
 import { DayField } from '@/ui/DayField';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { MomentField } from '@/ui/MomentField';
 
 const REPEATS: { value: Repeat; label: string }[] = [
@@ -21,11 +19,11 @@ export function ScheduleFields({ form }: { form: ScheduleForm }) {
   const { fields, errors, edit } = form;
   return (
     <>
-      <Field label="Dose" autoCapitalize="none" placeholder="1 tablet" value={fields.dose} onChangeText={(dose) => edit({ dose })} note={DOSE_NOTE} error={errors.dose} />
+      <TextField label="Dose" autoCapitalize="none" placeholder="1 tablet" value={fields.dose} onChangeText={(dose) => edit({ dose })} note={DOSE_NOTE} error={errors.dose} />
       <Segmented label="Repeats by" value={fields.repeat} onChange={(repeat) => edit({ repeat })} options={REPEATS} />
       {fields.repeat === 'as_needed' ? null : (
         <>
-          <Field label={`Every how many ${fields.repeat}`} keyboardType="number-pad" value={fields.every} onChangeText={(every) => edit({ every })} error={errors.every} />
+          <TextField label={`Every how many ${fields.repeat}`} keyboardType="number-pad" value={fields.every} onChangeText={(every) => edit({ every })} error={errors.every} />
           {fields.times.map((time, index) => (
             <View key={index} style={styles.time}>
               <View style={styles.grow}>

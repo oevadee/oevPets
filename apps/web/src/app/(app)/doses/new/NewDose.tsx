@@ -17,7 +17,7 @@ export function NewDose({ medicineId, scheduleId, planned }: { medicineId: strin
   const router = useRouter();
   return (
     <>
-      <h1 className="title">Log a dose</h1>
+      <h1 className="oev-title">Log a dose</h1>
       <WithMedicine id={medicineId}>
         {(medicine, schedules) => {
           const schedule = schedules.find(({ id }) => id === scheduleId);

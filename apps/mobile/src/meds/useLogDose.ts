@@ -10,7 +10,7 @@ export function useNotLogged(onDone?: () => void) {
   const write = useWriteLog(onDone);
   return (why: Exclude<Recorded, 'logged'>, dose: Dose) => {
     if (why !== 'offline') {
-      return Alert.alert(describeTaken(why.taken, why.by, timeOf(why.taken.at)), 'Nothing more was logged.', [{ text: 'OK', onPress: onDone }]);
+      return Alert.alert(describeTaken(why.taken, why.by, timeOf(why.taken.at)), 'Nothing more was logged.', [{ text: 'Close', onPress: onDone }]);
     }
     const keep = () => write.mutate({ type: 'add', dose });
     const people = households.find(({ id }) => id === dose.householdId)?.people;

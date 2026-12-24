@@ -1,10 +1,13 @@
 import { ImageManipulator } from 'expo-image-manipulator';
-import { launchImageLibraryAsync } from 'expo-image-picker';
+import { launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsync } from 'expo-image-picker';
+import { Alert } from 'react-native';
 
 import { choosePhoto } from './choosePhoto';
 
 const mockDelete = jest.fn();
-jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(), launchCameraAsync: jest.fn(), requestCameraPermissionsAsync: jest.fn(),
+}));
 jest.mock('expo-image-manipulator', () => ({ ImageManipulator: { manipulate: jest.fn() }, SaveFormat: { JPEG: 'jpeg' } }));
 jest.mock('expo-file-system', () => ({
   File: class {
@@ -45,4 +48,20 @@ test('a small picture is not made larger', async () => {
   pick(300, 300);
   await choosePhoto();
   expect(image.resize).toHaveBeenCalledWith({ width: 300 });
+});
+
+test('the camera makes a picture of the size that was asked for', async () => {
+  jest.mocked(requestCameraPermissionsAsync).mockResolvedValue({ granted: true } as never);
+  jest.mocked(launchCameraAsync).mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///big.heic', width: 3000, height: 3000 }] });
+  expect(await choosePhoto({ from: 'camera', size: 512 })).not.toBeNull();
+  expect(image.resize).toHaveBeenCalledWith({ width: 512 });
+  expect(launchImageLibraryAsync).not.toHaveBeenCalled();
+});
+
+test('without permission for the camera it says where to allow it, and gives nothing', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest.mocked(requestCameraPermissionsAsync).mockResolvedValue({ granted: false } as never);
+  expect(await choosePhoto({ from: 'camera' })).toBeNull();
+  expect(alert).toHaveBeenCalledWith('No access to the camera', expect.stringContaining('Settings'));
+  expect(launchCameraAsync).not.toHaveBeenCalled();
 });

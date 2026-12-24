@@ -22,7 +22,7 @@ test.each([
   [400, { error_code: 'invalid_credentials' }, 'wrong-password'],
   [400, { error_code: 'email_not_confirmed' }, 'unconfirmed'],
   [429, { error_code: 'over_request_rate_limit' }, 'busy'],
-  [500, {}, 'offline'],
+  [500, {}, 'unavailable'],
   [null, {}, 'offline'],
 ])('sign in, answered with %s %j, is %s', async (status, body, expected) => {
   expect(await answering(status, body).signIn('ana@example.com', 'password')).toBe(expected);
@@ -35,10 +35,21 @@ test.each([
   [422, { error_code: 'weak_password', weak_password: { reasons: ['length'] } }, 'weak-password'],
   [400, { error_code: 'email_address_invalid' }, 'bad-email'],
   [429, { error_code: 'over_email_send_rate_limit' }, 'busy'],
-  [503, {}, 'offline'],
+  [422, { error_code: 'signup_disabled' }, 'closed'],
+  [503, {}, 'unavailable'],
   [null, {}, 'offline'],
 ])('sign up, answered with %s %j, is %s', async (status, body, expected) => {
   expect(await answering(status, body).signUp('ana@example.com', 'password')).toBe(expected);
+});
+
+test.each([
+  [200, {}, 'sent'],
+  [400, { error_code: 'email_address_invalid' }, 'bad-email'],
+  [429, { error_code: 'over_email_send_rate_limit' }, 'busy'],
+  [500, {}, 'unavailable'],
+  [null, {}, 'offline'],
+])('a forgotten password, answered with %s %j, is %s', async (status, body, expected) => {
+  expect(await answering(status, body).forgot('ana@example.com')).toBe(expected);
 });
 
 test('a profile that cannot be loaded is not a missing one', async () => {
@@ -49,11 +60,12 @@ test('a profile that cannot be loaded is not a missing one', async () => {
 
 test('saving a profile passes on what the database says', async () => {
   expect(await answering(200, 'taken').saveProfile('ana', 'Ana')).toBe('taken');
+  expect(await answering(500, { code: 'XX000' }).saveProfile('ana', 'Ana')).toBe('unavailable');
   expect(await answering(null).saveProfile('ana', 'Ana')).toBe('offline');
 });
 
 test('somebody with a username from another app gets their profile without being asked', async () => {
-  const row = { user_id: 'u1', username: 'ana', display_name: 'Ana' };
+  const row = { user_id: 'u1', username: 'ana', display_name: 'Ana', avatar_path: 'u1/p.jpg' };
   let started = false;
   const fetch = async (input: RequestInfo | URL) => {
     const starts = String(input).endsWith('/rpc/start_profile');
@@ -62,5 +74,13 @@ test('somebody with a username from another app gets their profile without being
   };
   const auth = { persistSession: false, autoRefreshToken: false };
   const account = createAccount(createClient<Database, 'pets'>('http://localhost', 'key', { auth, db: DB, global: { fetch } }));
-  expect(await account.profile('u1')).toEqual({ userId: 'u1', username: 'ana', displayName: 'Ana' });
+  expect(await account.profile('u1')).toEqual({
+    userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: 'http://localhost/storage/v1/object/public/avatars/u1/p.jpg',
+  });
+});
+
+test('somebody new starts with the name from another app', async () => {
+  const known = { username: null, displayName: 'Ana', avatarPath: null };
+  expect(await answering(200, known).knownProfile()).toEqual({ name: 'Ana', username: null });
+  expect(await answering(null).knownProfile()).toEqual({ name: null, username: null });
 });

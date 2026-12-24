@@ -1,11 +1,13 @@
 /** Small enough to load quickly, and sharp on every screen we show it on. */
 const SIZE = 800;
 
-/** A square JPEG from the middle of the picture. Drawing it again also drops where it was taken. */
-export async function squarePhoto(file: File): Promise<Blob> {
+export const UNREADABLE = 'This picture cannot be opened. Try a JPEG or PNG.';
+
+/** A square JPEG from the middle of the picture, `largest` pixels wide at most. Drawing it again also drops where it was taken. */
+export async function squarePhoto(file: File, largest = SIZE): Promise<Blob> {
   const picture = await createImageBitmap(file);
   const side = Math.min(picture.width, picture.height);
-  const size = Math.min(side, SIZE);
+  const size = Math.min(side, largest);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   canvas

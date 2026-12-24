@@ -9,7 +9,7 @@ import {
 import {
   focusManager, QueryClient, QueryClientProvider, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData,
 } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { keepCache, savedCache } from './keepCache';
 
@@ -68,6 +68,15 @@ function Provider({ children, client, profile, newId, storage }: DataProviderPro
     };
   }, [queries, outbox, storage, profile.userId]);
 
+  // The lists of people have a copy of the own name and picture.
+  const shown = [profile.displayName, profile.username, profile.pictureUrl].join('\n');
+  const listed = useRef(shown);
+  useEffect(() => {
+    if (listed.current === shown) return;
+    listed.current = shown;
+    for (const queryKey of [keys.households, keys.feed, ['comments']]) void queries.invalidateQueries({ queryKey });
+  }, [queries, shown]);
+
   return (
     <QueryClientProvider client={queries}>
       <DataContext value={{ ...api, outbox, profile, newId }}>{children}</DataContext>
@@ -119,7 +128,7 @@ function send({ walks, foods, meds, items }: Pick<Data, 'walks' | 'foods' | 'med
 
 /** What to load again after a log. */
 const touchedBy = (write: LogWrite) =>
-  (isWalk(write) ? [keys.walks] : isDose(write) ? [keys.doses] : isWash(write) ? [keys.washes] : [keys.feedings, keys.foods]);
+  (isWalk(write) ? [keys.walks, keys.walkCount] : isDose(write) ? [keys.doses] : isWash(write) ? [keys.washes] : [keys.feedings, keys.foods]);
 
 /** Puts a log that was sent into what is loaded, so that it does not vanish until that is loaded again. */
 function arrived(queries: QueryClient, write: LogWrite) {
@@ -153,6 +162,7 @@ const keys = {
   pets: ['pets'],
   photo: (path: string | null) => ['photo', path],
   walks: ['walks'],
+  walkCount: ['walkCount'],
   foods: ['foods'],
   friends: ['friends'],
   friendPets: ['friendPets'],
@@ -585,6 +595,19 @@ export function useCheckFit() {
 export function useDeleteFitCheck() {
   const { items } = useData();
   return useChange((id: string) => items.deleteFitCheck(id), () => [keys.fitChecks]);
+}
+
+/** Three numbers for the profile. Null while one loads. */
+export function useProfileStats(): { label: string; value: number | null }[] {
+  const { walks, profile } = useData();
+  const { data: pets } = usePets();
+  const { data: friends } = useFriends();
+  const { data: walkCount } = useQuery({ queryKey: keys.walkCount, queryFn: () => walks.countOf(profile.userId) });
+  return [
+    { label: 'Pets', value: pets?.length ?? null },
+    { label: 'Walks', value: walkCount ?? null },
+    { label: 'Friends', value: friends?.filter(({ state }) => state === 'friend').length ?? null },
+  ];
 }
 
 /** Friends, open requests and blocked people, by name. */

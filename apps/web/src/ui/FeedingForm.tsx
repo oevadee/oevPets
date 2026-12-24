@@ -9,6 +9,8 @@ import { useState, type FormEvent } from 'react';
 
 import { fromLocal, toLocal } from '@/lib/dates';
 
+import { CancelButton } from './CancelButton';
+
 export function FeedingForm({ start, isNew = false, home }: { start: FeedingFields; isNew?: boolean; home: Home }) {
   const router = useRouter();
   const { feeding, errors, edit, ...form } = useFeedingForm({ start, isNew, home, onSaved: () => router.back() });
@@ -63,8 +65,8 @@ export function FeedingForm({ start, isNew = false, home }: { start: FeedingFiel
         ) : null}
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
-          <Button type="submit" label={isNew ? 'Add' : 'Save'} loading={form.saving} />
-          <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+          <Button type="submit" label={isNew ? 'Log food' : 'Save'} loading={form.saving} />
+          <CancelButton form={feeding} />
         </div>
       </form>
     </Card>

@@ -3,9 +3,10 @@
 import { BLOCK_NOTE, describePet, REMOVE_NOTE, today, type Friend } from '@oevpets/core';
 import { useChangeFriend, useFriendPets, useFriends } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Avatar, Button, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
+import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Photo } from '@/ui/Photo';
 import { Problem } from '@/ui/Problem';
 
@@ -33,9 +34,9 @@ function Details({ person }: { person: Friend }) {
   return (
     <>
       <div className="row">
-        <Avatar name={displayName} seed={userId} size={64} />
+        <PersonAvatar of={person} size={64} />
         <div className="grow">
-          <h1 className="title">{displayName}</h1>
+          <h1 className="oev-title">{displayName}</h1>
           <p className="oev-muted">@{person.username} · {STATES[state]}</p>
         </div>
       </div>
@@ -80,12 +81,14 @@ function Pets({ person }: { person: Friend }) {
   return (
     <ul className="pet-grid">
       {pets.map((pet) => (
-        <li key={pet.id} className="pet-card">
-          <Photo of={pet} size={64} />
-          <span className="pet-words">
-            <span className="oev-heading">{pet.name}</span>
-            <span className="oev-note">{describePet(pet, today())}</span>
-          </span>
+        <li key={pet.id}>
+          <Card className="pet-card">
+            <Photo of={pet} size={64} />
+            <span className="pet-words">
+              <span className="oev-heading">{pet.name}</span>
+              <span className="oev-note">{describePet(pet, today())}</span>
+            </span>
+          </Card>
         </li>
       ))}
     </ul>

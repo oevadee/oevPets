@@ -1,14 +1,13 @@
 import { lastsUntil, parseGrams, today, type Food, type StockKind } from '@oevpets/core';
 import { useAddStock, useArchiveFood, useFoods, usePlans } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, Screen, Segmented, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, EmptyState, ErrorText, Screen, Segmented, SettingsCard, spacing, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 
 import { describeStock } from '@/food/describeStock';
 import { FoodForm } from '@/food/FoodForm';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
+import { DetailHead } from '@/ui/DetailHead';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
@@ -29,6 +28,7 @@ export default function FoodDetailsScreen() {
 
 function Details({ food }: { food: Food }) {
   const router = useRouter();
+  const { data: plans = [] } = usePlans();
   const archive = useArchiveFood(() => router.dismissTo('/food'));
 
   const ask = () =>
@@ -39,7 +39,7 @@ function Details({ food }: { food: Food }) {
 
   return (
     <>
-      <Text variant="title">{food.name}</Text>
+      <DetailHead title={food.name} line={[food.isTreat && 'Treat', describeStock(food, lastsUntil(food, plans, today()))].filter(Boolean).join(' · ')} />
       <Stock food={food} />
       <SettingsCard title="Details" icon="pencil">
         <FoodForm start={food} />
@@ -56,7 +56,6 @@ const KINDS: { value: StockKind; label: string }[] = [
 ];
 
 function Stock({ food }: { food: Food }) {
-  const { data: plans = [] } = usePlans();
   const add = useAddStock(food);
   const [kind, setKind] = useState<StockKind>('pack');
   const [text, setText] = useState('');
@@ -69,10 +68,9 @@ function Stock({ food }: { food: Food }) {
   }
 
   return (
-    <SettingsCard title="Stock" icon="shippingbox.fill">
-      <Text>{describeStock(food, lastsUntil(food, plans, today()))}</Text>
+    <SettingsCard title="Stock" icon="shippingbox">
       <Segmented label="What to enter" value={kind} onChange={setKind} options={KINDS} />
-      <Field
+      <TextField
         label={kind === 'pack' ? 'Grams in the pack' : 'Grams that are left'}
         keyboardType="number-pad"
         value={text}

@@ -25,7 +25,7 @@ function Details({ pet }: { pet: Pet }) {
       <div className="row">
         <Photo of={pet} size={96} />
         <div className="grow">
-          <h1 className="title">{pet.name}</h1>
+          <h1 className="oev-title">{pet.name}</h1>
           <p className="oev-muted">{describePet(pet, today())}</p>
         </div>
         <Link href={`/pets/${pet.id}/edit`} className={buttonClass({ variant: 'secondary' })}>Edit</Link>

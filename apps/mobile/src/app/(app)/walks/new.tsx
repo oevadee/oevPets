@@ -1,10 +1,9 @@
 import { hasModule, newWalk, walkFields } from '@oevpets/core';
 import { useData, type Home } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Screen, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
+import { ModalScreen } from '@/ui/ModalScreen';
 import { NoPets } from '@/ui/NoPets';
 import { WithHome } from '@/ui/WithHome';
 import { readCurrentWalk, saveCurrentWalk } from '@/walks/currentWalk';
@@ -12,9 +11,9 @@ import { WalkForm } from '@/walks/WalkForm';
 
 export default function NewWalkScreen() {
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithHome>{(home) => (home.pets.some((pet) => hasModule(pet, 'walks')) ? <Form home={home} /> : <NoPets />)}</WithHome>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -43,5 +42,3 @@ function Form({ home }: { home: Home }) {
   }
   return <WalkForm start={start} isNew home={home} onSaved={saved} />;
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

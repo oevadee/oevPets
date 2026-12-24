@@ -1,10 +1,11 @@
 import type { Client } from './account';
+import { avatarUrl } from './avatars';
 import { CloudError } from './errors';
 import type { Pet } from './pets';
 
 /** `sent` and `received` are requests that nobody has answered yet. */
 export type FriendState = 'friend' | 'sent' | 'received' | 'blocked';
-export type Friend = { userId: string; username: string; displayName: string; state: FriendState };
+export type Friend = { userId: string; username: string; displayName: string; pictureUrl: string | null; state: FriendState };
 export type RequestResult = 'sent' | 'friend' | 'unknown' | 'blocked' | 'too-many';
 
 /** All that friends see of a pet. */
@@ -30,8 +31,8 @@ export function createFriends(client: Client) {
     async list(): Promise<Friend[]> {
       const { data, error } = await client.rpc('my_friends');
       if (error) throw new CloudError('load your friends', error);
-      return data.map(({ user_id, username, display_name, state }) => ({
-        userId: user_id, username, displayName: display_name, state: state as FriendState,
+      return data.map(({ user_id, username, display_name, avatar_path, state }) => ({
+        userId: user_id, username, displayName: display_name, pictureUrl: avatarUrl(client, avatar_path), state: state as FriendState,
       }));
     },
 

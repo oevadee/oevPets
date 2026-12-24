@@ -7,14 +7,17 @@ import {
   useWriteLog, useZoneOf, type Home,
 } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { shortDay } from '@/dates';
 import { PhotoButton } from '@/photo/PhotoButton';
 import { WithItem } from '@/things/WithItem';
-import { Photo } from '@/ui/Avatar';
-import { ErrorText } from '@/ui/ErrorText';
+import { Photo } from '@/ui/Photo';
+import { DetailHead } from '@/ui/DetailHead';
+import { Loading } from '@/ui/Loading';
+import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 import { WithHome } from '@/ui/WithHome';
 
 export default function ThingScreen() {
@@ -31,21 +34,28 @@ function Details({ item, home }: { item: Item; home: Home }) {
   const setPhoto = useSetItemPhoto();
   const retire = useRetireItem();
   const pets = home.pets.filter(({ id }) => item.petIds.includes(id));
+  const worn = isWorn(item.gearType);
+  const checks = useFitChecks();
+  const washes = useWashes();
+  const failed = worn && checks.isLoadingError ? checks : washes.isLoadingError ? washes : null;
   return (
     <>
-      <View style={styles.head}>
-        <Photo of={item} size={120} />
-        <Text variant="title" style={styles.centered}>{item.name}</Text>
-        <Text color="textMuted" style={styles.centered}>
-          {[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
-        </Text>
-        <View style={styles.actions}>
-          <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={({ jpeg }) => setPhoto.mutate({ item, jpeg })} />
-          <Button variant="secondary" label="Edit" onPress={() => router.push(`/things/${item.id}/edit`)} />
-        </View>
-      </View>
-      {isWorn(item.gearType) ? pets.map((pet) => <FitCard key={pet.id} item={item} pet={pet} />) : null}
-      <Washes item={item} home={home} />
+      <DetailHead
+        picture={<Photo of={item} size={120} />}
+        title={item.name}
+        line={[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
+      >
+        <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={({ jpeg }) => setPhoto.mutate({ item, jpeg })} />
+        <Button variant="secondary" label="Edit" onPress={() => router.push(`/things/${item.id}/edit`)} />
+      </DetailHead>
+      {failed ? <Problem error={failed.error!} onRetry={failed.refetch} />
+        : (worn && !checks.data) || !washes.data ? <Loading />
+        : (
+          <>
+            {worn ? pets.map((pet) => <FitCard key={pet.id} item={item} pet={pet} checks={checks.data!} />) : null}
+            <Washes item={item} home={home} washes={washes.data} />
+          </>
+        )}
       <Button
         variant="secondary"
         label={item.retired ? 'Use it again' : 'Put away'}
@@ -62,10 +72,9 @@ const FITS: Fit[] = ['good', 'tight', 'loose'];
 /** How many old washes and checks are shown. */
 const SHOWN = 10;
 
-function FitCard({ item, pet }: { item: Item; pet: Pet }) {
+function FitCard({ item, pet, checks }: { item: Item; pet: Pet; checks: FitCheck[] }) {
   const { newId } = useData();
   const zone = useZoneOf()(item.householdId);
-  const { data: checks = [] } = useFitChecks();
   const check = useCheckFit();
   const remove = useDeleteFitCheck();
   const mine = checks.filter(({ itemId, petId }) => itemId === item.id && petId === pet.id);
@@ -80,7 +89,7 @@ function FitCard({ item, pet }: { item: Item; pet: Pet }) {
     ]);
 
   return (
-    <SettingsCard title={`Fit on ${pet.name}`} icon="ruler.fill">
+    <SettingsCard title={`Fit on ${pet.name}`} icon="ruler">
       {hint ? <Text variant="caption" color="textMuted">{hint}</Text> : null}
       {due ? <Text>{due <= today ? 'Check it today' : `Next check ${shortDay(due)}`}</Text> : null}
       <View style={styles.wrap}>
@@ -95,22 +104,23 @@ function FitCard({ item, pet }: { item: Item; pet: Pet }) {
           />
         ))}
       </View>
-      {mine.slice(0, SHOWN).map((one) => (
-        <View key={one.id} style={styles.row}>
-          <Text style={styles.grow}>{shortDay(one.checkedOn)} · {fitNames[one.result]}</Text>
-          <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => ask(one)} />
-        </View>
-      ))}
+      <Rows>
+        {mine.slice(0, SHOWN).map((one) => (
+          <View key={one.id} style={styles.row}>
+            <Text style={styles.grow}>{shortDay(one.checkedOn)} · {fitNames[one.result]}</Text>
+            <Button variant="danger" label="Delete" accessibilityLabel={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => ask(one)} />
+          </View>
+        ))}
+      </Rows>
       <ErrorText>{check.error?.message ?? remove.error?.message}</ErrorText>
     </SettingsCard>
   );
 }
 
-function Washes({ item, home }: { item: Item; home: Home }) {
+function Washes({ item, home, washes }: { item: Item; home: Home; washes: Wash[] }) {
   const router = useRouter();
   const zone = useZoneOf()(item.householdId);
   const { data: items = [] } = useItems();
-  const { data: washes = [] } = useWashes();
   const unsent = useUnsent();
   const write = useWriteLog();
   const people = home.households.find(({ id }) => id === item.householdId)?.people ?? [];
@@ -132,17 +142,19 @@ function Washes({ item, home }: { item: Item; home: Home }) {
   };
 
   return (
-    <SettingsCard title="Washing" icon="washer.fill">
+    <SettingsCard title="Washing" icon="washer">
       <Text>{describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay)}</Text>
       {item.washable && !item.retired ? (
         <Button variant="soft" label="Log a wash" onPress={() => router.push({ pathname: '/things/wash', params: { itemId: item.id } })} />
       ) : null}
-      {mine.slice(0, SHOWN).map((wash) => (
-        <View key={wash.id} style={styles.row}>
-          <Text style={styles.grow}>{about(wash)}</Text>
-          <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => ask(wash)} />
-        </View>
-      ))}
+      <Rows>
+        {mine.slice(0, SHOWN).map((wash) => (
+          <View key={wash.id} style={styles.row}>
+            <Text style={styles.grow}>{about(wash)}</Text>
+            <Button variant="danger" label="Delete" accessibilityLabel={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => ask(wash)} />
+          </View>
+        ))}
+      </Rows>
       <ErrorText>{write.error?.message}</ErrorText>
     </SettingsCard>
   );
@@ -150,9 +162,6 @@ function Washes({ item, home }: { item: Item; home: Home }) {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
-  head: { alignItems: 'center', gap: spacing.sm },
-  centered: { textAlign: 'center' },
-  actions: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   grow: { flex: 1 },

@@ -2,7 +2,7 @@ import type { KeyValue } from '@oevpets/core';
 import { dehydrate, hydrate, type QueryClient } from '@tanstack/react-query';
 
 /** Change the number when the shape of something loaded changes. The old copy is then ignored. */
-const keyOf = (userId: string) => `cache.1.${userId}`;
+const keyOf = (userId: string) => `cache.2.${userId}`;
 
 /** What was loaded the last time, so that the app opens with it also without a connection. */
 export function savedCache(queries: QueryClient, storage: KeyValue, userId: string): void {

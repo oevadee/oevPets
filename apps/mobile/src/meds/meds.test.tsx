@@ -10,7 +10,7 @@ import { ThemeProvider } from 'oev-design-system/native';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import EditDoseScreen from '@/app/(app)/doses/[id]';
 import NewDoseScreen from '@/app/(app)/doses/new';
 import MedicineScreen from '@/app/(app)/meds/[id]/index';
@@ -56,8 +56,8 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
-const sam = { userId: 'u2', username: 'sam', displayName: 'Sam', role: 'member' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
+const sam = { userId: 'u2', username: 'sam', displayName: 'Sam', pictureUrl: null, role: 'member' } as const;
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const home: Household = { id: 'h1', name: 'Home', timeZone: zone, people: [ana, sam] };
 const rex: Pet = { ...newPet('rex', 'h1'), name: 'Rex', photoPath: null };
@@ -249,4 +249,11 @@ test('reminders are asked for next to a medicine, and end when the dose is given
   await act(async () => jest.advanceTimersByTime(30_000));
   await press('Give Rex 1 tablet of Apoquel, 20:00');
   await waitFor(() => expect(phone.reminders()[0]).toMatchObject({ trigger: { date: new Date(2026, 11, 23, 9) } }));
+});
+
+test('a stopped medicine says whose it was', async () => {
+  mockMeds.medicines.mockResolvedValue([{ ...apoquel, archived: true }]);
+  mockParams = { id: 'm1' };
+  await open(<MedicineScreen />);
+  expect(await screen.findByText('For Rex · No longer given')).toBeTruthy();
 });

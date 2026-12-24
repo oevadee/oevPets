@@ -24,7 +24,7 @@ export function HouseholdStart() {
 
   return (
     <>
-      <h1 className="title">Hi {profile.displayName}</h1>
+      <h1 className="oev-title">Hi {profile.displayName}</h1>
       <p className="oev-muted">Pets belong to a household, so that everybody at home can take care of them.</p>
       <Card title="Start a household">
         <form className="stack" onSubmit={submit} noValidate>

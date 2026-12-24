@@ -11,6 +11,7 @@ import { Requests } from '@/friends/Requests';
 import { ShownPets } from '@/friends/ShownPets';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 
 const VIEWS = [{ value: 'posts', label: 'Posts' }, { value: 'people', label: 'People' }] as const;
 
@@ -26,31 +27,33 @@ export default function FriendsScreen() {
     <Screen scroll style={styles.screen}>
       <Requests people={having('received')} />
       <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
-      {view === 'posts' ? <Feed /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
+      {view === 'posts' ? <Feed soft={having('received').length > 0} /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
     </Screen>
   );
 }
 
 function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'blocked', Friend[]>) {
-  const { data: pets = [] } = useFriendPets();
-  const petsOf = (person: Friend) => pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ');
+  const { data: pets, error, isLoadingError, refetch } = useFriendPets();
+  const petsOf = (person: Friend) =>
+    pets && (pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ') || 'Shows no pets');
   return (
     <>
-      <SettingsCard title="Your friends" icon="person.2.fill">
+      <SettingsCard title="Your friends" icon="person.2">
         {friends.length
-          ? friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person) || 'Shows no pets'} />)
+          ? <Rows>{friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person)} />)}</Rows>
           : <Text color="textMuted">Nobody yet. Ask somebody below.</Text>}
+        {friends.length && isLoadingError ? <Problem soft error={error} onRetry={refetch} /> : null}
       </SettingsCard>
       <AskForm />
       {sent.length ? (
         <SettingsCard title="Waiting for an answer" icon="hourglass">
-          {sent.map((person) => <FriendRow key={person.userId} person={person} />)}
+          <Rows>{sent.map((person) => <FriendRow key={person.userId} person={person} />)}</Rows>
         </SettingsCard>
       ) : null}
       <ShownPets />
       {blocked.length ? (
-        <SettingsCard title="Blocked" icon="hand.raised.fill">
-          {blocked.map((person) => <FriendRow key={person.userId} person={person} />)}
+        <SettingsCard title="Blocked" icon="hand.raised">
+          <Rows>{blocked.map((person) => <FriendRow key={person.userId} person={person} />)}</Rows>
         </SettingsCard>
       ) : null}
     </>

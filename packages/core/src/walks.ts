@@ -85,6 +85,13 @@ export type Walks = ReturnType<typeof createWalks>;
 
 export function createWalks(client: Client) {
   return {
+    /** All walks that this person took, also from before those in the list. */
+    async countOf(userId: string): Promise<number> {
+      const { count, error } = await client.from('walks').select('id', { count: 'exact', head: true }).is('deleted_at', null).eq('walker_id', userId);
+      if (error) throw new CloudError('count the walks', error);
+      return count ?? 0;
+    },
+
     /** Of every household the person is in, newest first. */
     async list(since: Date): Promise<Walk[]> {
       const { data, error } = await client

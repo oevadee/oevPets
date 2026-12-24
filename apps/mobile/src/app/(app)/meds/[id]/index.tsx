@@ -2,9 +2,9 @@ import {
   addDays, checkMedicine, dayIn, dosesOf, DOSE_DAYS, VET_ADVICE,
   type Medicine, type MedicineErrors, type Schedule,
 } from '@oevpets/core';
-import { useArchiveMedicine, useChangeMedicine, useDoses, useEndSchedule, useNow, useZoneOf } from '@oevpets/data';
+import { useArchiveMedicine, useChangeMedicine, useDoses, useEndSchedule, useNow, usePet, useZoneOf } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Screen, SettingsCard, spacing, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -13,10 +13,10 @@ import { DoseLine } from '@/meds/DoseLine';
 import { describeSchedule, isOver } from '@/meds/Medicines';
 import { WithMedicine } from '@/meds/WithMedicine';
 import { ReminderHint } from '@/reminders/ReminderSettings';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
+import { DetailHead } from '@/ui/DetailHead';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { Rows } from '@/ui/Rows';
 
 export default function MedicineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -29,6 +29,7 @@ export default function MedicineScreen() {
 
 function Details({ medicine, schedules }: { medicine: Medicine; schedules: Schedule[] }) {
   const router = useRouter();
+  const { data: pet } = usePet(medicine.petId);
   const archive = useArchiveMedicine(() => router.back());
 
   const ask = () =>
@@ -39,8 +40,8 @@ function Details({ medicine, schedules }: { medicine: Medicine; schedules: Sched
 
   return (
     <>
-      <Text variant="title">{medicine.name}</Text>
-      {medicine.archived ? <Text color="textMuted">No longer given.</Text> : (
+      <DetailHead title={medicine.name} line={[pet && `For ${pet.name}`, medicine.archived && 'No longer given'].filter(Boolean).join(' · ')} />
+      {medicine.archived ? null : (
         <>
           <ReminderHint />
           <Schedules medicine={medicine} schedules={schedules} />
@@ -72,28 +73,30 @@ function Schedules({ medicine, schedules }: { medicine: Medicine; schedules: Sch
 
   return (
     <SettingsCard title="Schedule" icon="calendar">
-      {schedules.filter((schedule) => !isOver(schedule, today)).map((schedule) => {
-        const name = describeSchedule(schedule);
-        const days = [
-          schedule.startsOn > today && `from ${shortDay(schedule.startsOn)}`,
-          schedule.endsOn && `until ${shortDay(schedule.endsOn)}`,
-        ].filter(Boolean).join(' ');
-        return (
-          <View key={schedule.id} style={styles.schedule}>
-            <Text>{name}</Text>
-            {days ? <Text variant="caption" color="textMuted">{days}</Text> : null}
-            <View style={styles.actions}>
-              <Button
-                variant="soft"
-                label={schedule.repeat === 'as_needed' ? 'Log a dose' : 'Log an extra dose'}
-                onPress={() => router.push({ pathname: '/doses/new', params: { medicineId: medicine.id, scheduleId: schedule.id } })}
-              />
-              <Button variant="secondary" label="Change" accessibilityLabel={`Change ${name}`} onPress={() => change(schedule.id)} />
-              <Button variant="danger" label="End" accessibilityLabel={`End ${name}`} disabled={end.isPending} onPress={() => ask(schedule)} />
+      <Rows>
+        {schedules.filter((schedule) => !isOver(schedule, today)).map((schedule) => {
+          const name = describeSchedule(schedule);
+          const days = [
+            schedule.startsOn > today && `from ${shortDay(schedule.startsOn)}`,
+            schedule.endsOn && `until ${shortDay(schedule.endsOn)}`,
+          ].filter(Boolean).join(' ');
+          return (
+            <View key={schedule.id} style={styles.schedule}>
+              <Text>{name}</Text>
+              {days ? <Text variant="caption" color="textMuted">{days}</Text> : null}
+              <View style={styles.actions}>
+                <Button
+                  variant="soft"
+                  label={schedule.repeat === 'as_needed' ? 'Log a dose' : 'Log an extra dose'}
+                  onPress={() => router.push({ pathname: '/doses/new', params: { medicineId: medicine.id, scheduleId: schedule.id } })}
+                />
+                <Button variant="secondary" label="Change" accessibilityLabel={`Change ${name}`} onPress={() => change(schedule.id)} />
+                <Button variant="danger" label="End" accessibilityLabel={`End ${name}`} disabled={end.isPending} onPress={() => ask(schedule)} />
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </Rows>
       <ErrorText>{end.error?.message}</ErrorText>
       <Button variant="quiet" label="Add a schedule" onPress={() => change()} />
     </SettingsCard>
@@ -120,7 +123,7 @@ function History({ medicine, schedules }: { medicine: Medicine; schedules: Sched
     ...missed.map(({ slot, at }) => ({ key: `${slot.scheduleId} ${slot.day} ${slot.time}`, at: at.getTime(), dose: null, slot })),
   ].sort((a, b) => b.at - a.at);
   return (
-    <SettingsCard title="History" icon="clock.fill">
+    <SettingsCard title="History" icon="clock">
       {entries.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : null}
       {entries.slice(0, count).map(({ key, dose, slot }) => (dose
         ? <DoseLine key={key} dose={dose} withDay />
@@ -148,8 +151,8 @@ function NameAndNote({ medicine }: { medicine: Medicine }) {
 
   return (
     <SettingsCard title="Details" icon="pencil">
-      <Field label="Name" autoCapitalize="sentences" value={name} onChangeText={(text) => edit({ name: text })} error={errors.name} />
-      <Field label="Notes" autoCapitalize="sentences" multiline value={note} onChangeText={(text) => edit({ note: text })} error={errors.note ?? save.error?.message} />
+      <TextField label="Name" autoCapitalize="sentences" value={name} onChangeText={(text) => edit({ name: text })} error={errors.name} />
+      <TextField label="Notes" autoCapitalize="sentences" multiline value={note} onChangeText={(text) => edit({ note: text })} error={errors.note ?? save.error?.message} />
       <Button variant="soft" label={save.isSuccess ? 'Saved' : 'Save'} loading={save.isPending} onPress={submit} />
     </SettingsCard>
   );

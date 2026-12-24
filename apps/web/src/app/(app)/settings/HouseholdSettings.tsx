@@ -2,10 +2,11 @@
 
 import { formatCode, isOwner, LAST_OWNER, type Household, type Person } from '@oevpets/core';
 import { useData, useHouseholds, useInvite, useRemovePerson } from '@oevpets/data';
-import { Avatar, Button, Card, Chip, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { Button, Card, Chip, ConfirmDialog, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { JoinForm } from '@/ui/JoinForm';
+import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Problem } from '@/ui/Problem';
 
 export function HouseholdSettings() {
@@ -28,6 +29,7 @@ function HouseholdCard({ household }: { household: Household }) {
   const remove = useRemovePerson();
   const [leaving, setLeaving] = useState<Person | null>(null);
   const owner = isOwner(household, profile.userId);
+  const people = household.people.map((person) => (person.userId === profile.userId ? { ...person, ...profile } : person)); // The own name can be newer.
   const isMe = leaving?.userId === profile.userId;
   const close = () => {
     setLeaving(null);
@@ -36,9 +38,9 @@ function HouseholdCard({ household }: { household: Household }) {
   return (
     <Card title={household.name}>
       <ul className="people">
-        {household.people.map((person) => (
+        {people.map((person) => (
           <li key={person.userId} className="row">
-            <Avatar name={person.displayName} seed={person.userId} />
+            <PersonAvatar of={person} />
             <span className="grow">
               {person.displayName}
               <span className="oev-note">@{person.username}</span>

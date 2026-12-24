@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { arrive, PHOTO } from './people';
+import { arrive, opener, PHOTO } from './people';
 
 async function addPet(page: Page, type: string, name: string) {
-  await page.getByRole('link', { name: 'Add a pet' }).click();
+  await opener(page, 'Add a pet').click();
   await page.getByRole('radio', { name: type }).check({ force: true });
   await page.getByLabel('Name', { exact: true }).fill(name);
 }
@@ -21,7 +21,7 @@ test('two people take care of the same pets, and a third sees none', async ({ pa
   await expect(page.getByText('Dog · Beagle')).toBeVisible();
 
   await page.getByLabel('Weight (kg)').fill('12,5');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add weight' }).click();
   await expect(page.getByText('12.5 kg')).toBeVisible();
   await page.getByLabel('Photo').setInputFiles({ name: 'rex.png', mimeType: 'image/png', buffer: PHOTO });
   await expect(page.locator('img.pet-photo')).toBeVisible();
@@ -38,7 +38,7 @@ test('two people take care of the same pets, and a third sees none', async ({ pa
   await page.getByRole('link', { name: 'Edit' }).click();
   await expect(walks).toBeChecked();
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Profile and settings' }).click();
   await page.getByRole('button', { name: 'Invite somebody' }).click();
   const code = await page.locator('.code').innerText();
 
@@ -88,4 +88,38 @@ test('the form keeps mistakes out, and a removed pet is gone', async ({ page }) 
   await page.getByRole('button', { name: 'Remove pet' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText('No pets yet')).toBeVisible();
+});
+
+test('typed work and what was measured only go after a question', async ({ page }) => {
+  await arrive(page, 'Ana');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  const dialog = page.getByRole('dialog');
+  const cancel = page.getByRole('button', { name: 'Cancel' });
+
+  // Nothing typed, nothing to ask.
+  await opener(page, 'Add a pet').click();
+  await cancel.click();
+  await expect(page).toHaveURL('/');
+
+  await addPet(page, 'Cat', 'Tom');
+  await cancel.click();
+  await expect(dialog.getByText('Discard your changes?')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Tom');
+  await cancel.click();
+  await dialog.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByText('No pets yet')).toBeVisible();
+
+  await addPet(page, 'Dog', 'Rex');
+  await page.getByRole('button', { name: 'Add pet' }).click();
+  await page.getByLabel('Weight (kg)').fill('12.5');
+  await page.getByRole('button', { name: 'Add weight' }).click();
+  const remove = page.getByRole('button', { name: 'Delete 12.5 kg' });
+  await remove.click();
+  await expect(dialog.getByText(/^12\.5 kg · /)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await expect(remove).toHaveCount(0);
 });

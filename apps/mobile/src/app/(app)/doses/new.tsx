@@ -1,28 +1,27 @@
 import type { Dose, Medicine, Schedule } from '@oevpets/core';
 import { useData } from '@oevpets/data';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { EmptyState, Screen, spacing } from 'oev-design-system/native';
+import { useLocalSearchParams } from 'expo-router';
+import { EmptyState } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
 import { DoseForm } from '@/meds/DoseForm';
 import { WithMedicine } from '@/meds/WithMedicine';
+import { ModalScreen } from '@/ui/ModalScreen';
 import { WithHome } from '@/ui/WithHome';
 
 /** A planned dose with `day` and `time`, or one besides the plan. The schedule says how much. */
 export default function NewDoseScreen() {
-  const router = useRouter();
   const { medicineId, scheduleId } = useLocalSearchParams<{ medicineId: string; scheduleId: string }>();
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithMedicine id={medicineId}>
         {(medicine, schedules) => {
           const schedule = schedules.find(({ id }) => id === scheduleId);
           return schedule ? <Form medicine={medicine} schedule={schedule} />
-            : <EmptyState title="This schedule is not here" body="It may have changed." action={{ label: 'Close', onPress: () => router.back() }} />;
+            : <EmptyState title="This schedule is not here" body="It may have changed." />;
         }}
       </WithMedicine>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -36,5 +35,3 @@ function Form({ medicine, schedule }: { medicine: Medicine; schedule: Schedule }
   }));
   return <WithHome>{(home) => <DoseForm start={start} medicine={medicine} isNew home={home} />}</WithHome>;
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

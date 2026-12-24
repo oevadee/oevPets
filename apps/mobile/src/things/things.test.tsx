@@ -6,7 +6,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { ThemeProvider } from 'oev-design-system/native';
 import type { ReactElement } from 'react';
 
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import ThingsScreen from '@/app/(app)/(tabs)/things';
 import ThingScreen from '@/app/(app)/things/[id]';
 import NewThingScreen from '@/app/(app)/things/new';
@@ -44,7 +44,7 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => mockItems,
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 const pet = (id: string, name: string): Pet => ({ ...newPet(id, 'h1'), name, photoPath: null });
 /** Added two months ago, so that it is due. */
@@ -166,4 +166,27 @@ test('a collar is checked on the dog that wears it', async () => {
   expect(screen.getByText('Check it today')).toBeTruthy();
   await press('Too tight on Rex');
   await waitFor(() => expect(mockItems.checkFit).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'Collar', petId: 'rex', result: 'tight' })));
+});
+
+test('washes that cannot be loaded are not taken for none', async () => {
+  mockItems.washes.mockRejectedValue(new Error('No connection.'));
+  mockParams = { id: 'Ball' };
+  await open(<ThingScreen />);
+  await screen.findByText('No connection.');
+  expect(screen.queryByText(/No wash logged/)).toBeNull();
+  mockItems.washes.mockResolvedValue([]);
+  await press('Try again');
+  expect(await screen.findByText(/No wash logged/)).toBeTruthy();
+  await screen.unmount();
+
+  mockParams = {};
+  const items = await mockItems.list();
+  mockItems.list.mockRejectedValue(new Error('No connection.'));
+  for (const cache of caches) cache.clear();
+  void Storage.clear();
+  await open(<WashScreen />);
+  await screen.findByText('No connection.');
+  mockItems.list.mockResolvedValue(items);
+  await press('Try again');
+  expect(await screen.findByRole('button', { name: 'Log 2 as washed' })).toBeTruthy();
 });

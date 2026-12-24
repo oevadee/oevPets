@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { arrive } from './people';
+import { arrive, opener } from './people';
 
 async function addDog(page: Page, name: string) {
   await page.getByRole('link', { name: 'Pets', exact: true }).click();
-  await page.getByRole('link', { name: 'Add a pet' }).click();
+  await opener(page, 'Add a pet').click();
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Add pet' }).click();
   await expect(page.getByRole('heading', { name })).toBeVisible();
@@ -56,12 +56,12 @@ test('a walk with two dogs shows today, in the stats and in the history', async 
   await page.getByLabel('Minutes').fill('50');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByRole('group', { name: 'Show walks of' }).getByRole('button', { name: 'Luna' }).click();
-  await expect(page.getByText('No walks yet.')).toBeVisible();
+  await expect(page.getByText('No walks yet')).toBeVisible();
   await page.getByRole('group', { name: 'Show walks of' }).getByRole('button', { name: 'All' }).click();
   await expect(page.locator('.chart-value')).toContainText('50 min');
 
   await page.getByRole('link', { name: /Rex/ }).click();
   await page.getByRole('button', { name: 'Delete walk' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('No walks yet.')).toBeVisible();
+  await expect(page.getByText('No walks yet')).toBeVisible();
 });

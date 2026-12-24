@@ -32,8 +32,8 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
-const ben = { userId: 'u2', username: 'ben', displayName: 'Ben', role: 'member' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
+const ben = { userId: 'u2', username: 'ben', displayName: 'Ben', pictureUrl: null, role: 'member' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana, ben] };
 const rex: Pet = { ...newPet('p1', 'h1'), name: 'Rex', breed: 'Beagle', photoPath: null };
 
@@ -152,4 +152,33 @@ test('only an owner can invite and remove people', async () => {
   await screen.findByRole('button', { name: 'Leave Home' });
   expect(screen.queryByRole('button', { name: 'Invite somebody' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Remove Ben' })).toBeNull();
+});
+
+test('a new pet is thrown away only after a question, and the screen closes while it cannot load', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await show(<NewPetScreen />);
+  await screen.findByLabelText('Name');
+  await type('Name', 'Tom');
+  await press('Cancel');
+  expect(alert).toHaveBeenCalledWith('Discard your changes?', expect.any(String), expect.any(Array));
+  expect(mockRouter.back).not.toHaveBeenCalled();
+  await act(async () => cache.clear());
+  await screen.unmount();
+
+  mockPets.list.mockRejectedValue(new Error('No connection.'));
+  await show(<NewPetScreen />);
+  await screen.findByText('No connection.');
+  await press('Close');
+  expect(mockRouter.back).toHaveBeenCalled();
+});
+
+test('a measurement is deleted only after a question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  mockPets.measurements.mockResolvedValue([{ id: 'w1', petId: 'p1', kind: 'weight', value: 12500, measuredOn: '2026-12-22' }]);
+  await show(<PetScreen />);
+  await press('Delete 12.5 kg');
+  expect(alert.mock.lastCall![0]).toBe('Delete 12.5 kg?');
+  expect(mockPets.deleteMeasurement).not.toHaveBeenCalled();
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockPets.deleteMeasurement).toHaveBeenCalledWith('w1');
 });

@@ -9,12 +9,13 @@ import {
   type Home,
 } from '@oevpets/data';
 import Link from 'next/link';
-import { Button, buttonClass, Card, ConfirmDialog } from 'oev-design-system/web';
+import { Button, buttonClass, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { shortDay } from '@/lib/dates';
 import { Photo } from '@/ui/Photo';
 import { PhotoButton } from '@/ui/PhotoButton';
+import { Problem } from '@/ui/Problem';
 import { WithItem } from '@/ui/Things';
 import { WithHome } from '@/ui/WithHome';
 
@@ -31,7 +32,7 @@ function Details({ item, home }: { item: Item; home: Home }) {
       <div className="row">
         <Photo of={item} size={96} />
         <div className="grow">
-          <h1 className="title">{item.name}</h1>
+          <h1 className="oev-title">{item.name}</h1>
           <p className="oev-muted">
             {[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
           </p>
@@ -62,10 +63,12 @@ const SHOWN = 10;
 function FitCard({ item, pet }: { item: Item; pet: Pet }) {
   const { newId } = useData();
   const zone = useZoneOf()(item.householdId);
-  const { data: checks = [] } = useFitChecks();
+  const { data: checks, error, isLoadingError, refetch } = useFitChecks();
   const check = useCheckFit();
   const remove = useDeleteFitCheck();
   const [deleting, setDeleting] = useState<FitCheck | null>(null);
+  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (!checks) return <Loading />;
   const mine = checks.filter(({ itemId, petId }) => itemId === item.id && petId === pet.id);
   const today = dayIn(zone, new Date());
   const due = fitDue(item, pet.id, checks, zone);
@@ -112,11 +115,13 @@ function FitCard({ item, pet }: { item: Item; pet: Pet }) {
 
 function Washes({ item, home }: { item: Item; home: Home }) {
   const zone = useZoneOf()(item.householdId);
-  const { data: items = [] } = useItems();
-  const { data: washes = [] } = useWashes();
+  const { data: items = [] } = useItems(); // Loaded, as this thing is one of them.
+  const { data: washes, error, isLoadingError, refetch } = useWashes();
   const write = useWriteLog();
   const [deleting, setDeleting] = useState<Wash | null>(null);
   const people = home.households.find(({ id }) => id === item.householdId)?.people ?? [];
+  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (!washes) return <Loading />;
   const mine = washes.filter(({ itemIds }) => itemIds.includes(item.id));
   if (!item.washable && mine.length === 0) return null;
   const others = deleting ? items.filter(({ id }) => id !== item.id && deleting.itemIds.includes(id)).map(({ name }) => name) : [];

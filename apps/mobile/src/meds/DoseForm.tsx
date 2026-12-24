@@ -1,11 +1,11 @@
 import { VET_ADVICE, type Dose, type Medicine } from '@oevpets/core';
 import { useDoseForm, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Segmented, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Segmented, Text } from 'oev-design-system/native';
 
 import { shortDay } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
-import { ErrorText } from '@/ui/ErrorText';
+import { CancelButton } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 import { useNotLogged } from './useLogDose';
@@ -41,7 +41,7 @@ export function DoseForm({ start, medicine, isNew = false, home }: { start: Dose
       {isNew && dose.slot ? <Text variant="caption">{VET_ADVICE}</Text> : null}
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Log' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <Button variant="quiet" label="Cancel" onPress={close} />
+      <CancelButton form={dose} />
     </>
   );
 }

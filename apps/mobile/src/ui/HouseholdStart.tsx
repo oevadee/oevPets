@@ -1,9 +1,8 @@
 import { checkHouseholdName } from '@oevpets/core';
 import { useCreateHousehold, useData } from '@oevpets/data';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, SettingsCard, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 
-import { Field } from './Field';
 import { JoinForm } from './JoinForm';
 
 /** The first thing after signing up: a household of one's own, or that of somebody else. */
@@ -22,13 +21,13 @@ export function HouseholdStart() {
 
   return (
     <>
-      <Text variant="title">Hi {profile.displayName}</Text>
+      <Text variant="heading">Hi {profile.displayName}</Text>
       <Text color="textMuted">Pets belong to a household, so that everybody at home can take care of them.</Text>
-      <SettingsCard title="Start a household" icon="house.fill">
-        <Field label="Household name" autoCapitalize="words" value={name} onChangeText={setName} error={problem ?? create.error?.message} />
+      <SettingsCard title="Start a household" icon="house">
+        <TextField label="Household name" autoCapitalize="words" value={name} onChangeText={setName} error={problem ?? create.error?.message} />
         <Button label="Create household" loading={create.isPending} onPress={submit} />
       </SettingsCard>
-      <SettingsCard title="Join one" icon="person.2.fill">
+      <SettingsCard title="Join one" icon="person.2">
         <JoinForm />
       </SettingsCard>
     </>

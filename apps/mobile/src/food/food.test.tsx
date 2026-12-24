@@ -5,9 +5,10 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import Storage from 'expo-sqlite/kv-store';
 import { ThemeProvider } from 'oev-design-system/native';
 import type { ReactElement } from 'react';
+import { Alert } from 'react-native';
 
 import FoodScreen from '@/app/(app)/(tabs)/food';
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import EditFeedingScreen from '@/app/(app)/feedings/[id]';
 import NewFeedingScreen from '@/app/(app)/feedings/new';
 import FoodDetailsScreen from '@/app/(app)/food/[id]';
@@ -16,7 +17,7 @@ import { Meals } from './Meals';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
 let mockParams: Record<string, string> = {};
-const mockFoods = { list: jest.fn(), plans: jest.fn(), feedings: jest.fn(), send: jest.fn(), addStock: jest.fn(), addPlan: jest.fn() };
+const mockFoods = { list: jest.fn(), plans: jest.fn(), feedings: jest.fn(), send: jest.fn(), addStock: jest.fn(), addPlan: jest.fn(), archivePlan: jest.fn() };
 const mockPets = { list: jest.fn() };
 const mockHouseholds = { list: jest.fn() };
 
@@ -46,7 +47,7 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 const pet = (id: string, name: string): Pet => ({ ...newPet(id, 'h1'), name, photoPath: null });
 const kibble: Food = { id: 'f1', householdId: 'h1', name: 'Kibble', isTreat: false, left: 2000 };
@@ -170,4 +171,48 @@ test('a pack and a meal are entered', async () => {
   await type('Grams', '60');
   await press('Add meal');
   await waitFor(() => expect(mockFoods.addPlan).toHaveBeenCalledWith(expect.objectContaining({ petId: 'rex', foodId: 'f1', at: '08:00', grams: 60 })));
+});
+
+test('says so when only the history cannot be loaded', async () => {
+  mockFoods.feedings.mockRejectedValue(new Error('No connection.'));
+  await open(<FoodScreen />);
+  expect(await screen.findByText('No connection.')).toBeTruthy();
+  expect(screen.getByText('Kibble')).toBeTruthy();
+  mockFoods.feedings.mockImplementation(async () => server.feedings);
+  await arrive({ type: 'add', feeding: { id: 'fed1', householdId: 'h1', petId: 'rex', foodId: 'f1', grams: 120, fedAt: new Date().toISOString(), fedBy: 'u1', plan: null } });
+  await press('Try again');
+  expect(await screen.findByText('Last two weeks')).toBeTruthy();
+});
+
+test('a food starts with what is left of it', async () => {
+  mockFoods.list.mockResolvedValue([{ ...kibble, isTreat: true }]);
+  mockFoods.plans.mockResolvedValue([]);
+  mockParams = { id: 'f1' };
+  await open(<FoodDetailsScreen />);
+  expect(await screen.findByRole('header', { name: 'Kibble' })).toBeTruthy();
+  expect(screen.getByText('Treat · 2 kg left')).toBeTruthy();
+});
+
+test('a meal is removed only after a question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await open(<Meals pet={pet('rex', 'Rex')} />);
+  await press('Remove Kibble, 08:00 · 120 g');
+  expect(alert.mock.lastCall![0]).toBe('Remove Kibble at 08:00?');
+  expect(mockFoods.archivePlan).not.toHaveBeenCalled();
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockFoods.archivePlan).toHaveBeenCalledWith('plan-rex');
+});
+
+test('a feeding that the server refuses comes first, also when the food cannot be loaded', async () => {
+  mockFoods.send.mockRejectedValue(new CloudError('save the feeding', { message: 'no', code: '23503' }));
+  await open(<TodayScreen />);
+  await press(/^Feed Rex/);
+  await waitFor(() => expect(mockFoods.send).toHaveBeenCalled());
+  await screen.unmount();
+  for (const cache of caches) cache.clear();
+  mockFoods.list.mockRejectedValue(new Error('No connection.'));
+  await open(<FoodScreen />);
+  await screen.findByText('No connection.');
+  // The title of the tab is in its header, see Tab.test.tsx.
+  expect(screen.getAllByRole('header').map(({ props }) => props.children)).toEqual(['Not saved', 'Could not load this']);
 });

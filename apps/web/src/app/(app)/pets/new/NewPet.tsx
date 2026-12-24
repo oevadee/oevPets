@@ -16,7 +16,7 @@ function Form({ households, first }: { households: Household[]; first: Household
   const [empty] = useState(() => newPet(newId(), first.id));
   return (
     <>
-      <h1 className="title">Add a pet</h1>
+      <h1 className="oev-title">Add a pet</h1>
       <PetForm start={empty} isNew households={households} />
     </>
   );

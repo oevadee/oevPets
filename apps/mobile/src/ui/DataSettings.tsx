@@ -1,10 +1,8 @@
 import { today } from '@oevpets/core';
 import { useExportData } from '@oevpets/data';
 import { File, Paths } from 'expo-file-system';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, ErrorText, SettingsCard, Text } from 'oev-design-system/native';
 import { Share } from 'react-native';
-
-import { ErrorText } from './ErrorText';
 
 /** Taking everything along. */
 export function DataSettings() {
@@ -16,7 +14,7 @@ export function DataSettings() {
     await Share.share({ url: file.uri });
   };
   return (
-    <SettingsCard title="Your data" icon="externaldrive.fill">
+    <SettingsCard title="Your data" icon="externaldrive">
       <Text variant="caption" color="textMuted">
         One file with everything in your households, for other programs to read. Photos are not in it.
       </Text>

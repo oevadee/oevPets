@@ -1,19 +1,18 @@
 import type { FeedingFields } from '@oevpets/core';
 import { useData, type Home } from '@oevpets/data';
-import { Screen, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
 import { FeedingForm } from '@/food/FeedingForm';
+import { ModalScreen } from '@/ui/ModalScreen';
 import { NoPets } from '@/ui/NoPets';
 import { WithHome } from '@/ui/WithHome';
 
 /** A treat, or anything that is no planned meal. */
 export default function NewFeedingScreen() {
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       <WithHome>{(home) => (home.pets.length ? <Form home={home} /> : <NoPets />)}</WithHome>
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -28,5 +27,3 @@ function Form({ home }: { home: Home }) {
   });
   return <FeedingForm start={start} isNew home={home} />;
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });

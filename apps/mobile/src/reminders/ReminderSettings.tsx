@@ -1,10 +1,8 @@
 import type { ReminderChoice } from '@oevpets/core';
 import { useData } from '@oevpets/data';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, SettingsCard, Switch, Text } from 'oev-design-system/native';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking } from 'react-native';
-
-import { SwitchRow } from '@/ui/SwitchRow';
 
 import { useReminderChoice } from './choice';
 import { mayRemind } from './notifications';
@@ -33,10 +31,10 @@ export function ReminderSettings({ userId }: { userId: string }) {
   const change = (next: Partial<ReminderChoice>) =>
     void (Object.values(next).some(Boolean) ? check(true).then(() => choose(next)) : choose(next));
   return (
-    <SettingsCard title="Reminders on this iPhone" icon="bell.fill">
-      <SwitchRow label="Meds" value={choice.meds} onChange={(meds) => change({ meds })} />
-      <SwitchRow label="Meals" value={choice.meals} onChange={(meals) => change({ meals })} />
-      <SwitchRow label="Washing and fit checks" value={choice.things} onChange={(things) => change({ things })} />
+    <SettingsCard title="Reminders on this iPhone" icon="bell">
+      <Switch label="Meds" value={choice.meds} onChange={(meds) => change({ meds })} />
+      <Switch label="Meals" value={choice.meals} onChange={(meals) => change({ meals })} />
+      <Switch label="Washing and fit checks" value={choice.things} onChange={(things) => change({ things })} />
       {allowed === false && Object.values(choice).some(Boolean) ? <NotAllowed /> : (
         <Text variant="caption" color="textMuted">
           They are planned for two weeks each time you open the app. Do not rely on them alone for a dose that matters.
@@ -53,7 +51,7 @@ export function ReminderHint() {
   const { allowed, check } = useAllowed();
   if (allowed === null || (allowed && choice.meds)) return null;
   return (
-    <SettingsCard title="Reminders" icon="bell.fill">
+    <SettingsCard title="Reminders" icon="bell">
       {choice.meds ? <NotAllowed /> : (
         <>
           <Text>This iPhone does not remind you of meds yet.</Text>

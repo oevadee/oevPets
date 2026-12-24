@@ -1,13 +1,11 @@
 import { checkPet, hasModule, speciesList, speciesOf, today, type Household, type PetDraft, type PetErrors } from '@oevpets/core';
 import { useSavePet } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Segmented } from 'oev-design-system/native';
+import { Button, ErrorText, Segmented, Switch, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 
 import { DayField } from './DayField';
-import { ErrorText } from './ErrorText';
-import { Field } from './Field';
-import { SwitchRow } from './SwitchRow';
+import { CancelButton } from './ModalScreen';
 
 const SPECIES = speciesList.map(({ id, name }) => ({ value: id, label: name }));
 
@@ -43,8 +41,8 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
         />
       ) : null}
       <Segmented label="Type of pet" value={pet.species} onChange={(species) => edit({ species, modules: {} })} options={SPECIES} />
-      <Field label="Name" autoCapitalize="words" value={pet.name} onChangeText={(name) => edit({ name })} error={errors.name} />
-      <Field label="Breed" autoCapitalize="words" value={pet.breed} onChangeText={(breed) => edit({ breed })} error={errors.breed} />
+      <TextField label="Name" autoCapitalize="words" value={pet.name} onChangeText={(name) => edit({ name })} error={errors.name} />
+      <TextField label="Breed" autoCapitalize="words" value={pet.breed} onChangeText={(breed) => edit({ breed })} error={errors.breed} />
       <DayField
         label="Birth date"
         value={pet.birthDate}
@@ -53,9 +51,9 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
         error={errors.birthDate}
       />
       {pet.birthDate ? (
-        <SwitchRow label="This is a guess" value={pet.birthDateEstimated} onChange={(birthDateEstimated) => edit({ birthDateEstimated })} />
+        <Switch label="This is a guess" value={pet.birthDateEstimated} onChange={(birthDateEstimated) => edit({ birthDateEstimated })} />
       ) : null}
-      <Field
+      <TextField
         label="Allergies"
         autoCapitalize="sentences"
         autoCorrect
@@ -67,11 +65,11 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
         error={errors.allergies}
       />
       {speciesOf(pet).modules.walks !== 'hidden' ? (
-        <SwitchRow label="Goes for walks" value={hasModule(pet, 'walks')} onChange={(walks) => edit({ modules: { ...pet.modules, walks } })} />
+        <Switch label="Goes for walks" value={hasModule(pet, 'walks')} onChange={(walks) => edit({ modules: { ...pet.modules, walks } })} />
       ) : null}
       <ErrorText>{save.error?.message}</ErrorText>
       <Button label={isNew ? 'Add pet' : 'Save'} loading={save.isPending} onPress={submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={pet} />
     </>
   );
 }

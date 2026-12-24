@@ -1,8 +1,9 @@
 import type { Client } from './account';
+import { avatarUrl } from './avatars';
 import { CloudError } from './errors';
 
 export type Role = 'owner' | 'member';
-export type Person = { userId: string; username: string; displayName: string; role: Role };
+export type Person = { userId: string; username: string; displayName: string; pictureUrl: string | null; role: Role };
 export type Household = { id: string; name: string; timeZone: string; people: Person[] };
 export type Invite = { code: string; expiresAt: string };
 export type JoinResult = 'ok' | 'already' | 'bad-code';
@@ -33,7 +34,7 @@ export function createHouseholds(client: Client) {
     async list(): Promise<Household[]> {
       const { data, error } = await client
         .from('households')
-        .select('id, name, time_zone, household_members (role, joined_at, profiles (user_id, username, display_name))')
+        .select('id, name, time_zone, household_members (role, joined_at, profiles (user_id, username, display_name, avatar_path))')
         .order('created_at');
       if (error) throw new CloudError('load your household', error);
       return data.map(({ id, name, time_zone, household_members }) => ({
@@ -46,6 +47,7 @@ export function createHouseholds(client: Client) {
             userId: profiles.user_id,
             username: profiles.username,
             displayName: profiles.display_name,
+            pictureUrl: avatarUrl(client, profiles.avatar_path),
             role: role as Role,
           })),
       }));

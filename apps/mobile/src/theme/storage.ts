@@ -24,4 +24,6 @@ export const themeSync = createThemeSync({
   local,
   pending: { read: () => Storage.getItemSync(PENDING_KEY), write: (text) => Storage.setItemSync(PENDING_KEY, text) },
   call: createSettingsCall(client),
+  // Only the message, which names nobody. The design system tries again by itself.
+  onError: (error) => console.warn('The theme did not reach the account.', error instanceof Error ? error.message : ''),
 });

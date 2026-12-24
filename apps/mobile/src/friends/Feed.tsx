@@ -2,29 +2,27 @@ import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl, useReport } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Button, radius, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Avatar, Button, EmptyState, ErrorText, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { momentOf, shortDay } from '@/dates';
-import { Avatar } from '@/ui/Avatar';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 import { askWhy } from './askWhy';
 import { Comments } from './Comments';
 
-/** What this person and their friends shared, newest first. */
-export function Feed() {
+/** What this person and their friends shared, newest first. `soft` leaves the main button to somebody's request. */
+export function Feed({ soft }: { soft: boolean }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useFeed();
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (isLoadingError) return <Problem soft={soft} error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   return (
     <>
-      <Button icon="photo" label="Share a photo" onPress={() => router.push('/friends/share')} />
-      {data.length === 0 ? <Text color="textMuted">Nothing shared yet. You can also share a walk: open it in Walks.</Text> : null}
+      <Button variant={soft ? 'soft' : 'primary'} icon="photo" label="Share a photo" onPress={() => router.push('/friends/share')} />
+      {data.length === 0 ? <EmptyState title="Nothing shared yet" body="Share a photo here, or open a walk in Walks to share that." /> : null}
       {data.map((post) => <PostCard key={post.id} post={post} />)}
       {hasNextPage ? <Button variant="soft" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}
     </>
@@ -49,7 +47,7 @@ function PostCard({ post }: { post: Post }) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={styles.head}>
-        <Avatar name={post.displayName} seed={post.userId} />
+        <Avatar name={post.displayName} seed={post.userId} url={post.pictureUrl} />
         <View style={styles.words}>
           <Text>{mine ? 'You' : post.displayName}</Text>
           <Text variant="caption" color="textMuted">{momentOf(post.createdAt)}</Text>
@@ -84,9 +82,9 @@ function PostCard({ post }: { post: Post }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
+  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   words: { flex: 1 },
-  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.md },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.sm, borderCurve: 'continuous' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

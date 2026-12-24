@@ -25,8 +25,8 @@
       ["expo-splash-screen", { "backgroundColor": "#0E0A1A" }],
       ["expo-secure-store", { "faceIDPermission": false }],
       ["expo-image-picker", {
-        "photosPermission": "Choose a picture of your pet.",
-        "cameraPermission": false,
+        "photosPermission": "Choose a picture of your pet or for your profile.",
+        "cameraPermission": "Take a picture for your profile.",
         "microphonePermission": false
       }],
       "@react-native-community/datetimepicker",

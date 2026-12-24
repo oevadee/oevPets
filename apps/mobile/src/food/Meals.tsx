@@ -1,17 +1,16 @@
-import { formatGrams, parseGrams, type Food, type Pet } from '@oevpets/core';
+import { formatGrams, parseGrams, type Food, type Pet, type Plan } from '@oevpets/core';
 import { useAddPlan, useArchivePlan, useData, useFoods, usePlans } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, SettingsCard, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert } from 'react-native';
 
 import { clockOf, fromClock } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { MomentField } from '@/ui/MomentField';
 import { Problem } from '@/ui/Problem';
+import { Row, Rows } from '@/ui/Rows';
 
 /** What this pet gets every day. */
 export function Meals({ pet }: { pet: Pet }) {
@@ -20,20 +19,30 @@ export function Meals({ pet }: { pet: Pet }) {
   const plans = usePlans();
   const remove = useArchivePlan();
   const failed = foods.isLoadingError ? foods : plans.isLoadingError ? plans : null;
-  if (failed) return <Problem error={failed.error!} onRetry={failed.refetch} />;
+  if (failed) return <Problem soft error={failed.error!} onRetry={failed.refetch} />;
   if (!foods.data || !plans.data) return <Loading />;
+  const nameOf = ({ foodId }: Plan) => foods.data!.find(({ id }) => id === foodId)?.name ?? 'Removed food';
+
+  const ask = (plan: Plan) =>
+    Alert.alert(`Remove ${nameOf(plan)} at ${plan.at}?`, `${pet.name} no longer gets it every day. What was fed stays in the history.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => remove.mutate(plan.id) },
+    ]);
+
   const choices = foods.data.filter(({ householdId }) => householdId === pet.householdId);
   return (
     <SettingsCard title="Meals every day" icon="fork.knife">
-      {plans.data.filter(({ petId }) => petId === pet.id).map((plan) => {
-        const name = `${plan.at} · ${foods.data!.find(({ id }) => id === plan.foodId)?.name ?? 'Removed food'} · ${formatGrams(plan.grams)}`;
-        return (
-          <View key={plan.id} style={styles.row}>
-            <Text style={styles.grow}>{name}</Text>
-            <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${name}`} disabled={remove.isPending} onPress={() => remove.mutate(plan.id)} />
-          </View>
-        );
-      })}
+      <Rows>
+        {plans.data.filter(({ petId }) => petId === pet.id).map((plan) => {
+          const name = nameOf(plan);
+          const details = `${plan.at} · ${formatGrams(plan.grams)}`;
+          return (
+            <Row key={plan.id} title={name} lines={[details]}>
+              <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${name}, ${details}`} disabled={remove.isPending} onPress={() => ask(plan)} />
+            </Row>
+          );
+        })}
+      </Rows>
       <ErrorText>{remove.error?.message}</ErrorText>
       {choices.length ? <MealForm pet={pet} foods={choices} /> : (
         <Button variant="soft" label="Add a food first" onPress={() => router.push('/food/new')} />
@@ -65,13 +74,8 @@ function MealForm({ pet, foods }: { pet: Pet; foods: Food[] }) {
     <>
       <ChipGroup label="Food" options={foods} value={foodId} onChange={setFoodId} />
       <MomentField label="Time" mode="time" value={at} onChange={setAt} />
-      <Field label="Grams" keyboardType="number-pad" value={text} onChangeText={setText} error={problem ?? add.error?.message} />
+      <TextField label="Grams" keyboardType="number-pad" value={text} onChangeText={setText} error={problem ?? add.error?.message} />
       <Button variant="soft" label="Add meal" loading={add.isPending} onPress={submit} />
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  grow: { flex: 1 },
-});

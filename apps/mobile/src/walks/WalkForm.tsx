@@ -1,16 +1,13 @@
 import type { WalkFields } from '@oevpets/core';
 import { useWalkForm, type Home } from '@oevpets/data';
-import { useRouter } from 'expo-router';
-import { Button, Chip, Segmented, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, ErrorText, Segmented, spacing, Text, TextField } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
+import { CancelButton } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; isNew: boolean; home: Home; onSaved: () => void }) {
-  const router = useRouter();
   const { walk, errors, edit, ...form } = useWalkForm({ start, isNew, home, onSaved });
   return (
     <>
@@ -47,8 +44,8 @@ export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; i
         onChange={(date) => edit({ startedAt: date.toISOString() })}
         error={errors.startedAt}
       />
-      <Field label="Minutes" keyboardType="number-pad" value={walk.minutes} onChangeText={(minutes) => edit({ minutes })} error={errors.minutes} />
-      <Field label="Distance (km)" keyboardType="decimal-pad" value={walk.distance} onChangeText={(distance) => edit({ distance })} note="Leave empty when you do not know." error={errors.distance} />
+      <TextField label="Minutes" keyboardType="number-pad" value={walk.minutes} onChangeText={(minutes) => edit({ minutes })} error={errors.minutes} />
+      <TextField label="Distance (km)" keyboardType="decimal-pad" value={walk.distance} onChangeText={(distance) => edit({ distance })} note="Leave empty when you do not know." error={errors.distance} />
       {form.people.length > 1 ? (
         <ChipGroup
           label="Walked by"
@@ -57,10 +54,10 @@ export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; i
           onChange={(walkerId) => edit({ walkerId })}
         />
       ) : null}
-      <Field label="Note" autoCapitalize="sentences" autoCorrect spellCheck multiline value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
+      <TextField label="Note" autoCapitalize="sentences" autoCorrect spellCheck multiline value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add walk' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+      <CancelButton form={walk} />
     </>
   );
 }

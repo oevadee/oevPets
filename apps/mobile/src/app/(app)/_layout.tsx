@@ -25,6 +25,7 @@ export default function AppLayout() {
     <DataProvider client={client} profile={profile} newId={randomUUID} storage={Storage}>
       <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'oevPets' }} />
+        <Stack.Screen name="profile" options={{ title: 'Profile' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
         <Stack.Screen name="friends/index" options={{ title: 'Friends' }} />

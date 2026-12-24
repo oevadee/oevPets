@@ -19,7 +19,7 @@ function Edit({ pet }: { pet: Pet }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="title">Edit {pet.name}</h1>
+      <h1 className="oev-title">Edit {pet.name}</h1>
       <PetForm start={pet} />
       <Button variant="danger" label="Remove pet" onPress={() => setAsking(true)} />
       <ConfirmDialog

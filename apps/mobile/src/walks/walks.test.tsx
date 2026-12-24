@@ -1,15 +1,18 @@
-import { CloudError, newPet, type Household, type Pet, type Walk, type WalkWrite } from '@oevpets/core';
+import { CloudError, newPet, weekly, type Household, type Pet, type Walk, type WalkWrite } from '@oevpets/core';
 import { DataProvider } from '@oevpets/data';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import { ThemeProvider } from 'oev-design-system/native';
+import { accentThemes } from 'oev-design-system/tokens';
 import type { ReactElement } from 'react';
 
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import WalksScreen from '@/app/(app)/(tabs)/walks';
 import EditWalkScreen from '@/app/(app)/walks/[id]';
 import NewWalkScreen from '@/app/(app)/walks/new';
+
+import { WeekChart } from './WeekChart';
 
 const mockRouter = { push: jest.fn(), back: jest.fn() };
 let mockParams: Record<string, string> = {};
@@ -44,7 +47,7 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 const rex: Pet = { ...newPet('p1', 'h1'), name: 'Rex', photoPath: null };
 const luna: Pet = { ...newPet('p2', 'h1'), name: 'Luna', photoPath: null };
@@ -182,4 +185,27 @@ test('a refused walk says so, and can be corrected', async () => {
   await open(<WalksScreen />);
   expect(await screen.findByText('Luna, Rex')).toBeTruthy();
   expect(screen.queryByText('Not saved')).toBeNull();
+});
+
+test('a walk can start while the rest of Today has failed, and stays the main thing to do', async () => {
+  mockWalks.list.mockRejectedValue(new Error('No connection.'));
+  await open(<TodayScreen />);
+  await screen.findByText('No connection.');
+  const isFilled = (name: string) =>
+    JSON.stringify(screen.getByRole('button', { name }).props.style).includes(`"backgroundColor":"${accentThemes.ultraviolet.dark.accent}"`);
+  expect(isFilled('Start walk')).toBe(true);
+  expect(isFilled('Try again')).toBe(false);
+});
+
+test('the bars can be seen on a light card, where the accent itself is too pale', async () => {
+  const { accent, accentText } = accentThemes.electricLime.light;
+  const storage = { read: () => ({ preference: 'light', accentTheme: 'electricLime' }), write: () => {} };
+  const weeks = weekly([], () => 'Europe/Warsaw', '2026-12-22').map((week) => ({ ...week, minutes: 30 }));
+  await render(<ThemeProvider storage={storage}><WeekChart weeks={weeks} /></ThemeProvider>);
+  const bars = screen.getAllByRole('button', { name: /^Week of/ }).map((week) => JSON.stringify(week.children.map((bar) => typeof bar !== 'string' && bar.props.style)));
+  expect(bars).toHaveLength(weeks.length);
+  for (const bar of bars) {
+    expect(bar).toContain(`"backgroundColor":"${accentText}"`);
+    expect(bar).not.toContain(`"backgroundColor":"${accent}"`);
+  }
 });

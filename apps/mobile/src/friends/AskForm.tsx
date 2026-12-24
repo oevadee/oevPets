@@ -1,9 +1,7 @@
 import { requestMessages } from '@oevpets/core';
 import { useData, useRequestFriend } from '@oevpets/data';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, SettingsCard, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
-
-import { Field } from '@/ui/Field';
 
 export function AskForm() {
   const { profile } = useData();
@@ -17,7 +15,7 @@ export function AskForm() {
 
   return (
     <SettingsCard title="Add a friend" icon="plus">
-      <Field
+      <TextField
         label="Their username"
         autoCapitalize="none"
         autoComplete="off"

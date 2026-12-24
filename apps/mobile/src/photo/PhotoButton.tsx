@@ -1,8 +1,6 @@
-import { Button, spacing } from 'oev-design-system/native';
+import { Button, ErrorText, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-
-import { ErrorText } from '@/ui/ErrorText';
 
 import { choosePhoto, type ChosenPhoto } from './choosePhoto';
 

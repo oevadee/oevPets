@@ -1,7 +1,5 @@
-import { Chip, spacing, Text } from 'oev-design-system/native';
+import { Chip, ErrorText, spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
-
-import { ErrorText } from './ErrorText';
 
 /** One choice out of any number of names. */
 export function ChipGroup({ label, options, value, onChange, error }: {

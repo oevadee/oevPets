@@ -5,6 +5,7 @@ import { minTouch, Text } from 'oev-design-system/native';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { momentOf, timeOf } from '@/dates';
+import { DoneLine } from '@/ui/DoneLine';
 
 /** Who gave a dose, or skipped it, and when. A tap changes it. */
 export function DoseLine({ dose, name, withDay = false }: { dose: Dose; name?: string; withDay?: boolean }) {
@@ -20,6 +21,7 @@ export function DoseLine({ dose, name, withDay = false }: { dose: Dose; name?: s
     withDay ? `${what} ${momentOf(dose.at)}` : `${what} at ${timeOf(dose.at)}`,
     by && ` by ${by}`,
   ].filter(Boolean).join('');
+  const shown = waiting ? `${line} · not sent yet` : line;
   const double = mayBeDouble(dose, doses);
   return (
     <Pressable
@@ -29,9 +31,7 @@ export function DoseLine({ dose, name, withDay = false }: { dose: Dose; name?: s
       onPress={() => router.push(`/doses/${dose.id}`)}
       style={({ pressed }) => [styles.line, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <Text variant="caption" color={dose.status === 'given' ? 'accent' : 'textMuted'}>
-        {dose.status === 'given' ? '✓ ' : ''}{line}{waiting ? ' · not sent yet' : ''}
-      </Text>
+      {dose.status === 'given' ? <DoneLine>{shown}</DoneLine> : <Text variant="caption" color="textMuted">{shown}</Text>}
       {double ? <Text variant="caption" color="danger">{DOUBLE_DOSE}</Text> : null}
     </Pressable>
   );

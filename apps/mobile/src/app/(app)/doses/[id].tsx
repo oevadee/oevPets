@@ -1,27 +1,27 @@
 import type { Dose } from '@oevpets/core';
 import { useDoses, useWriteLog } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, Screen, spacing } from 'oev-design-system/native';
-import { Alert, StyleSheet } from 'react-native';
+import { Button, EmptyState } from 'oev-design-system/native';
+import { Alert } from 'react-native';
 
 import { DoseForm } from '@/meds/DoseForm';
 import { WithMedicine } from '@/meds/WithMedicine';
 import { Loading } from '@/ui/Loading';
+import { ModalScreen } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
 export default function EditDoseScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, error, isLoadingError, refetch } = useDoses();
   const dose = data?.find((one) => one.id === id);
   return (
-    <Screen scroll style={styles.screen}>
+    <ModalScreen>
       {isLoadingError ? <Problem error={error} onRetry={refetch} />
         : !data ? <Loading />
-        : !dose ? <EmptyState title="This is not here" body="It may have been deleted." action={{ label: 'Close', onPress: () => router.back() }} />
+        : !dose ? <EmptyState title="This is not here" body="It may have been deleted." />
         : <Edit dose={dose} />}
-    </Screen>
+    </ModalScreen>
   );
 }
 
@@ -44,5 +44,3 @@ function Edit({ dose }: { dose: Dose }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({ screen: { gap: spacing.md } });
