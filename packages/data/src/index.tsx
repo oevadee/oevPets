@@ -9,7 +9,7 @@ import {
 import {
   focusManager, QueryClient, QueryClientProvider, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData,
 } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { keepCache, savedCache } from './keepCache';
 
@@ -67,6 +67,15 @@ function Provider({ children, client, profile, newId, storage }: DataProviderPro
       stopWatching();
     };
   }, [queries, outbox, storage, profile.userId]);
+
+  // The lists of people have a copy of the own name and picture.
+  const shown = [profile.displayName, profile.username, profile.pictureUrl].join('\n');
+  const listed = useRef(shown);
+  useEffect(() => {
+    if (listed.current === shown) return;
+    listed.current = shown;
+    for (const queryKey of [keys.households, keys.feed, ['comments']]) void queries.invalidateQueries({ queryKey });
+  }, [queries, shown]);
 
   return (
     <QueryClientProvider client={queries}>
