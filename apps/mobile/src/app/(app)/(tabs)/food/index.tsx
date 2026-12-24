@@ -1,23 +1,20 @@
 import { formatGrams, lastsUntil, today, type Feeding, type Food } from '@oevpets/core';
 import { loggedId, useDiscardUnsent, useFeedings, useFoods, usePlans, useUnsent, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Chip, EmptyState, radius, Screen, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Chip, EmptyState, ErrorText, radius, Screen, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { momentOf } from '@/dates';
 import { describeStock } from '@/food/describeStock';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 import { Row, Rows } from '@/ui/Rows';
-import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
 export default function FoodScreen() {
   return (
     <Screen scroll style={styles.screen}>
-      <TabHead title="Food" />
       <WithHome>
         {(home) => (
           <>

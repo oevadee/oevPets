@@ -8,7 +8,7 @@ import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 
 import FoodScreen from '@/app/(app)/(tabs)/food';
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import EditFeedingScreen from '@/app/(app)/feedings/[id]';
 import NewFeedingScreen from '@/app/(app)/feedings/new';
 import FoodDetailsScreen from '@/app/(app)/food/[id]';
@@ -47,7 +47,7 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 const pet = (id: string, name: string): Pet => ({ ...newPet(id, 'h1'), name, photoPath: null });
 const kibble: Food = { id: 'f1', householdId: 'h1', name: 'Kibble', isTreat: false, left: 2000 };
@@ -213,5 +213,6 @@ test('a feeding that the server refuses comes first, also when the food cannot b
   mockFoods.list.mockRejectedValue(new Error('No connection.'));
   await open(<FoodScreen />);
   await screen.findByText('No connection.');
-  expect(screen.getAllByRole('header').map(({ props }) => props.children).slice(0, 2)).toEqual(['Food', 'Not saved']);
+  // The title of the tab is in its header, see Tab.test.tsx.
+  expect(screen.getAllByRole('header').map(({ props }) => props.children)).toEqual(['Not saved', 'Could not load this']);
 });

@@ -6,7 +6,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { ThemeProvider } from 'oev-design-system/native';
 import type { ReactElement } from 'react';
 
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import ThingsScreen from '@/app/(app)/(tabs)/things';
 import ThingScreen from '@/app/(app)/things/[id]';
 import NewThingScreen from '@/app/(app)/things/new';
@@ -44,7 +44,7 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => mockItems,
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 const pet = (id: string, name: string): Pet => ({ ...newPet(id, 'h1'), name, photoPath: null });
 /** Added two months ago, so that it is due. */

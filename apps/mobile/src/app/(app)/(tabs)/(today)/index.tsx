@@ -3,7 +3,7 @@ import {
   useDoses, useFeedings, useFitChecks, useFoods, useFriends, useItems, useMedicines, useNow, usePlans, useSchedules, useWalks, useWashes, useZoneOf,
 } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, IconButton, Screen, spacing } from 'oev-design-system/native';
+import { Button, Screen, spacing } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import { timeOf } from '@/dates';
@@ -15,18 +15,13 @@ import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { PetRow } from '@/ui/PetRow';
 import { Problem } from '@/ui/Problem';
-import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 import { WalkTimer } from '@/walks/WalkTimer';
 
 /** What every pet had today, and the walk that is going on. */
 export default function TodayScreen() {
-  const router = useRouter();
   return (
     <Screen scroll style={styles.screen}>
-      <TabHead title="Today">
-        <IconButton icon="person.2" label="Friends" size={44} onPress={() => router.push('/friends')} />
-      </TabHead>
       <WithHome>
         {({ pets }) => (
           <>

@@ -4,24 +4,21 @@ import {
 } from '@oevpets/core';
 import { loggedId, useDiscardUnsent, useUnsent, useWalks, useZoneOf, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Chip, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, ErrorText, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { momentOf } from '@/dates';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
 import { Row, Rows } from '@/ui/Rows';
-import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 import { WeekChart } from '@/walks/WeekChart';
 
 export default function WalksScreen() {
   return (
     <Screen scroll style={styles.screen}>
-      <TabHead title="Walks" />
       <WithHome>
         {(home) => (home.pets.length === 0 ? <NoPets /> : (
           <>

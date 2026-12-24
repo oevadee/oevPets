@@ -5,14 +5,12 @@ import { StyleSheet } from 'react-native';
 
 import { NoPets } from '@/ui/NoPets';
 import { PetRow } from '@/ui/PetRow';
-import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
 export default function PetsScreen() {
   const router = useRouter();
   return (
     <Screen scroll style={styles.screen}>
-      <TabHead title="Pets" />
       <WithHome>
         {({ pets }) => (pets.length === 0 ? <NoPets /> : (
           <>

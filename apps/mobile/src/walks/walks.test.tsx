@@ -7,7 +7,7 @@ import { ThemeProvider } from 'oev-design-system/native';
 import { accentThemes } from 'oev-design-system/tokens';
 import type { ReactElement } from 'react';
 
-import TodayScreen from '@/app/(app)/(tabs)/index';
+import TodayScreen from '@/app/(app)/(tabs)/(today)';
 import WalksScreen from '@/app/(app)/(tabs)/walks';
 import EditWalkScreen from '@/app/(app)/walks/[id]';
 import NewWalkScreen from '@/app/(app)/walks/new';
@@ -47,7 +47,7 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 const rex: Pet = { ...newPet('p1', 'h1'), name: 'Rex', photoPath: null };
 const luna: Pet = { ...newPet('p2', 'h1'), name: 'Luna', photoPath: null };

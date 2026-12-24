@@ -11,7 +11,6 @@ import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
 import { Rows } from '@/ui/Rows';
-import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
 const GROUPS: { kind: ItemKind; title: string; icon: string }[] = [
@@ -23,7 +22,6 @@ const GROUPS: { kind: ItemKind; title: string; icon: string }[] = [
 export default function ThingsScreen() {
   return (
     <Screen scroll style={styles.screen}>
-      <TabHead title="Things" />
       <WithHome>
         {(home) => (home.pets.length === 0 ? <NoPets /> : <Things pets={home.pets} />)}
       </WithHome>
