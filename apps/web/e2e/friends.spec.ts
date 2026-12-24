@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { chooseUsername, createAccount, PHOTO, unique } from './people';
+import { chooseUsername, createAccount, opener, PHOTO, unique } from './people';
 
 test('friends see only the pet that is shown, until one blocks the other', async ({ page, browser }) => {
   const id = unique();
@@ -9,7 +9,7 @@ test('friends see only the pet that is shown, until one blocks the other', async
   await page.getByRole('button', { name: 'Create household' }).click();
   for (const name of ['Rex', 'Tom']) {
     await page.getByRole('link', { name: 'Pets', exact: true }).click();
-    await page.getByRole('link', { name: 'Add a pet' }).first().click();
+    await opener(page, 'Add a pet').click();
     await page.getByLabel('Name', { exact: true }).fill(name);
     await page.getByRole('button', { name: 'Add pet' }).click();
     await expect(page.getByRole('heading', { name })).toBeVisible();
@@ -90,7 +90,7 @@ test('friends see a shared walk and photo, answer it, and report what is not rig
   await expect(ben.getByText('Your request is sent.')).toBeVisible();
   await page.goto('/friends');
   await page.getByRole('button', { name: 'Accept Ben' }).click();
-  await expect(page.getByText('Nothing shared yet.')).toBeVisible();
+  await expect(page.getByText('Nothing shared yet')).toBeVisible();
 
   await page.goto(walk);
   await page.getByRole('link', { name: 'Share with friends' }).click();
@@ -133,5 +133,5 @@ test('friends see a shared walk and photo, answer it, and report what is not rig
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Lots of snow')).toHaveCount(0);
   await ben.reload();
-  await expect(ben.getByText('Nothing shared yet.')).toBeVisible();
+  await expect(ben.getByText('Nothing shared yet')).toBeVisible();
 });

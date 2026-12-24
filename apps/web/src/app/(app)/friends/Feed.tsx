@@ -2,7 +2,8 @@
 
 import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl } from '@oevpets/data';
-import { Avatar, Button, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { useRouter } from 'next/navigation';
+import { Avatar, Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { momentOf, shortDay } from '@/lib/dates';
@@ -13,12 +14,21 @@ import { ReportForm } from './ReportForm';
 
 /** What this person and their friends shared, newest first. */
 export function Feed() {
+  const router = useRouter();
   const { data, error, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useFeed();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        title="Nothing shared yet"
+        body="Share a photo with your friends. To share a walk, open it in Walks."
+        action={{ label: 'Share a photo', onPress: () => router.push('/friends/share') }}
+      />
+    );
+  }
   return (
     <>
-      {data.length === 0 ? <p className="oev-muted">Nothing shared yet. You can also share a walk: open it in Walks.</p> : null}
       {data.map((post) => <PostCard key={post.id} post={post} />)}
       {hasNextPage ? <Button variant="secondary" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}
     </>

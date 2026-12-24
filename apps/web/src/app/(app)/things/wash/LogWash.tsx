@@ -3,7 +3,7 @@
 import { dayIn, isDay, today, upkeepOf, type Item } from '@oevpets/core';
 import { useItems, useWash, useWashes, useZoneOf, type Home } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Chip, Loading, TextField } from 'oev-design-system/web';
+import { Button, Card, Chip, EmptyState, Loading, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { Problem } from '@/ui/Problem';
@@ -48,7 +48,15 @@ function Form({ items, pets, itemId }: { items: Item[]; pets: Home['pets']; item
     }
   }
 
-  if (items.length === 0) return <Card><p className="oev-muted">There is nothing here that can be washed.</p></Card>;
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        title="Nothing to wash yet"
+        body="Add a thing and say that it can be washed."
+        action={{ label: 'Add a thing', onPress: () => router.push('/things/new') }}
+      />
+    );
+  }
   return (
     <Card>
       <form className="stack" onSubmit={submit} noValidate>

@@ -1,7 +1,7 @@
 'use client';
 
 import { requestMessages, SHOWN_NOTE, type Friend } from '@oevpets/core';
-import { useChangeFriend, useData, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
+import { useChangeFriend, useData, useFeed, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
 import Link from 'next/link';
 import { Avatar, Button, buttonClass, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
@@ -28,7 +28,7 @@ function Friends({ all }: { all: Friend[] }) {
   return (
     <>
       <PageHead title="Friends">
-        {view === 'posts' ? <Link href="/friends/share" className={buttonClass({ variant: 'primary' })}>Share a photo</Link> : null}
+        {view === 'posts' ? <SharePhoto /> : null}
       </PageHead>
       <Requests people={having('received')} />
       <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
@@ -37,16 +37,25 @@ function Friends({ all }: { all: Friend[] }) {
   );
 }
 
+/** Not beside an empty feed, which has it itself. */
+function SharePhoto() {
+  const { data } = useFeed();
+  return data?.length === 0 ? null : <Link href="/friends/share" className={buttonClass({ variant: 'primary' })}>Share a photo</Link>;
+}
+
 function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'blocked', Friend[]>) {
-  const { data: pets = [] } = useFriendPets();
+  const { data: pets, error, isLoadingError, refetch } = useFriendPets();
   return (
     <>
       <Card title="Your friends">
         {friends.length ? (
-          <People
-            people={friends}
-            note={({ userId }) => pets.filter(({ friendId }) => friendId === userId).map(({ name }) => name).join(', ') || 'Shows no pets'}
-          />
+          <>
+            <People
+              people={friends}
+              note={pets && (({ userId }) => pets.filter(({ friendId }) => friendId === userId).map(({ name }) => name).join(', ') || 'Shows no pets')}
+            />
+            {isLoadingError ? <Problem error={error} onRetry={refetch} /> : !pets ? <Loading /> : null}
+          </>
         ) : <p className="oev-muted">Nobody yet. Ask somebody below.</p>}
       </Card>
       <AskForm />
@@ -125,19 +134,22 @@ function AskForm() {
 }
 
 function ShownPets() {
-  const { data: pets = [] } = usePets();
-  const { data: shown } = useShownPets();
+  const pets = usePets();
+  const shown = useShownPets();
   const show = useShowPet();
-  if (!shown || pets.length === 0) return null;
+  const failed = pets.isLoadingError ? pets : shown.isLoadingError ? shown : null;
+  if (pets.data?.length === 0) return null;
   return (
     <Card title="What your friends see">
-      <div className="stack">
-        <p className="oev-muted">{SHOWN_NOTE}</p>
-        {pets.map((pet) => (
-          <Switch key={pet.id} label={pet.name} value={shown.includes(pet.id)} disabled={show.isPending} onChange={(on) => show.mutate({ pet, shown: on })} />
-        ))}
-        {show.error ? <p role="alert" className="oev-error">{show.error.message}</p> : null}
-      </div>
+      {failed ? <Problem error={failed.error!} onRetry={failed.refetch} /> : !pets.data || !shown.data ? <Loading /> : (
+        <div className="stack">
+          <p className="oev-muted">{SHOWN_NOTE}</p>
+          {pets.data.map((pet) => (
+            <Switch key={pet.id} label={pet.name} value={shown.data!.includes(pet.id)} disabled={show.isPending} onChange={(on) => show.mutate({ pet, shown: on })} />
+          ))}
+          {show.error ? <p role="alert" className="oev-error">{show.error.message}</p> : null}
+        </div>
+      )}
     </Card>
   );
 }

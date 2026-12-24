@@ -12,7 +12,17 @@ import { shortDay } from '@/lib/dates';
 import { Photo } from './Photo';
 import { Problem } from './Problem';
 
-/** A thing with its last wash. Opens it. */
+/** Every toy, gear and bedding, once it is known when each was washed: a line about one says that. */
+export function WithItems({ children }: { children: (items: Item[]) => ReactNode }) {
+  const items = useItems();
+  const washes = useWashes();
+  const failed = items.isLoadingError ? items : washes.isLoadingError ? washes : null;
+  if (failed) return <Problem error={failed.error!} onRetry={failed.refetch} />;
+  if (!items.data || !washes.data) return <Loading />;
+  return children(items.data);
+}
+
+/** A thing with its last wash. Opens it. Only where the washes are loaded, as in `WithItems`. */
 export function ItemLink({ item, note }: { item: Item; note?: string }) {
   const { data: washes = [] } = useWashes();
   const zone = useZoneOf()(item.householdId);
@@ -32,19 +42,22 @@ export function ItemLink({ item, note }: { item: Item; note?: string }) {
 
 /** The toys, gear and bedding that this pet uses. */
 export function PetThings({ pet }: { pet: Pet }) {
-  const { data, error, isLoadingError, refetch } = useItems();
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
-  if (!data) return <Loading />;
-  const mine = data.filter(({ petIds, retired }) => petIds.includes(pet.id) && !retired);
   return (
-    <Card title="Toys and gear">
-      {mine.length ? <ul className="people">{mine.map((item) => <li key={item.id}><ItemLink item={item} /></li>)}</ul> : null}
-      <Link href={`/things/new?pet=${pet.id}`} className={buttonClass({ variant: 'secondary' })}>Add a thing</Link>
-    </Card>
+    <WithItems>
+      {(items) => {
+        const mine = items.filter(({ petIds, retired }) => petIds.includes(pet.id) && !retired);
+        return (
+          <Card title="Toys and gear">
+            {mine.length ? <ul className="people">{mine.map((item) => <li key={item.id}><ItemLink item={item} /></li>)}</ul> : null}
+            <Link href={`/things/new?pet=${pet.id}`} className={buttonClass({ variant: 'secondary' })}>Add a thing</Link>
+          </Card>
+        );
+      }}
+    </WithItems>
   );
 }
 
-/** What is due for a wash or a fit check. Nothing when nothing is. */
+/** What is due for a wash or a fit check. Nothing when nothing is. Today loads all of it first. */
 export function TodayUpkeep({ pets }: { pets: Pet[] }) {
   const zoneOf = useZoneOf();
   const { data: items = [] } = useItems();

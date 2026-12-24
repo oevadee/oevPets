@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { arrive, PHOTO } from './people';
+import { arrive, opener, PHOTO } from './people';
 
 async function addPet(page: Page, type: string, name: string) {
-  await page.getByRole('link', { name: 'Add a pet' }).click();
+  await opener(page, 'Add a pet').click();
   await page.getByRole('radio', { name: type }).check({ force: true });
   await page.getByLabel('Name', { exact: true }).fill(name);
 }

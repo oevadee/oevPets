@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { arrive } from './people';
+import { arrive, opener } from './people';
 
 /** Such as `08:00`. */
 const clock = (at: Date) => [at.getHours(), at.getMinutes()].map((value) => String(value).padStart(2, '0')).join(':');
@@ -11,7 +11,7 @@ test('two people cannot both give the same dose', async ({ page, browser }) => {
   await arrive(page, 'Ana');
   await page.getByRole('button', { name: 'Create household' }).click();
   await page.getByRole('link', { name: 'Pets', exact: true }).click();
-  await page.getByRole('link', { name: 'Add a pet' }).first().click();
+  await opener(page, 'Add a pet').click();
   await page.getByLabel('Name', { exact: true }).fill('Rex');
   await page.getByRole('button', { name: 'Add pet' }).click();
 
@@ -59,7 +59,7 @@ test('a schedule changes after what was given today, and a medicine is stopped',
   await arrive(page, 'Ana');
   await page.getByRole('button', { name: 'Create household' }).click();
   await page.getByRole('link', { name: 'Pets', exact: true }).click();
-  await page.getByRole('link', { name: 'Add a pet' }).first().click();
+  await opener(page, 'Add a pet').click();
   await page.getByLabel('Name', { exact: true }).fill('Luna');
   await page.getByRole('button', { name: 'Add pet' }).click();
   await page.getByRole('link', { name: 'Add a medicine' }).click();

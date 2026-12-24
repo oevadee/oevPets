@@ -3,15 +3,18 @@
 import { formatGrams, lastsUntil, today, type Food } from '@oevpets/core';
 import { useFeedings, useFoods, usePlans, type Home } from '@oevpets/data';
 import Link from 'next/link';
-import { buttonClass, Card, Chip, Loading } from 'oev-design-system/web';
+import { useRouter } from 'next/navigation';
+import { buttonClass, Card, Chip, EmptyState, Loading } from 'oev-design-system/web';
 
 import { shortDay } from '@/lib/dates';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
 export function Foods() {
+  const { data } = useFoods();
+  const add = <Link href="/food/new" className={buttonClass({ variant: 'primary' })}>Add a food</Link>;
   return (
-    <WithHome title="Food" actions={() => <Link href="/food/new" className={buttonClass({ variant: 'primary' })}>Add a food</Link>}>
+    <WithHome title="Food" actions={() => (data?.length === 0 ? null : add)}>
       {(home) => (
         <>
           <List />
@@ -23,12 +26,19 @@ export function Foods() {
 }
 
 function List() {
+  const router = useRouter();
   const { data, error, isLoadingError, refetch } = useFoods();
   const { data: plans = [] } = usePlans();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   if (data.length === 0) {
-    return <Card title="No food yet"><p className="oev-muted">Add what your pets eat. Then give each pet its meals on its own page.</p></Card>;
+    return (
+      <EmptyState
+        title="No food yet"
+        body="Add what your pets eat. Then give each pet its meals on its own page."
+        action={{ label: 'Add a food', onPress: () => router.push('/food/new') }}
+      />
+    );
   }
   return (
     <ul className="pet-grid">
@@ -55,9 +65,12 @@ export function describeStock({ left }: Food, until: string | null): string {
 }
 
 function History({ home }: { home: Home }) {
-  const { data: feedings } = useFeedings();
-  const { data: foods = [] } = useFoods();
-  if (!feedings?.length) return null;
+  const { data: feedings, error, isLoadingError, refetch } = useFeedings();
+  const { data: foods } = useFoods();
+  if (!foods) return null; // The list above says why.
+  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (!feedings) return <Loading />;
+  if (feedings.length === 0) return null;
   const petName = (id: string) => home.pets.find((pet) => pet.id === id)?.name ?? 'Removed pet';
   const foodName = (id: string) => foods.find((food) => food.id === id)?.name ?? 'Removed food';
   return (

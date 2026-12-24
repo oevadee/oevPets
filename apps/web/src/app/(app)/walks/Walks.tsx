@@ -6,7 +6,8 @@ import {
 } from '@oevpets/core';
 import { useWalks, useZoneOf, type Home } from '@oevpets/data';
 import Link from 'next/link';
-import { buttonClass, Card, Chip, Loading } from 'oev-design-system/web';
+import { useRouter } from 'next/navigation';
+import { buttonClass, Card, Chip, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { NoPets } from '@/ui/NoPets';
@@ -15,8 +16,9 @@ import { WeekChart } from '@/ui/WeekChart';
 import { WithHome } from '@/ui/WithHome';
 
 export function Walks() {
+  const { data } = useWalks();
   return (
-    <WithHome title="Walks" actions={({ pets }) => pets.length ? <Log /> : null}>
+    <WithHome title="Walks" actions={({ pets }) => (pets.length === 0 || data?.length === 0 ? null : <Log />)}>
       {(home) => (home.pets.length ? <History home={home} /> : <NoPets />)}
     </WithHome>
   );
@@ -25,11 +27,15 @@ export function Walks() {
 const Log = () => <Link href="/walks/new" className={buttonClass({ variant: 'primary' })}>Log a walk</Link>;
 
 function History({ home }: { home: Home }) {
+  const router = useRouter();
   const { data, error, isLoadingError, refetch } = useWalks();
   const zoneOf = useZoneOf();
   const [petId, setPetId] = useState<string | null>(null);
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
+  if (data.length === 0) {
+    return <EmptyState title="No walks yet" body="Log a walk to see it here, with the stats." action={{ label: 'Log a walk', onPress: () => router.push('/walks/new') }} />;
+  }
 
   const walkers = home.pets.filter((pet) => hasModule(pet, 'walks') || ofPet(data, pet.id).length > 0);
   const walks = ofPet(data, petId);
@@ -43,28 +49,30 @@ function History({ home }: { home: Home }) {
           {walkers.map(({ id, name }) => <Chip key={id} label={name} selected={petId === id} onPress={() => setPetId(id)} />)}
         </div>
       ) : null}
-      <Card title="Last 12 weeks">
-        <WeekChart weeks={weekly(walks, zoneOf, dayIn(zoneOf(home.households[0].id), new Date()))} />
-      </Card>
-      {people.length > 1 && walks.length > 0 ? (
-        <Card title="Who walked">
-          <ul className="people">
-            {byWalker(walks).map(({ walkerId, ...sum }) => (
-              <li key={walkerId ?? ''} className="row">
-                <span className="grow">{personName(walkerId)}</span>
-                <span className="oev-muted">{describeTotals(sum)}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-      <Card title="History">
-        {walks.length === 0 ? <p className="oev-muted">No walks yet.</p> : (
-          <ul className="walks">
-            {walks.map((walk) => <li key={walk.id}><WalkRow walk={walk} pets={home.pets} walker={people.length > 1 ? personName(walk.walkerId) : null} /></li>)}
-          </ul>
-        )}
-      </Card>
+      {walks.length === 0 ? <EmptyState title="No walks yet" body="The last 12 weeks have none with this pet." /> : (
+        <>
+          <Card title="Last 12 weeks">
+            <WeekChart weeks={weekly(walks, zoneOf, dayIn(zoneOf(home.households[0].id), new Date()))} />
+          </Card>
+          {people.length > 1 ? (
+            <Card title="Who walked">
+              <ul className="people">
+                {byWalker(walks).map(({ walkerId, ...sum }) => (
+                  <li key={walkerId ?? ''} className="row">
+                    <span className="grow">{personName(walkerId)}</span>
+                    <span className="oev-muted">{describeTotals(sum)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+          <Card title="History">
+            <ul className="walks">
+              {walks.map((walk) => <li key={walk.id}><WalkRow walk={walk} pets={home.pets} walker={people.length > 1 ? personName(walk.walkerId) : null} /></li>)}
+            </ul>
+          </Card>
+        </>
+      )}
     </>
   );
 }
