@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start --dev-client",
     "ios": "expo run:ios --device",
-    "ios:release": "expo prebuild --platform ios --clean && expo run:ios --configuration Release --device",
+    "ios:release": "node scripts/checkRelease.mjs && expo prebuild --platform ios --clean && expo run:ios --configuration Release --device",
     "bundle": "expo export --platform ios",
     "typecheck": "tsc --noEmit",
     "test": "jest"
