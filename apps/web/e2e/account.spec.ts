@@ -31,6 +31,26 @@ test('a new person creates an account, signs out and comes back', async ({ page 
   await expect(page.getByRole('heading', { name: 'Hi Ana K' })).toBeVisible();
 });
 
+test('a theme picked in one browser shows in another', async ({ page, browser }) => {
+  const id = unique();
+  await createAccount(page, `${id}@example.com`);
+  await chooseUsername(page, 'Ana', `ana_${id}`);
+  await expect(page.getByRole('heading', { name: 'Hi Ana' })).toBeVisible();
+  await page.goto('/settings');
+  const saved = page.waitForResponse((response) => response.url().endsWith('/rpc/save_settings') && response.ok());
+  await page.getByRole('radio', { name: 'Cobalt' }).check({ force: true });
+  await saved;
+
+  const other = await (await browser.newContext()).newPage();
+  await other.goto('/sign-in');
+  await other.getByLabel('Email').fill(`${id}@example.com`);
+  await other.getByLabel('Password').fill('correct horse');
+  await other.getByRole('button', { name: 'Sign in' }).click();
+  await expect(other.getByRole('heading', { name: 'Hi Ana' })).toBeVisible();
+  await other.goto('/settings');
+  await expect(other.getByRole('radio', { name: 'Cobalt' })).toBeChecked();
+});
+
 test('an email and a username belong to one person', async ({ page, browser }) => {
   const id = unique();
   await createAccount(page, `${id}@example.com`);

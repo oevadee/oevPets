@@ -22,6 +22,8 @@ async function problems(page: Page): Promise<string[]> {
 
 test('every page passes the automatic accessibility checks', async ({ page }) => {
   test.slow();
+  // Each page is seen in both appearances, set in this browser. The account would put its own back.
+  await page.route(/\/rpc\/(my|save)_settings$/, (route) => route.abort());
   const found: string[] = [];
   const check = async (path?: string) => {
     if (path) await page.goto(path);
