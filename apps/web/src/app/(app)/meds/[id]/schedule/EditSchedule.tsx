@@ -7,6 +7,7 @@ import { Button, Card, Loading } from 'oev-design-system/web';
 import type { FormEvent } from 'react';
 
 import { shortDay } from '@/lib/dates';
+import { CancelButton } from '@/ui/CancelButton';
 import { WithMedicine } from '@/ui/Meds';
 import { ScheduleFields } from '@/ui/ScheduleFields';
 
@@ -42,7 +43,7 @@ function Form({ medicine, old }: { medicine: Medicine; old: Schedule | null }) {
           {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
           <div className="row">
             <Button type="submit" label={old ? 'Change schedule' : 'Add schedule'} loading={form.saving} />
-            <Button variant="quiet" label="Cancel" onPress={() => router.back()} />
+            <CancelButton form={schedule.fields} />
           </div>
         </form>
       </Card>

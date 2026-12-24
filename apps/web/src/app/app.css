@@ -2,8 +2,10 @@ body { margin: 0; }
 
 .narrow { max-width: 400px; margin: 0 auto; padding: var(--oev-spacing-xxl) var(--oev-spacing-md); }
 .page { max-width: 880px; margin: 0 auto; padding: var(--oev-spacing-lg) var(--oev-spacing-md); }
+.form-page { justify-self: center; width: 100%; max-width: 400px; }
 .stack { display: grid; gap: var(--oev-spacing-md); }
 .stack > p { margin: 0; }
+.page-head { min-height: var(--oev-min-touch); }
 .title { margin: 0; font-size: 28px; line-height: 1.2; }
 
 .bar { border-bottom: 1px solid var(--oev-line); }
@@ -11,12 +13,14 @@ body { margin: 0; }
   display: flex; align-items: center; gap: var(--oev-spacing-md);
   max-width: 880px; margin: 0 auto; padding: var(--oev-spacing-sm) var(--oev-spacing-md);
 }
-.brand { margin-right: auto; font-weight: 600; }
-.bar-links { display: flex; gap: var(--oev-spacing-md); }
+.brand { font-weight: 600; }
+.bar-links { flex: 1; display: flex; justify-content: space-between; gap: var(--oev-spacing-md); }
+.bar-links .nav-group { display: flex; gap: var(--oev-spacing-md); }
 .bar-links a, .menu-links a { display: flex; align-items: center; min-height: var(--oev-min-touch); color: var(--oev-text-muted); text-decoration: none; }
-.bar-links a[aria-current='page'], .menu-links a[aria-current='page'] { color: var(--oev-accent-text); }
+.bar-links a[aria-current], .menu-links a[aria-current] { color: var(--oev-accent-text); }
 .bar-links a:focus-visible, .menu-links a:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; border-radius: var(--oev-radius-sm); }
 .bar .menu-button { display: none; }
+.menu-button, .menu-head .oev-icon-button { margin-left: auto; }
 /* NavBar.tsx closes the menu above this width. */
 @media (max-width: 640px) { .bar-links { display: none; } .bar .menu-button { display: inline-grid; } }
 
@@ -39,9 +43,10 @@ body { margin: 0; }
 html:has(.menu[open]) { overflow: hidden; }
 .menu-content { box-sizing: border-box; min-height: 100%; padding: var(--oev-spacing-sm) var(--oev-spacing-md); }
 .menu-head { display: flex; align-items: center; margin-bottom: var(--oev-spacing-sm); }
-.menu-links { display: grid; }
 .menu-links a { font-size: 17px; }
-.menu-links a + a { border-top: 1px solid var(--oev-line); }
+.menu-links .nav-group + .nav-group {
+  margin-top: var(--oev-spacing-sm); padding-top: var(--oev-spacing-sm); border-top: 1px solid var(--oev-line);
+}
 
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--oev-spacing-sm) var(--oev-spacing-md); }
 .row.between { justify-content: space-between; }
@@ -54,11 +59,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .code { color: var(--oev-text); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; user-select: all; }
 
 .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--oev-spacing-md); }
-.pet-card {
-  display: flex; align-items: center; gap: var(--oev-spacing-md); padding: var(--oev-spacing-md);
-  background: var(--oev-surface); border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg);
-  color: var(--oev-text); text-decoration: none;
-}
+.pet-grid > li { display: grid; }
+/* With `oev-card`: its picture on the left, and the whole of it a link. */
+.pet-card { flex-direction: row; align-items: center; gap: var(--oev-spacing-md); text-decoration: none; }
 .pet-card:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; }
 .pet-words { min-width: 0; overflow-wrap: anywhere; }
 .thing { display: flex; align-items: center; gap: var(--oev-spacing-md); min-height: var(--oev-min-touch); color: var(--oev-text); text-decoration: none; }
@@ -76,7 +79,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .chart { display: flex; height: 160px; border-bottom: 1px solid var(--oev-line); }
 /* The whole column can be pointed at, as a week with little has a tiny bar. */
 .chart-week { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 1px; border: 0; background: none; cursor: pointer; }
-.chart-bar { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--oev-accent); opacity: 0.55; }
+.chart-bar { width: 100%; max-width: 24px; border-radius: var(--oev-radius-sm) var(--oev-radius-sm) 0 0; background: var(--oev-accent-text); opacity: 0.55; }
 .chart-week[aria-pressed='true'] .chart-bar { opacity: 1; }
 .chart-value { margin: 0; }
 .chart-value strong { font-size: 28px; }
@@ -85,10 +88,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .chart-table th:first-child { text-align: left; }
 summary { cursor: pointer; }
 
-.pet-today { padding: var(--oev-spacing-md); background: var(--oev-surface); border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg); }
 .pet-head { display: flex; align-items: center; gap: var(--oev-spacing-md); color: var(--oev-text); text-decoration: none; }
 .pet-head:focus-visible { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; border-radius: var(--oev-radius-sm); }
-.meals { display: grid; gap: var(--oev-spacing-sm); list-style: none; margin: var(--oev-spacing-md) 0 0; padding: var(--oev-spacing-sm) 0 0; border-top: 1px solid var(--oev-line); }
+.meals { display: grid; gap: var(--oev-spacing-sm); list-style: none; margin: 0; padding: var(--oev-spacing-sm) 0 0; border-top: 1px solid var(--oev-line); }
 .meals .oev-note { display: block; }
 .stack a:not([class]) { color: var(--oev-accent-text); }
 

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { arrive } from './people';
+import { arrive, opener } from './people';
 
 const ago = (days: number) => {
   const date = new Date(Date.now() - days * 86_400_000);
@@ -11,17 +11,17 @@ test('several things are washed at once, and a collar is checked', async ({ page
   await arrive(page, 'Ana');
   await page.getByRole('button', { name: 'Create household' }).click();
   await page.getByRole('link', { name: 'Pets', exact: true }).click();
-  await page.getByRole('link', { name: 'Add a pet' }).first().click();
+  await opener(page, 'Add a pet').click();
   await page.getByLabel('Name', { exact: true }).fill('Rex');
   await page.getByRole('button', { name: 'Add pet' }).click();
   await expect(page.getByRole('heading', { name: 'Rex' })).toBeVisible();
 
   for (const [name, kind] of [['Ball', 'Toy'], ['Blanket', 'Bedding']] as const) {
     await page.getByRole('link', { name: 'Things', exact: true }).click();
-    await page.getByRole('link', { name: 'Add a thing' }).click();
+    await opener(page, 'Add a thing').click();
     await page.getByRole('radio', { name: kind }).check({ force: true });
     await page.getByLabel('Name', { exact: true }).fill(name);
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Add thing' }).click();
     await expect(page.getByRole('heading', { name })).toBeVisible();
   }
 
@@ -55,7 +55,7 @@ test('several things are washed at once, and a collar is checked', async ({ page
   await page.getByRole('radio', { name: 'Gear' }).check({ force: true });
   await page.getByRole('button', { name: 'Collar', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).fill('Red collar');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add thing' }).click();
   await expect(page.getByText(/two fingers under the collar/)).toBeVisible();
   await page.getByRole('button', { name: 'Too tight on Rex' }).click();
   await expect(page.getByText('Check it today')).toBeVisible();
@@ -84,5 +84,27 @@ test('the page for a wash opens when the household is the last to load', async (
     await route.fulfill({ response });
   });
   await page.goto('/things/wash');
-  await expect(page.getByText('There is nothing here that can be washed.')).toBeVisible();
+  await expect(page.getByText('Nothing to wash yet')).toBeVisible();
+});
+
+test('what cannot be loaded says so, instead of looking empty', async ({ page }) => {
+  test.slow(); // The app tries a few times before it gives up.
+  await arrive(page, 'Ana');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await opener(page, 'Add a pet').click();
+  await page.getByLabel('Name', { exact: true }).fill('Rex');
+  await page.getByRole('button', { name: 'Add pet' }).click();
+  await expect(page.getByRole('heading', { name: 'Rex' })).toBeVisible();
+
+  for (const [path, table] of [['/food', 'feedings'], ['/things', 'washes'], ['/friends', 'shown_pets']] as const) {
+    const calls = new RegExp(`/rest/v1/${table}\\?`);
+    await page.route(calls, (route) => route.fulfill({ status: 400, json: { code: 'XX000', message: 'Broken' } }));
+    await page.goto(path);
+    const again = page.getByRole('button', { name: 'Try again' });
+    await expect(again).toBeVisible({ timeout: 20_000 });
+    await page.unroute(calls);
+    await again.click();
+    await expect(again).toHaveCount(0);
+  }
+  await expect(page.getByRole('switch', { name: 'Rex' })).toBeVisible();
 });

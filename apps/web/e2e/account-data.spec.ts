@@ -2,13 +2,13 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { arrive, createAccount, PHOTO, unique } from './people';
+import { arrive, createAccount, opener, PHOTO, unique } from './people';
 
 test('somebody exports everything, and leaves for good', async ({ page, browser }) => {
   await arrive(page, 'Ana');
   await page.getByRole('button', { name: 'Create household' }).click();
   await page.getByRole('link', { name: 'Pets', exact: true }).click();
-  await page.getByRole('link', { name: 'Add a pet' }).first().click();
+  await opener(page, 'Add a pet').click();
   await page.getByLabel('Name', { exact: true }).fill('Rex');
   await page.getByRole('button', { name: 'Add pet' }).click();
   await page.getByLabel('Photo').setInputFiles({ name: 'rex.png', mimeType: 'image/png', buffer: PHOTO });

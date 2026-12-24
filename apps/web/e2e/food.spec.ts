@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { arrive } from './people';
+import { arrive, opener } from './people';
 
 test('two dogs eat from one pack', async ({ page }) => {
   await arrive(page, 'Ana');
@@ -8,7 +8,7 @@ test('two dogs eat from one pack', async ({ page }) => {
   await expect(page.getByText('No pets yet')).toBeVisible();
 
   await page.getByRole('link', { name: 'Food', exact: true }).click();
-  await page.getByRole('link', { name: 'Add a food' }).click();
+  await opener(page, 'Add a food').click();
   await page.getByLabel('Name', { exact: true }).fill('Kibble');
   await page.getByRole('button', { name: 'Add food' }).click();
   await expect(page.getByText('No pack entered')).toBeVisible();
@@ -18,13 +18,22 @@ test('two dogs eat from one pack', async ({ page }) => {
 
   for (const [name, grams] of [['Rex', '120'], ['Luna', '80']] as const) {
     await page.getByRole('link', { name: 'Pets', exact: true }).click();
-    await page.getByRole('link', { name: 'Add a pet' }).click();
+    await opener(page, 'Add a pet').click();
     await page.getByLabel('Name', { exact: true }).fill(name);
     await page.getByRole('button', { name: 'Add pet' }).click();
     await page.getByLabel('Grams', { exact: true }).fill(grams);
     await page.getByRole('button', { name: 'Add meal' }).click();
     await expect(page.getByText(`08:00 · Kibble · ${grams} g`)).toBeVisible();
   }
+
+  // Taken off the plan only after a question.
+  await page.getByRole('button', { name: 'Remove 08:00 · Kibble · 80 g' }).click();
+  await expect(page.getByRole('dialog').getByText(/^08:00 · Kibble · 80 g\./)).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('button', { name: /^Remove 08:00/ })).toHaveCount(0);
+  await page.getByLabel('Grams', { exact: true }).fill('80');
+  await page.getByRole('button', { name: 'Add meal' }).click();
+  await expect(page.getByText('08:00 · Kibble · 80 g')).toBeVisible();
 
   await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'Feed Rex 120 g of Kibble, 08:00' }).click();

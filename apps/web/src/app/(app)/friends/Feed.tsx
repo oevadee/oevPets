@@ -2,8 +2,8 @@
 
 import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl } from '@oevpets/data';
-import Link from 'next/link';
-import { Avatar, Button, buttonClass, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { useRouter } from 'next/navigation';
+import { Avatar, Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { momentOf, shortDay } from '@/lib/dates';
@@ -14,16 +14,32 @@ import { ReportForm } from './ReportForm';
 
 /** What this person and their friends shared, newest first. */
 export function Feed() {
+  const router = useRouter();
   const { data, error, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useFeed();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        title="Nothing shared yet"
+        body="Share a photo with your friends. To share a walk, open it in Walks."
+        action={{ label: 'Share a photo', onPress: () => router.push('/friends/share') }}
+      />
+    );
+  }
   return (
     <>
-      <div><Link href="/friends/share" className={buttonClass({ variant: 'primary' })}>Share a photo</Link></div>
-      {data.length === 0 ? <p className="oev-muted">Nothing shared yet. You can also share a walk: open it in Walks.</p> : null}
       {data.map((post) => <PostCard key={post.id} post={post} />)}
       {hasNextPage ? <Button variant="secondary" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}
     </>
+  );
+}
+
+function Heart({ filled }: { filled: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z" />
+    </svg>
   );
 }
 
@@ -52,7 +68,7 @@ function PostCard({ post }: { post: Post }) {
         <div className="row">
           <Button
             small variant={post.hearted ? 'soft' : 'secondary'} aria-pressed={post.hearted} aria-label={`Heart, ${post.hearts}`}
-            label={`${post.hearted ? '♥' : '♡'} ${post.hearts}`} disabled={heart.isPending} onPress={() => heart.mutate(post)}
+            icon={<Heart filled={post.hearted} />} label={String(post.hearts)} disabled={heart.isPending} onPress={() => heart.mutate(post)}
           />
           <Button small variant="secondary" aria-expanded={open === 'comments'} label={`Comments ${post.comments}`} onPress={() => toggle('comments')} />
           {mine
