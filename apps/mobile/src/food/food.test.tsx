@@ -171,3 +171,14 @@ test('a pack and a meal are entered', async () => {
   await press('Add meal');
   await waitFor(() => expect(mockFoods.addPlan).toHaveBeenCalledWith(expect.objectContaining({ petId: 'rex', foodId: 'f1', at: '08:00', grams: 60 })));
 });
+
+test('says so when only the history cannot be loaded', async () => {
+  mockFoods.feedings.mockRejectedValue(new Error('No connection.'));
+  await open(<FoodScreen />);
+  expect(await screen.findByText('No connection.')).toBeTruthy();
+  expect(screen.getByText('Kibble')).toBeTruthy();
+  mockFoods.feedings.mockImplementation(async () => server.feedings);
+  await arrive({ type: 'add', feeding: { id: 'fed1', householdId: 'h1', petId: 'rex', foodId: 'f1', grams: 120, fedAt: new Date().toISOString(), fedBy: 'u1', plan: null } });
+  await press('Try again');
+  expect(await screen.findByText('Last two weeks')).toBeTruthy();
+});

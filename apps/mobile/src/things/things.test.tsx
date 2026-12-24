@@ -167,3 +167,26 @@ test('a collar is checked on the dog that wears it', async () => {
   await press('Too tight on Rex');
   await waitFor(() => expect(mockItems.checkFit).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'Collar', petId: 'rex', result: 'tight' })));
 });
+
+test('washes that cannot be loaded are not taken for none', async () => {
+  mockItems.washes.mockRejectedValue(new Error('No connection.'));
+  mockParams = { id: 'Ball' };
+  await open(<ThingScreen />);
+  await screen.findByText('No connection.');
+  expect(screen.queryByText(/No wash logged/)).toBeNull();
+  mockItems.washes.mockResolvedValue([]);
+  await press('Try again');
+  expect(await screen.findByText(/No wash logged/)).toBeTruthy();
+  await screen.unmount();
+
+  mockParams = {};
+  const items = await mockItems.list();
+  mockItems.list.mockRejectedValue(new Error('No connection.'));
+  for (const cache of caches) cache.clear();
+  void Storage.clear();
+  await open(<WashScreen />);
+  await screen.findByText('No connection.');
+  mockItems.list.mockResolvedValue(items);
+  await press('Try again');
+  expect(await screen.findByRole('button', { name: 'Log 2 as washed' })).toBeTruthy();
+});

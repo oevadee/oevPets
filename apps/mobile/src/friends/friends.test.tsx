@@ -173,3 +173,14 @@ test('one button at most stands out', async () => {
   await screen.findByRole('button', { name: 'Accept Dan' });
   expect(filled()).toEqual([]);
 });
+
+test('says that a friend shows no pets only once that is known', async () => {
+  mockFriends.pets.mockRejectedValue(new Error('No connection.'));
+  await show(<FriendsScreen />);
+  await fireEvent.press(await screen.findByRole('radio', { name: 'People' }));
+  await screen.findByText('No connection.');
+  expect(screen.getByRole('button', { name: 'Ben, @ben' })).toBeTruthy();
+  mockFriends.pets.mockResolvedValue([]);
+  await press('Try again');
+  expect(await screen.findByRole('button', { name: 'Ben, @ben · Shows no pets' })).toBeTruthy();
+});

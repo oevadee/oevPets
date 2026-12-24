@@ -32,14 +32,16 @@ export default function FriendsScreen() {
 }
 
 function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'blocked', Friend[]>) {
-  const { data: pets = [] } = useFriendPets();
-  const petsOf = (person: Friend) => pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ');
+  const { data: pets, error, isLoadingError, refetch } = useFriendPets();
+  const petsOf = (person: Friend) =>
+    pets && (pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ') || 'Shows no pets');
   return (
     <>
       <SettingsCard title="Your friends" icon="person.2.fill">
         {friends.length
-          ? friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person) || 'Shows no pets'} />)
+          ? friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person)} />)
           : <Text color="textMuted">Nobody yet. Ask somebody below.</Text>}
+        {friends.length && isLoadingError ? <Problem soft error={error} onRetry={refetch} /> : null}
       </SettingsCard>
       <AskForm />
       {sent.length ? (

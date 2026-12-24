@@ -15,6 +15,8 @@ import { PhotoButton } from '@/photo/PhotoButton';
 import { WithItem } from '@/things/WithItem';
 import { Photo } from '@/ui/Avatar';
 import { ErrorText } from '@/ui/ErrorText';
+import { Loading } from '@/ui/Loading';
+import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
 export default function ThingScreen() {
@@ -31,6 +33,10 @@ function Details({ item, home }: { item: Item; home: Home }) {
   const setPhoto = useSetItemPhoto();
   const retire = useRetireItem();
   const pets = home.pets.filter(({ id }) => item.petIds.includes(id));
+  const worn = isWorn(item.gearType);
+  const checks = useFitChecks();
+  const washes = useWashes();
+  const failed = worn && checks.isLoadingError ? checks : washes.isLoadingError ? washes : null;
   return (
     <>
       <View style={styles.head}>
@@ -44,8 +50,14 @@ function Details({ item, home }: { item: Item; home: Home }) {
           <Button variant="secondary" label="Edit" onPress={() => router.push(`/things/${item.id}/edit`)} />
         </View>
       </View>
-      {isWorn(item.gearType) ? pets.map((pet) => <FitCard key={pet.id} item={item} pet={pet} />) : null}
-      <Washes item={item} home={home} />
+      {failed ? <Problem error={failed.error!} onRetry={failed.refetch} />
+        : (worn && !checks.data) || !washes.data ? <Loading />
+        : (
+          <>
+            {worn ? pets.map((pet) => <FitCard key={pet.id} item={item} pet={pet} checks={checks.data!} />) : null}
+            <Washes item={item} home={home} washes={washes.data} />
+          </>
+        )}
       <Button
         variant="secondary"
         label={item.retired ? 'Use it again' : 'Put away'}
@@ -62,10 +74,9 @@ const FITS: Fit[] = ['good', 'tight', 'loose'];
 /** How many old washes and checks are shown. */
 const SHOWN = 10;
 
-function FitCard({ item, pet }: { item: Item; pet: Pet }) {
+function FitCard({ item, pet, checks }: { item: Item; pet: Pet; checks: FitCheck[] }) {
   const { newId } = useData();
   const zone = useZoneOf()(item.householdId);
-  const { data: checks = [] } = useFitChecks();
   const check = useCheckFit();
   const remove = useDeleteFitCheck();
   const mine = checks.filter(({ itemId, petId }) => itemId === item.id && petId === pet.id);
@@ -106,11 +117,10 @@ function FitCard({ item, pet }: { item: Item; pet: Pet }) {
   );
 }
 
-function Washes({ item, home }: { item: Item; home: Home }) {
+function Washes({ item, home, washes }: { item: Item; home: Home; washes: Wash[] }) {
   const router = useRouter();
   const zone = useZoneOf()(item.householdId);
   const { data: items = [] } = useItems();
-  const { data: washes = [] } = useWashes();
   const unsent = useUnsent();
   const write = useWriteLog();
   const people = home.households.find(({ id }) => id === item.householdId)?.people ?? [];

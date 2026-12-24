@@ -9,14 +9,20 @@ import { DayField } from '@/ui/DayField';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
+import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
 export default function WashScreen() {
-  const items = useItems().data;
-  const washes = useWashes().data;
+  const items = useItems();
+  const washes = useWashes();
+  const failed = items.isLoadingError ? items : washes.isLoadingError ? washes : null;
   return (
     <ModalScreen>
-      <WithHome>{({ pets }) => (items && washes ? <Form items={items.filter(({ washable, retired }) => washable && !retired)} pets={pets} /> : <Loading />)}</WithHome>
+      <WithHome>
+        {({ pets }) => (failed ? <Problem error={failed.error!} onRetry={failed.refetch} />
+          : !items.data || !washes.data ? <Loading />
+          : <Form items={items.data.filter(({ washable, retired }) => washable && !retired)} pets={pets} />)}
+      </WithHome>
     </ModalScreen>
   );
 }

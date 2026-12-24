@@ -70,12 +70,14 @@ function FoodRow({ food, stock }: { food: Food; stock: string }) {
 const PAGE = 20;
 
 function History({ home }: { home: Home }) {
-  const { data: feedings = [] } = useFeedings();
-  const { data: foods = [] } = useFoods();
+  const { data: feedings, error, isLoadingError, refetch } = useFeedings();
+  const { data: foods } = useFoods();
   const unsent = useUnsent();
   const discard = useDiscardUnsent();
   const [count, setCount] = useState(PAGE);
-  if (feedings.length === 0 && unsent.length === 0) return null;
+  if (!foods) return null; // That is said above.
+  if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
+  if (!feedings) return <Loading />;
   const petName = (id: string) => home.pets.find((pet) => pet.id === id)?.name ?? 'Removed pet';
   const foodName = (id: string) => foods.find((food) => food.id === id)?.name ?? 'Removed food';
   const row = (feeding: Feeding) => (

@@ -10,9 +10,9 @@ import { Photo } from '@/ui/Avatar';
 /** A thing with its last wash. Opens it. */
 export function ItemRow({ item, note }: { item: Item; note?: string }) {
   const router = useRouter();
-  const { data: washes = [] } = useWashes();
+  const { data: washes } = useWashes();
   const zone = useZoneOf()(item.householdId);
-  const washing = item.retired ? 'Put away' : describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay);
+  const washing = item.retired ? 'Put away' : washes && describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay);
   const lines = [note, washing].filter((line) => !!line);
   return (
     <Pressable

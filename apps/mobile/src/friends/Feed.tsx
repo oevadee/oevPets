@@ -2,7 +2,7 @@ import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl, useReport } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Button, radius, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, EmptyState, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -24,7 +24,7 @@ export function Feed({ soft }: { soft: boolean }) {
   return (
     <>
       <Button variant={soft ? 'soft' : 'primary'} icon="photo" label="Share a photo" onPress={() => router.push('/friends/share')} />
-      {data.length === 0 ? <Text color="textMuted">Nothing shared yet. You can also share a walk: open it in Walks.</Text> : null}
+      {data.length === 0 ? <EmptyState title="Nothing shared yet" body="Share a photo here, or open a walk in Walks to share that." /> : null}
       {data.map((post) => <PostCard key={post.id} post={post} />)}
       {hasNextPage ? <Button variant="soft" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}
     </>
