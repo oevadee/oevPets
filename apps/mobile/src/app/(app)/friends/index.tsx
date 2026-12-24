@@ -26,7 +26,7 @@ export default function FriendsScreen() {
     <Screen scroll style={styles.screen}>
       <Requests people={having('received')} />
       <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
-      {view === 'posts' ? <Feed /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
+      {view === 'posts' ? <Feed soft={having('received').length > 0} /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
     </Screen>
   );
 }

@@ -20,7 +20,7 @@ export function Meals({ pet }: { pet: Pet }) {
   const plans = usePlans();
   const remove = useArchivePlan();
   const failed = foods.isLoadingError ? foods : plans.isLoadingError ? plans : null;
-  if (failed) return <Problem error={failed.error!} onRetry={failed.refetch} />;
+  if (failed) return <Problem soft error={failed.error!} onRetry={failed.refetch} />;
   if (!foods.data || !plans.data) return <Loading />;
   const choices = foods.data.filter(({ householdId }) => householdId === pet.householdId);
   return (

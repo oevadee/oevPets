@@ -17,7 +17,7 @@ export function Medicines({ pet }: { pet: Pet }) {
   const schedules = useSchedules();
   const today = dayIn(useZoneOf()(pet.householdId), new Date());
   const failed = medicines.isLoadingError ? medicines : schedules.isLoadingError ? schedules : null;
-  if (failed) return <Problem error={failed.error!} onRetry={failed.refetch} />;
+  if (failed) return <Problem soft error={failed.error!} onRetry={failed.refetch} />;
   if (!medicines.data || !schedules.data) return <Loading />;
   return (
     <SettingsCard title="Medicines" icon="pills.fill">

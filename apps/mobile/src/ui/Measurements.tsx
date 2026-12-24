@@ -18,7 +18,7 @@ export function Measurements({ pet }: { pet: Pet }) {
   const [kind, setKind] = useState<MeasurementKind>(kinds[0]!);
   const { data, error, isLoadingError, refetch } = useMeasurements(pet.id);
   const remove = useDeleteMeasurement(pet.id);
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
   const shown = data?.filter((one) => one.kind === kind);
   return (
     <SettingsCard title="Measurements" icon="ruler.fill">

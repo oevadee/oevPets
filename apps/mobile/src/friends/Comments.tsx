@@ -15,7 +15,7 @@ import { askWhy } from './askWhy';
 
 export function Comments({ post }: { post: Post }) {
   const { data, error, isLoadingError, refetch } = useComments(post.id);
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   return (
     <>

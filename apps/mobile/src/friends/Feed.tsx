@@ -15,15 +15,15 @@ import { Problem } from '@/ui/Problem';
 import { askWhy } from './askWhy';
 import { Comments } from './Comments';
 
-/** What this person and their friends shared, newest first. */
-export function Feed() {
+/** What this person and their friends shared, newest first. `soft` leaves the main button to somebody's request. */
+export function Feed({ soft }: { soft: boolean }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useFeed();
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (isLoadingError) return <Problem soft={soft} error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   return (
     <>
-      <Button icon="photo" label="Share a photo" onPress={() => router.push('/friends/share')} />
+      <Button variant={soft ? 'soft' : 'primary'} icon="photo" label="Share a photo" onPress={() => router.push('/friends/share')} />
       {data.length === 0 ? <Text color="textMuted">Nothing shared yet. You can also share a walk: open it in Walks.</Text> : null}
       {data.map((post) => <PostCard key={post.id} post={post} />)}
       {hasNextPage ? <Button variant="soft" label="Show older" loading={isFetchingNextPage} onPress={() => void fetchNextPage()} /> : null}

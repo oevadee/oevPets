@@ -12,7 +12,7 @@ import { ItemRow } from './ItemRow';
 export function PetThings({ pet }: { pet: Pet }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch } = useItems();
-  if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
+  if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   return (
     <SettingsCard title="Toys and gear" icon="teddybear.fill">

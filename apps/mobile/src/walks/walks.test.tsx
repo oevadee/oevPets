@@ -4,6 +4,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 import { ThemeProvider } from 'oev-design-system/native';
+import { accentThemes } from 'oev-design-system/tokens';
 import type { ReactElement } from 'react';
 
 import TodayScreen from '@/app/(app)/(tabs)/index';
@@ -182,4 +183,14 @@ test('a refused walk says so, and can be corrected', async () => {
   await open(<WalksScreen />);
   expect(await screen.findByText('Luna, Rex')).toBeTruthy();
   expect(screen.queryByText('Not saved')).toBeNull();
+});
+
+test('a walk can start while the rest of Today has failed, and stays the main thing to do', async () => {
+  mockWalks.list.mockRejectedValue(new Error('No connection.'));
+  await open(<TodayScreen />);
+  await screen.findByText('No connection.');
+  const isFilled = (name: string) =>
+    JSON.stringify(screen.getByRole('button', { name }).props.style).includes(`"backgroundColor":"${accentThemes.ultraviolet.dark.accent}"`);
+  expect(isFilled('Start walk')).toBe(true);
+  expect(isFilled('Try again')).toBe(false);
 });

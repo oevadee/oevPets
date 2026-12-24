@@ -3,6 +3,7 @@ import { DataProvider } from '@oevpets/data';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from 'oev-design-system/native';
+import { accentThemes } from 'oev-design-system/tokens';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 
@@ -150,4 +151,25 @@ test('a photo is shared only once there is one', async () => {
   await press('Share');
   await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
   expect(mockPosts.share).toHaveBeenCalledWith('ana', { id: 'new-id', jpeg, body: '', walkId: null });
+});
+
+test('one button at most stands out', async () => {
+  const filled = () => screen.getAllByRole('button')
+    .filter(({ props }) => JSON.stringify(props.style).includes(`"backgroundColor":"${accentThemes.ultraviolet.dark.accent}"`))
+    .map(({ props }) => props.accessibilityLabel);
+  const asks = (id: string): Friend => ({ userId: id, username: id, displayName: id, state: 'received' });
+
+  await show(<FriendsScreen />);
+  await screen.findByText(/Tom · 45 min/);
+  expect(filled()).toEqual(['Share a photo']);
+
+  mockFriends.list.mockResolvedValue([ben, asks('Cleo')]);
+  await act(async () => cache.invalidateQueries());
+  await screen.findByRole('button', { name: 'Accept Cleo' });
+  expect(filled()).toEqual(['Accept Cleo']);
+
+  mockFriends.list.mockResolvedValue([ben, asks('Cleo'), asks('Dan')]);
+  await act(async () => cache.invalidateQueries());
+  await screen.findByRole('button', { name: 'Accept Dan' });
+  expect(filled()).toEqual([]);
 });

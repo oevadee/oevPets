@@ -59,7 +59,7 @@ function Pets({ pets }: { pets: Pet[] }) {
   return (
     <>
       {walkers.length ? <WalkTimer pets={walkers} /> : null}
-      {failed ? <Problem error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
+      {failed ? <Problem soft={walkers.length > 0} error={failed.error!} onRetry={() => loads.forEach((load) => load.isLoadingError && void load.refetch())} />
         : loads.some((load) => !load.data) ? <Loading />
         : (
           <>
