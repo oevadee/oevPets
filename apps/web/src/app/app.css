@@ -5,6 +5,8 @@ body { margin: 0; }
 .form-page { justify-self: center; width: 100%; max-width: 400px; }
 .stack { display: grid; gap: var(--oev-spacing-md); }
 .stack > p { margin: 0; }
+/* As wide as their words, like those of the profile and the account. */
+.oev-settings .stack > button { justify-self: start; }
 .page-head { min-height: var(--oev-min-touch); }
 
 .bar { border-bottom: 1px solid var(--oev-line); }
