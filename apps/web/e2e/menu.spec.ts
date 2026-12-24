@@ -70,3 +70,12 @@ test('the bar has the tabs of the iPhone in order, and marks a section on its pa
   await expect(marked).toHaveText(['Settings']);
   await expect(marked).toHaveAttribute('aria-current', 'page');
 });
+
+test('an address that leads nowhere keeps the bar', async ({ page }) => {
+  await arrive(page, 'Ana');
+  await page.goto('/nowhere/at/all');
+  await expect(page.getByRole('heading', { name: 'This page is not here' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Go to Today' }).click();
+  await expect(page).toHaveURL('/');
+});
