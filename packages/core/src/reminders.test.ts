@@ -4,7 +4,7 @@ import { newItem, readItem, type Item } from './items';
 import { newPet } from './pets';
 import { MAX_REMINDERS, planReminders, type ReminderInput } from './reminders';
 
-const ana = { userId: 'ana', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'ana', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const now = new Date('2026-12-22T12:00:00+01:00');
 const schedule = {
   id: 's', householdId: 'h1', medicineId: 'm', dose: '1 tablet', repeat: 'days', every: 1, times: ['08:00'],

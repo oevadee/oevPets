@@ -1,4 +1,5 @@
 import type { Client } from './account';
+import { avatarUrl } from './avatars';
 import type { Day } from './dates';
 import { CloudError } from './errors';
 import { POST_BUCKET, photoUrl } from './photos';
@@ -13,6 +14,7 @@ export type Post = {
   userId: string;
   username: string;
   displayName: string;
+  pictureUrl: string | null;
   createdAt: string;
   body: string;
   photoPath: string | null;
@@ -23,7 +25,7 @@ export type Post = {
   comments: number;
 };
 
-export type Comment = Pick<Post, 'id' | 'userId' | 'username' | 'displayName' | 'createdAt' | 'body'>;
+export type Comment = Pick<Post, 'id' | 'userId' | 'username' | 'displayName' | 'pictureUrl' | 'createdAt' | 'body'>;
 
 export type PostDraft = { id: string; body: string; jpeg: Blob | ArrayBuffer | null; walkId: string | null };
 
@@ -67,6 +69,7 @@ export function createPosts(client: Client) {
         userId: row.user_id,
         username: row.username,
         displayName: row.display_name,
+        pictureUrl: avatarUrl(client, row.avatar_path),
         createdAt: row.created_at,
         body: row.body,
         photoPath: row.photo_path,
@@ -117,7 +120,8 @@ export function createPosts(client: Client) {
       const { data, error } = await client.rpc('post_comments', { p_post: postId });
       if (error) throw new CloudError('load the comments', error);
       return data.map((row) => ({
-        id: row.id, userId: row.user_id, username: row.username, displayName: row.display_name, createdAt: row.created_at, body: row.body,
+        id: row.id, userId: row.user_id, username: row.username, displayName: row.display_name, pictureUrl: avatarUrl(client, row.avatar_path),
+        createdAt: row.created_at, body: row.body,
       }));
     },
 

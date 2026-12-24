@@ -1,4 +1,5 @@
 import type { Client } from './account';
+import { AVATAR_BUCKET } from './avatars';
 import { CloudError } from './errors';
 
 const BUCKET = 'pet-photos';
@@ -48,6 +49,9 @@ export async function deletePhotos(client: Client, householdId: string): Promise
   // A folder for each pet or item. A folder goes away with its last file.
   for (const folder of await filesIn(client, BUCKET, householdId)) await empty(client, BUCKET, folder);
 }
+
+/** Every profile picture of this person. */
+export const deleteAvatars = (client: Client, userId: string): Promise<void> => empty(client, AVATAR_BUCKET, userId);
 
 /** Every photo that this person shared with friends. */
 export const deletePostPhotos = (client: Client, userId: string): Promise<void> => empty(client, POST_BUCKET, userId);

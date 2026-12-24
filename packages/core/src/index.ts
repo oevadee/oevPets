@@ -1,9 +1,9 @@
 /** What both apps share. Nothing here may import React, React Native or a browser API. */
-export { createAccount, DB, type Account, type Client, type SignInResult, type SignUpResult } from './account';
+export { createAccount, DB, type Account, type Client, type ForgotResult, type SignInResult, type SignUpResult } from './account';
 export { createAccountData, describeLeaving, describeLogin, type AccountData } from './accountData';
 export type { Database } from './database';
-export { checkEmail, checkPassword, MIN_PASSWORD, signInMessages, signUpMessages } from './credentials';
-export { checkDisplayName, checkUsername, cleanUsername, profileMessages, type Profile, type SaveProfileResult } from './profile';
+export { AVATAR_SIZE } from './avatars';
+export type { KnownProfile, Profile, SaveProfileResult } from './profile';
 export { addDays, age, dayIn, isDay, momentIn, mondayOf, today, type Day } from './dates';
 export { CloudError } from './errors';
 export {

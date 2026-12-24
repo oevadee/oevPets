@@ -1,7 +1,7 @@
 import type { Client } from './account';
 import { CloudError } from './errors';
 import { createHouseholds, isOwner, type Household } from './households';
-import { deletePhotos, deletePostPhotos } from './photos';
+import { deleteAvatars, deletePhotos, deletePostPhotos } from './photos';
 
 /** Nobody else is in it, so it goes when this person deletes their account. */
 const isAlone = (household: Household, userId: string): boolean => household.people.every((person) => person.userId === userId);
@@ -20,25 +20,27 @@ export function describeLeaving(household: Household, userId: string): string {
 /** What deleting the account in oevPets does to the login. `others` are the other apps that use it. */
 export const describeLogin = (others: string[]): string =>
   (others.length
-    ? `Your name and what is only yours in oevPets are deleted at once, for good. Your login stays for ${others.join(' and ')}.`
-    : 'Your login, your name and your username are deleted at once, for good.');
+    ? `What is only yours in oevPets is deleted at once, for good. Your login, name and picture stay for ${others.join(' and ')}.`
+    : 'Your login, your name, your username and your picture are deleted at once, for good.');
 
 export type AccountData = ReturnType<typeof createAccountData>;
 
 export function createAccountData(client: Client) {
+  /** The other apps that this login is for, such as oevFits. */
+  async function otherApps(): Promise<string[]> {
+    const { data, error } = await client.rpc('my_other_apps');
+    if (error) throw new CloudError('look up your other apps', error);
+    return data;
+  }
+
   return {
+    otherApps,
+
     /** Everything that this person can see, as the text of a JSON file. */
     async export(): Promise<string> {
       const { data, error } = await client.rpc('export_data');
       if (error) throw new CloudError('collect your data', error);
       return JSON.stringify(data, null, 2);
-    },
-
-    /** The other apps that this login is for, such as oevFits. */
-    async otherApps(): Promise<string[]> {
-      const { data, error } = await client.rpc('my_other_apps');
-      if (error) throw new CloudError('look up your other apps', error);
-      return data;
     },
 
     /**
@@ -56,6 +58,8 @@ export function createAccountData(client: Client) {
         if (isAlone(household, userId)) await deletePhotos(client, household.id);
       }
       await deletePostPhotos(client, userId);
+      // The other apps show the same picture.
+      if ((await otherApps()).length === 0) await deleteAvatars(client, userId);
       const { error } = await client.rpc('delete_account');
       if (error) throw new CloudError('delete your account', error);
     },
