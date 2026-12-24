@@ -171,3 +171,14 @@ test('a new pet is thrown away only after a question, and the screen closes whil
   await press('Close');
   expect(mockRouter.back).toHaveBeenCalled();
 });
+
+test('a measurement is deleted only after a question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  mockPets.measurements.mockResolvedValue([{ id: 'w1', petId: 'p1', kind: 'weight', value: 12500, measuredOn: '2026-12-22' }]);
+  await show(<PetScreen />);
+  await press('Delete 12.5 kg');
+  expect(alert.mock.lastCall![0]).toBe('Delete 12.5 kg?');
+  expect(mockPets.deleteMeasurement).not.toHaveBeenCalled();
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockPets.deleteMeasurement).toHaveBeenCalledWith('w1');
+});

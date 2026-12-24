@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import Storage from 'expo-sqlite/kv-store';
 import { ThemeProvider } from 'oev-design-system/native';
 import type { ReactElement } from 'react';
+import { Alert } from 'react-native';
 
 import FoodScreen from '@/app/(app)/(tabs)/food';
 import TodayScreen from '@/app/(app)/(tabs)/index';
@@ -16,7 +17,7 @@ import { Meals } from './Meals';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
 let mockParams: Record<string, string> = {};
-const mockFoods = { list: jest.fn(), plans: jest.fn(), feedings: jest.fn(), send: jest.fn(), addStock: jest.fn(), addPlan: jest.fn() };
+const mockFoods = { list: jest.fn(), plans: jest.fn(), feedings: jest.fn(), send: jest.fn(), addStock: jest.fn(), addPlan: jest.fn(), archivePlan: jest.fn() };
 const mockPets = { list: jest.fn() };
 const mockHouseholds = { list: jest.fn() };
 
@@ -190,4 +191,14 @@ test('a food starts with what is left of it', async () => {
   await open(<FoodDetailsScreen />);
   expect(await screen.findByRole('header', { name: 'Kibble' })).toBeTruthy();
   expect(screen.getByText('Treat · 2 kg left')).toBeTruthy();
+});
+
+test('a meal is removed only after a question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await open(<Meals pet={pet('rex', 'Rex')} />);
+  await press('Remove Kibble, 08:00 · 120 g');
+  expect(alert.mock.lastCall![0]).toBe('Remove Kibble at 08:00?');
+  expect(mockFoods.archivePlan).not.toHaveBeenCalled();
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockFoods.archivePlan).toHaveBeenCalledWith('plan-rex');
 });

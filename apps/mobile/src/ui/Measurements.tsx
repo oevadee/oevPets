@@ -1,10 +1,11 @@
 import {
   formatMeasurement, measurementName, measurementUnit, parseMeasurement, speciesOf, today,
-  type MeasurementKind, type Pet,
+  type Measurement, type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
 import { Button, Segmented, SettingsCard, Text } from 'oev-design-system/native';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
 import { DayField } from './DayField';
 import { ErrorText } from './ErrorText';
@@ -20,6 +21,14 @@ export function Measurements({ pet }: { pet: Pet }) {
   const remove = useDeleteMeasurement(pet.id);
   if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
   const shown = data?.filter((one) => one.kind === kind);
+  const dayOf = ({ measuredOn }: Measurement) => new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' });
+
+  const ask = (one: Measurement) =>
+    Alert.alert(`Delete ${formatMeasurement(kind, one.value)}?`, `The ${measurementName(kind).toLowerCase()} of ${dayOf(one)} is deleted for good.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(one.id) },
+    ]);
+
   return (
     <SettingsCard title="Measurements" icon="ruler.fill">
       {kinds.length > 1 ? (
@@ -28,18 +37,14 @@ export function Measurements({ pet }: { pet: Pet }) {
       <MeasureForm key={kind} pet={pet} kind={kind} />
       {!shown ? <Loading /> : shown.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : (
         <Rows>
-          {shown.map(({ id, value, measuredOn }) => (
-            <Row
-              key={id}
-              title={formatMeasurement(kind, value)}
-              lines={[new Date(`${measuredOn}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })]}
-            >
+          {shown.map((one) => (
+            <Row key={one.id} title={formatMeasurement(kind, one.value)} lines={[dayOf(one)]}>
               <Button
                 variant="danger"
                 label="Delete"
-                accessibilityLabel={`Delete ${formatMeasurement(kind, value)}`}
+                accessibilityLabel={`Delete ${formatMeasurement(kind, one.value)}`}
                 disabled={remove.isPending}
-                onPress={() => remove.mutate(id)}
+                onPress={() => ask(one)}
               />
             </Row>
           ))}

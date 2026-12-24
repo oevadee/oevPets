@@ -1,8 +1,9 @@
-import { formatGrams, parseGrams, type Food, type Pet } from '@oevpets/core';
+import { formatGrams, parseGrams, type Food, type Pet, type Plan } from '@oevpets/core';
 import { useAddPlan, useArchivePlan, useData, useFoods, usePlans } from '@oevpets/data';
 import { useRouter } from 'expo-router';
 import { Button, SettingsCard } from 'oev-design-system/native';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
 import { clockOf, fromClock } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
@@ -22,16 +23,24 @@ export function Meals({ pet }: { pet: Pet }) {
   const failed = foods.isLoadingError ? foods : plans.isLoadingError ? plans : null;
   if (failed) return <Problem soft error={failed.error!} onRetry={failed.refetch} />;
   if (!foods.data || !plans.data) return <Loading />;
+  const nameOf = ({ foodId }: Plan) => foods.data!.find(({ id }) => id === foodId)?.name ?? 'Removed food';
+
+  const ask = (plan: Plan) =>
+    Alert.alert(`Remove ${nameOf(plan)} at ${plan.at}?`, `${pet.name} no longer gets it every day. What was fed stays in the history.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => remove.mutate(plan.id) },
+    ]);
+
   const choices = foods.data.filter(({ householdId }) => householdId === pet.householdId);
   return (
     <SettingsCard title="Meals every day" icon="fork.knife">
       <Rows>
         {plans.data.filter(({ petId }) => petId === pet.id).map((plan) => {
-          const name = foods.data!.find(({ id }) => id === plan.foodId)?.name ?? 'Removed food';
+          const name = nameOf(plan);
           const details = `${plan.at} · ${formatGrams(plan.grams)}`;
           return (
             <Row key={plan.id} title={name} lines={[details]}>
-              <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${name}, ${details}`} disabled={remove.isPending} onPress={() => remove.mutate(plan.id)} />
+              <Button variant="danger" label="Remove" accessibilityLabel={`Remove ${name}, ${details}`} disabled={remove.isPending} onPress={() => ask(plan)} />
             </Row>
           );
         })}

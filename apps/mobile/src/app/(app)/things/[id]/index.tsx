@@ -109,7 +109,7 @@ function FitCard({ item, pet, checks }: { item: Item; pet: Pet; checks: FitCheck
         {mine.slice(0, SHOWN).map((one) => (
           <View key={one.id} style={styles.row}>
             <Text style={styles.grow}>{shortDay(one.checkedOn)} · {fitNames[one.result]}</Text>
-            <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => ask(one)} />
+            <Button variant="danger" label="Delete" accessibilityLabel={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => ask(one)} />
           </View>
         ))}
       </Rows>
@@ -152,7 +152,7 @@ function Washes({ item, home, washes }: { item: Item; home: Home; washes: Wash[]
         {mine.slice(0, SHOWN).map((wash) => (
           <View key={wash.id} style={styles.row}>
             <Text style={styles.grow}>{about(wash)}</Text>
-            <Button variant="quiet" label="Delete" accessibilityLabel={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => ask(wash)} />
+            <Button variant="danger" label="Delete" accessibilityLabel={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => ask(wash)} />
           </View>
         ))}
       </Rows>

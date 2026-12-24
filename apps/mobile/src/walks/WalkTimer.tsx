@@ -25,7 +25,7 @@ export function WalkTimer({ pets }: { pets: Pet[] }) {
     <SettingsCard title={names.length ? `Walking with ${names.join(', ')}` : 'Walking'} icon="figure.walk">
       <Elapsed since={walk.startedAt} />
       <Button label="Finish walk" icon="flag.checkered" onPress={() => router.push('/walks/new?timer=1')} />
-      <Button label="Discard" variant="quiet" onPress={discard} />
+      <Button label="Discard" variant="danger" onPress={discard} />
     </SettingsCard>
   );
 }

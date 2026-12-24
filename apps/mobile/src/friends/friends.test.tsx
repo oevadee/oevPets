@@ -184,3 +184,15 @@ test('says that a friend shows no pets only once that is known', async () => {
   await press('Try again');
   expect(await screen.findByRole('button', { name: 'Ben, @ben · Shows no pets' })).toBeTruthy();
 });
+
+test('a comment is deleted only after a question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  mockPosts.comments.mockResolvedValue([{ id: 'c1', userId: 'ana', username: 'ana', displayName: 'Ana', body: 'Hi', createdAt: '2026-12-22T11:00:00Z' }]);
+  await show(<FriendsScreen />);
+  await press('Show comments, 0');
+  await press('Delete the comment from you');
+  expect(alert.mock.lastCall![0]).toBe('Delete your comment?');
+  expect(mockPosts.deleteComment).not.toHaveBeenCalled();
+  await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
+  expect(mockPosts.deleteComment).toHaveBeenCalledWith('c1');
+});
