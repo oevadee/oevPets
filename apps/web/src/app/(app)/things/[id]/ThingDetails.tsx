@@ -32,7 +32,7 @@ function Details({ item, home }: { item: Item; home: Home }) {
       <div className="row">
         <Photo of={item} size={96} />
         <div className="grow">
-          <h1 className="title">{item.name}</h1>
+          <h1 className="oev-title">{item.name}</h1>
           <p className="oev-muted">
             {[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
           </p>

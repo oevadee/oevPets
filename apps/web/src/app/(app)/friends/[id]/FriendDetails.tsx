@@ -35,7 +35,7 @@ function Details({ person }: { person: Friend }) {
       <div className="row">
         <Avatar name={displayName} seed={userId} size={64} />
         <div className="grow">
-          <h1 className="title">{displayName}</h1>
+          <h1 className="oev-title">{displayName}</h1>
           <p className="oev-muted">@{person.username} · {STATES[state]}</p>
         </div>
       </div>

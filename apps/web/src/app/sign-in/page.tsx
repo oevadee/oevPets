@@ -11,7 +11,7 @@ export default async function SignInPage() {
   if (await getAccount()) redirect('/');
   return (
     <main className="narrow stack">
-      <h1 className="title">oevPets</h1>
+      <h1 className="oev-title">oevPets</h1>
       <p className="oev-muted">Food, walks, meds, toys and gear for your pets.</p>
       <SignInForm />
     </main>

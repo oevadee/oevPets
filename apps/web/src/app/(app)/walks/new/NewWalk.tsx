@@ -11,7 +11,7 @@ import { WithHome } from '@/ui/WithHome';
 export function NewWalk() {
   return (
     <>
-      <h1 className="title">Log a walk</h1>
+      <h1 className="oev-title">Log a walk</h1>
       <WithHome>{(home) => (home.pets.some((pet) => hasModule(pet, 'walks')) ? <Form home={home} /> : <NoPets />)}</WithHome>
     </>
   );

@@ -16,7 +16,7 @@ export function LogWash({ itemId }: { itemId: string | null }) {
   const failed = items.isLoadingError ? items : washes.isLoadingError ? washes : null;
   return (
     <>
-      <h1 className="title">Log a wash</h1>
+      <h1 className="oev-title">Log a wash</h1>
       <WithHome>
         {({ pets }) =>
           failed ? <Problem error={failed.error!} onRetry={failed.refetch} />

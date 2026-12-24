@@ -29,7 +29,7 @@ function Details({ food }: { food: Food }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="title">{food.name}</h1>
+      <h1 className="oev-title">{food.name}</h1>
       <Stock food={food} />
       <FoodForm start={food} />
       <Button variant="danger" label="Remove food" onPress={() => setAsking(true)} />

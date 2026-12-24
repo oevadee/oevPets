@@ -10,7 +10,7 @@ import { WithHome } from '@/ui/WithHome';
 export function NewThing({ petId }: { petId: string }) {
   return (
     <>
-      <h1 className="title">Add a thing</h1>
+      <h1 className="oev-title">Add a thing</h1>
       <WithHome>{(home) => <Form home={home} petId={petId} />}</WithHome>
     </>
   );

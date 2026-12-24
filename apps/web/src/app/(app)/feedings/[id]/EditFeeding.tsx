@@ -28,7 +28,7 @@ function Edit({ feeding }: { feeding: Feeding }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="title">Edit feeding</h1>
+      <h1 className="oev-title">Edit feeding</h1>
       <WithHome>{(home) => <FeedingForm start={{ ...feeding, grams: String(feeding.grams) }} home={home} />}</WithHome>
       <Button variant="danger" label="Delete feeding" onPress={() => setAsking(true)} />
       <ConfirmDialog

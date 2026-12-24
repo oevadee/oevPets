@@ -15,7 +15,7 @@ import { Problem } from '@/ui/Problem';
 export function SharePost({ walkId }: { walkId: string | null }) {
   return (
     <>
-      <h1 className="title">{walkId ? 'Share a walk' : 'Share a photo'}</h1>
+      <h1 className="oev-title">{walkId ? 'Share a walk' : 'Share a photo'}</h1>
       {walkId ? <WithWalk id={walkId} /> : <Form walk={null} />}
     </>
   );

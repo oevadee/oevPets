@@ -26,7 +26,7 @@ export function DeleteAccount() {
   };
   return (
     <>
-      <h1 className="title">Delete account</h1>
+      <h1 className="oev-title">Delete account</h1>
       {isLoadingError ? <Problem error={error} onRetry={refetch} /> : !households || isLoading ? <Loading /> : (
         <Card>
           <div className="stack">

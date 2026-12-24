@@ -12,7 +12,7 @@ export default async function WelcomePage() {
   if (await getProfile()) redirect('/');
   return (
     <main className="narrow stack">
-      <h1 className="title">Welcome</h1>
+      <h1 className="oev-title">Welcome</h1>
       <p className="oev-muted">Choose how other people see you.</p>
       <ProfileForm submitLabel="Continue" />
     </main>

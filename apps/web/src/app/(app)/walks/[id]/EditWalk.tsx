@@ -29,7 +29,7 @@ function Edit({ walk }: { walk: Walk }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="title">Edit walk</h1>
+      <h1 className="oev-title">Edit walk</h1>
       <WithHome>{(home) => <WalkForm start={walkFields(walk)} home={home} />}</WithHome>
       <Share walk={walk} />
       <Button variant="danger" label="Delete walk" onPress={() => setAsking(true)} />

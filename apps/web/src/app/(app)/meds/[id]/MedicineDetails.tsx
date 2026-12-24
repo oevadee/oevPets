@@ -24,7 +24,7 @@ function Details({ medicine, schedules }: { medicine: Medicine; schedules: Sched
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="title">{medicine.name}</h1>
+      <h1 className="oev-title">{medicine.name}</h1>
       {medicine.archived ? <p className="oev-muted">No longer given.</p> : <Schedules medicine={medicine} schedules={schedules} />}
       <History medicine={medicine} schedules={schedules} />
       {medicine.archived ? null : (
