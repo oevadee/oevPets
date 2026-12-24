@@ -13,19 +13,16 @@ import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
+import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 import { WeekChart } from '@/walks/WeekChart';
 
 export default function WalksScreen() {
   return (
     <Screen scroll style={styles.screen}>
+      <TabHead title="Walks" />
       <WithHome>
-        {(home) => (
-          <>
-            <Text variant="title">Walks</Text>
-            {home.pets.length === 0 ? <NoPets /> : <History home={home} />}
-          </>
-        )}
+        {(home) => (home.pets.length === 0 ? <NoPets /> : <History home={home} />)}
       </WithHome>
     </Screen>
   );

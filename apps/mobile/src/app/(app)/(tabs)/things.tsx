@@ -1,7 +1,7 @@
 import { gearNames, type Item, type ItemKind } from '@oevpets/core';
 import { useItems, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, EmptyState, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, EmptyState, Screen, SettingsCard, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -10,6 +10,7 @@ import { RefusedWashes } from '@/things/RefusedWashes';
 import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
+import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
 const GROUPS: { kind: ItemKind; title: string; icon: string }[] = [
@@ -21,13 +22,9 @@ const GROUPS: { kind: ItemKind; title: string; icon: string }[] = [
 export default function ThingsScreen() {
   return (
     <Screen scroll style={styles.screen}>
+      <TabHead title="Things" />
       <WithHome>
-        {(home) => (
-          <>
-            <Text variant="title">Things</Text>
-            {home.pets.length === 0 ? <NoPets /> : <Things pets={home.pets} />}
-          </>
-        )}
+        {(home) => (home.pets.length === 0 ? <NoPets /> : <Things pets={home.pets} />)}
       </WithHome>
     </Screen>
   );

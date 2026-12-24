@@ -22,7 +22,7 @@ export function HouseholdStart() {
 
   return (
     <>
-      <Text variant="title">Hi {profile.displayName}</Text>
+      <Text variant="heading">Hi {profile.displayName}</Text>
       <Text color="textMuted">Pets belong to a household, so that everybody at home can take care of them.</Text>
       <SettingsCard title="Start a household" icon="house.fill">
         <Field label="Household name" autoCapitalize="words" value={name} onChangeText={setName} error={problem ?? create.error?.message} />

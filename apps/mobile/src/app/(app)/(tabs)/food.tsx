@@ -10,15 +10,16 @@ import { describeStock } from '@/food/describeStock';
 import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
+import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
 export default function FoodScreen() {
   return (
     <Screen scroll style={styles.screen}>
+      <TabHead title="Food" />
       <WithHome>
         {(home) => (
           <>
-            <Text variant="title">Food</Text>
             <Foods />
             <History home={home} />
           </>
