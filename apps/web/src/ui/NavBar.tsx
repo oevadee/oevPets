@@ -5,15 +5,23 @@ import { usePathname } from 'next/navigation';
 import { IconButton } from 'oev-design-system/web';
 import { useEffect, useRef } from 'react';
 
-const LINKS = [
-  { href: '/', label: 'Today' },
-  { href: '/walks', label: 'Walks' },
-  { href: '/food', label: 'Food' },
-  { href: '/things', label: 'Things' },
-  { href: '/pets', label: 'Pets' },
-  { href: '/friends', label: 'Friends' },
-  { href: '/settings', label: 'Settings' },
+/** The same places as the tabs of the iPhone, in the same order. Then what opens from the side there. */
+const GROUPS = [
+  [
+    { href: '/', label: 'Today' },
+    { href: '/walks', label: 'Walks' },
+    { href: '/food', label: 'Food' },
+    { href: '/pets', label: 'Pets' },
+    { href: '/things', label: 'Things' },
+  ],
+  [
+    { href: '/friends', label: 'Friends' },
+    { href: '/settings', label: 'Settings' },
+  ],
 ];
+
+/** `true` stands for a page inside a section, such as a pet in Pets. Every path starts with `/`, so Today has none. */
+const current = (path: string, href: string) => (path === href ? 'page' : path.startsWith(`${href}/`) ? true : undefined);
 
 /** The links in a row, or on a small screen behind a button that slides them in. app.css picks which. */
 export function NavBar() {
@@ -29,10 +37,14 @@ export function NavBar() {
     return () => wide.removeEventListener('change', close);
   }, []);
 
-  const links = LINKS.map(({ href, label }) => (
-    <Link key={href} href={href} aria-current={path === href ? 'page' : undefined} onClick={close}>
-      {label}
-    </Link>
+  const links = GROUPS.map((group) => (
+    <div key={group[0]!.href} className="nav-group">
+      {group.map(({ href, label }) => (
+        <Link key={href} href={href} aria-current={current(path, href)} onClick={close}>
+          {label}
+        </Link>
+      ))}
+    </div>
   ));
   return (
     <>

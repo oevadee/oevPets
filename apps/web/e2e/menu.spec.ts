@@ -41,3 +41,20 @@ test('on a phone the links slide in from a menu button', async ({ page }) => {
   await page.getByRole('link', { name: 'Food', exact: true }).click();
   await expect(page).toHaveURL('/food');
 });
+
+test('the bar has the tabs of the iPhone in order, and marks a section on its pages', async ({ page }) => {
+  await arrive(page, 'Ana');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await expect(page.getByText('No pets yet')).toBeVisible();
+  const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+  await expect(links).toHaveText(['Today', 'Walks', 'Food', 'Pets', 'Things', 'Friends', 'Settings']);
+  const marked = page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]');
+  await expect(marked).toHaveText(['Today']);
+
+  await page.goto('/pets/new');
+  await expect(marked).toHaveText(['Pets']);
+  await expect(marked).toHaveAttribute('aria-current', 'true');
+  await page.goto('/settings');
+  await expect(marked).toHaveText(['Settings']);
+  await expect(marked).toHaveAttribute('aria-current', 'page');
+});
