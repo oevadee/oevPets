@@ -48,6 +48,27 @@ test('a picture that could not be sent says so', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add photo' })).toBeEnabled();
 });
 
+test('a change made elsewhere shows after coming back, and keeps what is being typed', async ({ page }) => {
+  await page.clock.install();
+  await arrive(page, 'Ana');
+  await toProfile(page).click();
+  const name = page.locator('.oev-profile h2');
+  await expect(name).toHaveText('Ana');
+
+  const elsewhere = await page.context().newPage();
+  await elsewhere.goto('/settings');
+  await elsewhere.getByLabel('Name', { exact: true }).fill('Ana K');
+  await elsewhere.getByRole('button', { name: 'Save' }).click();
+  await expect(elsewhere.getByRole('button', { name: 'Saved' })).toBeVisible();
+  await elsewhere.close();
+
+  await page.getByLabel('Username').fill('half_typ');
+  await page.clock.fastForward(61_000);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(name).toHaveText('Ana K');
+  await expect(page.getByLabel('Username')).toHaveValue('half_typ');
+});
+
 test('a forgotten password gives the same answer for every email', async ({ page }) => {
   await page.goto('/sign-in');
   await page.getByRole('button', { name: 'Forgot password?' }).click();
