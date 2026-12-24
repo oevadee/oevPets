@@ -1,6 +1,6 @@
 import type { Profile } from '@oevpets/core';
 import Storage from 'expo-sqlite/kv-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { themeSync } from '@/theme/storage';
@@ -15,7 +15,11 @@ export type SessionState =
   | { status: 'loading' | 'signed-out' | 'needs-profile' | 'unknown' }
   | { status: 'ready'; profile: Profile };
 
-export type Session = SessionState & { email: string | null; reload: () => Promise<void> };
+export type Session = SessionState & {
+  email: string | null;
+  /** Loads the profile again. False when there was no answer; then nothing changes. */
+  reload: () => Promise<boolean>;
+};
 
 const SessionContext = createContext<Session | null>(null);
 
@@ -43,33 +47,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const load = useCallback(async (id: string): Promise<SessionState> => {
-    try {
-      const profile = await account.profile(id);
-      if (!profile) return { status: 'needs-profile' };
-      Storage.setItemSync(profileKey(id), JSON.stringify(profile));
-      return { status: 'ready', profile };
-    } catch {
-      const saved = Storage.getItemSync(profileKey(id));
-      return saved ? { status: 'ready', profile: JSON.parse(saved) } : { status: 'unknown' };
-    }
+  // Only the newest load counts: an older answer could undo what was just saved, or be about somebody who left.
+  const newest = useRef(0);
+  const load = useCallback(async (id: string): Promise<boolean> => {
+    const mine = ++newest.current;
+    const profile = await account.profile(id).catch(() => undefined);
+    if (mine !== newest.current) return true;
+    if (profile) Storage.setItemSync(profileKey(id), JSON.stringify(profile));
+    setState((now) => {
+      if (profile) return { status: 'ready', profile };
+      if (profile === null) return { status: 'needs-profile' };
+      return now.status === 'loading' ? { status: 'unknown' } : now; // No answer: what is there stays.
+    });
+    return profile !== undefined;
   }, []);
 
   useEffect(() => {
     if (userId === undefined) return;
     if (userId === null) return setState({ status: 'signed-out' });
-    let current = true;
     const saved = Storage.getItemSync(profileKey(userId));
     setState(saved ? { status: 'ready', profile: JSON.parse(saved) } : { status: 'loading' });
-    void load(userId).then((next) => current && setState(next));
+    void load(userId);
+    // The name or picture may have changed in another app.
+    const appState = AppState.addEventListener('change', (next) => void (next === 'active' && load(userId)));
     return () => {
-      current = false;
+      newest.current++;
+      appState.remove();
     };
   }, [userId, load]);
 
-  const reload = useCallback(async () => {
-    if (userId) setState(await load(userId));
-  }, [userId, load]);
+  const reload = useCallback(async () => (userId ? load(userId) : true), [userId, load]);
 
   const session = useMemo(() => ({ ...state, email, reload }), [state, email, reload]);
   return <SessionContext value={session}>{children}</SessionContext>;

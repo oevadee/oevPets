@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
-import { Text } from 'react-native';
+import { AppState, Text } from 'react-native';
 
 import { themeSync } from '@/theme/storage';
 
@@ -26,12 +26,15 @@ jest.mock('./client', () => ({
   },
 }));
 
-const profile = { userId: 'u1', username: 'ana', displayName: 'Ana' };
+const profile = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null };
 const load = jest.mocked(account.profile);
 let change: (event: string, session: { user: { id: string } } | null) => void;
 
+let seen: string[];
+let session: ReturnType<typeof useSession>;
 function Status() {
-  const session = useSession();
+  session = useSession();
+  seen.push(session.status);
   return <Text>{session.status === 'ready' ? session.profile.displayName : session.status}</Text>;
 }
 
@@ -40,7 +43,16 @@ async function start(userId: string | null) {
   await act(async () => change('INITIAL_SESSION', userId ? { user: { id: userId } } : null));
 }
 
+const listeners = new Set<(state: 'active' | 'background') => void>();
+const comeBack = () => act(async () => listeners.forEach((listener) => listener('active')));
+
 beforeEach(() => {
+  seen = [];
+  listeners.clear();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+    listeners.add(listener as never);
+    return { remove: () => void listeners.delete(listener as never) } as never;
+  });
   void Storage.clear();
   load.mockReset();
   jest.mocked(client.auth.onAuthStateChange).mockImplementation((listener) => {
@@ -88,5 +100,46 @@ test('signing out hides the profile', async () => {
   load.mockResolvedValue(profile);
   await start('u1');
   await act(async () => change('SIGNED_OUT', null));
+  expect(screen.getByText('signed-out')).toBeTruthy();
+});
+
+test('coming back shows what another app changed, without a trace of loading', async () => {
+  load.mockResolvedValue(profile);
+  await start('u1');
+  seen = [];
+  load.mockResolvedValue({ ...profile, displayName: 'Anna', pictureUrl: 'https://example.com/p.jpg' });
+  await comeBack();
+  expect(screen.getByText('Anna')).toBeTruthy();
+  expect(new Set(seen)).toEqual(new Set(['ready']));
+  // Also the next time, without a connection.
+  load.mockRejectedValue(new Error('offline'));
+  await comeBack();
+  expect(screen.getByText('Anna')).toBeTruthy();
+});
+
+test('coming back without a connection leaves somebody new where they are', async () => {
+  load.mockResolvedValue(null);
+  await start('u1');
+  load.mockRejectedValue(new Error('offline'));
+  await comeBack();
+  expect(screen.getByText('needs-profile')).toBeTruthy();
+});
+
+test('an old answer does not undo a newer one, nor show somebody who left', async () => {
+  load.mockResolvedValue(profile);
+  await start('u1');
+  let answer = (_: typeof profile) => {};
+  const late = () => load.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+  late();
+  await comeBack();
+  load.mockResolvedValue({ ...profile, displayName: 'Anna' });
+  await act(async () => void (await session.reload()));
+  await act(async () => answer(profile));
+  expect(screen.getByText('Anna')).toBeTruthy();
+
+  late();
+  await comeBack();
+  await act(async () => change('SIGNED_OUT', null));
+  await act(async () => answer(profile));
   expect(screen.getByText('signed-out')).toBeTruthy();
 });
