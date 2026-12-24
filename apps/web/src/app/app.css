@@ -54,7 +54,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .full { width: 100%; }
 .block { display: block; }
 .people, .pet-grid { list-style: none; margin: 0; padding: 0; }
-.people { display: grid; gap: var(--oev-spacing-md); margin-block: var(--oev-spacing-md); }
+.people { display: grid; gap: var(--oev-spacing-md); }
 .code { color: var(--oev-text); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; user-select: all; }
 
 .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--oev-spacing-md); }

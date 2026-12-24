@@ -3,9 +3,10 @@
 import { BLOCK_NOTE, describePet, REMOVE_NOTE, today, type Friend } from '@oevpets/core';
 import { useChangeFriend, useFriendPets, useFriends } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Avatar, Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
+import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Photo } from '@/ui/Photo';
 import { Problem } from '@/ui/Problem';
 
@@ -33,7 +34,7 @@ function Details({ person }: { person: Friend }) {
   return (
     <>
       <div className="row">
-        <Avatar name={displayName} seed={userId} size={64} />
+        <PersonAvatar of={person} size={64} />
         <div className="grow">
           <h1 className="oev-title">{displayName}</h1>
           <p className="oev-muted">@{person.username} · {STATES[state]}</p>

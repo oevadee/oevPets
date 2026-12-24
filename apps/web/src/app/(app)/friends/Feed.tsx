@@ -3,10 +3,11 @@
 import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Avatar, Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { momentOf, shortDay } from '@/lib/dates';
+import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Problem } from '@/ui/Problem';
 
 import { Comments } from './Comments';
@@ -56,7 +57,7 @@ function PostCard({ post }: { post: Post }) {
     <Card role="article" aria-label={`${name}, ${momentOf(post.createdAt)}`}>
       <div className="stack">
         <div className="row">
-          <Avatar name={post.displayName} seed={post.userId} />
+          <PersonAvatar of={post} />
           <span className="grow">
             {name}
             <span className="oev-note block">{momentOf(post.createdAt)}</span>
