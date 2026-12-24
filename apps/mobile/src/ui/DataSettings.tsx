@@ -1,10 +1,8 @@
 import { today } from '@oevpets/core';
 import { useExportData } from '@oevpets/data';
 import { File, Paths } from 'expo-file-system';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, ErrorText, SettingsCard, Text } from 'oev-design-system/native';
 import { Share } from 'react-native';
-
-import { ErrorText } from './ErrorText';
 
 /** Taking everything along. */
 export function DataSettings() {

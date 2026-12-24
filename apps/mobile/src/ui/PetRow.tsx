@@ -4,7 +4,7 @@ import { radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Photo } from './Avatar';
+import { Photo } from './Photo';
 
 /** A pet with something about it below its name. Opens the pet. `children` go below, on the same card. */
 export function PetRow({ pet, lines, children }: { pet: Pet; lines: string[]; children?: ReactNode }) {

@@ -1,10 +1,8 @@
 import { formatCode, isOwner, LAST_OWNER, type Household, type Person } from '@oevpets/core';
 import { useData, useHouseholds, useInvite, useRemovePerson } from '@oevpets/data';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Avatar, Button, ErrorText, SettingsCard, Text } from 'oev-design-system/native';
 import { Alert, Share, StyleSheet } from 'react-native';
 
-import { Avatar } from './Avatar';
-import { ErrorText } from './ErrorText';
 import { JoinForm } from './JoinForm';
 import { Loading } from './Loading';
 import { Problem } from './Problem';
@@ -53,7 +51,7 @@ function HouseholdCard({ household }: { household: Household }) {
             key={person.userId}
             title={person.displayName}
             lines={[`@${person.username}${person.role === 'owner' ? ' · Owner' : ''}`]}
-            picture={<Avatar name={person.displayName} seed={person.userId} />}
+            picture={<Avatar name={person.displayName} seed={person.userId} url={person.pictureUrl} />}
           >
             {person.userId === profile.userId ? (
               <Button variant="danger" label="Leave" accessibilityLabel={`Leave ${household.name}`} disabled={remove.isPending} onPress={() => ask(person)} />

@@ -2,13 +2,11 @@ import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl, useReport } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Button, EmptyState, radius, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Avatar, Button, EmptyState, ErrorText, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { momentOf, shortDay } from '@/dates';
-import { Avatar } from '@/ui/Avatar';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
@@ -49,7 +47,7 @@ function PostCard({ post }: { post: Post }) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={styles.head}>
-        <Avatar name={post.displayName} seed={post.userId} />
+        <Avatar name={post.displayName} seed={post.userId} url={post.pictureUrl} />
         <View style={styles.words}>
           <Text>{mine ? 'You' : post.displayName}</Text>
           <Text variant="caption" color="textMuted">{momentOf(post.createdAt)}</Text>

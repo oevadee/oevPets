@@ -3,7 +3,7 @@ import { useWashes, useZoneOf } from '@oevpets/data';
 import { useRouter } from 'expo-router';
 
 import { shortDay } from '@/dates';
-import { Photo } from '@/ui/Avatar';
+import { Photo } from '@/ui/Photo';
 import { Row } from '@/ui/Rows';
 
 /** A thing with its last wash. Opens it. */

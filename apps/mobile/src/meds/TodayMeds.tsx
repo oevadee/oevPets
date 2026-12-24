@@ -1,11 +1,10 @@
 import { dayIn, dosesToday, VET_ADVICE, type DueDose, type Pet } from '@oevpets/core';
 import { useData, useDoses, useMedicines, useSchedules, useZoneOf } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, ErrorText, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { shortDay } from '@/dates';
-import { ErrorText } from '@/ui/ErrorText';
 
 import { DoseLine } from './DoseLine';
 import { useGive } from './useLogDose';

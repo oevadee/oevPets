@@ -1,12 +1,11 @@
 import { dayIn, today, upkeepOf, type Item } from '@oevpets/core';
 import { useItems, useWash, useWashes, useZoneOf, type Home } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Chip, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, ErrorText, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DayField } from '@/ui/DayField';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';

@@ -3,13 +3,11 @@ import {
   type Measurement, type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
-import { Button, Segmented, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Segmented, SettingsCard, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { DayField } from './DayField';
-import { ErrorText } from './ErrorText';
-import { Field } from './Field';
 import { Loading } from './Loading';
 import { Problem } from './Problem';
 import { Row, Rows } from './Rows';
@@ -71,7 +69,7 @@ function MeasureForm({ pet, kind }: { pet: Pet; kind: MeasurementKind }) {
 
   return (
     <>
-      <Field
+      <TextField
         label={`${measurementName(kind)} (${measurementUnit(kind)})`}
         keyboardType="decimal-pad"
         value={text}

@@ -1,10 +1,9 @@
 import type { Pet } from '@oevpets/core';
 import { useArchivePet } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button } from 'oev-design-system/native';
+import { Button, ErrorText } from 'oev-design-system/native';
 import { Alert } from 'react-native';
 
-import { ErrorText } from '@/ui/ErrorText';
 import { ModalScreen } from '@/ui/ModalScreen';
 import { PetForm } from '@/ui/PetForm';
 import { WithPet } from '@/ui/WithPet';

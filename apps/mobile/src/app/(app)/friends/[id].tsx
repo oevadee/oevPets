@@ -1,12 +1,11 @@
 import { BLOCK_NOTE, describePet, REMOVE_NOTE, today, type Friend } from '@oevpets/core';
 import { useChangeFriend, useFriendPets, useFriends } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Avatar, Button, EmptyState, ErrorText, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { Avatar, Photo } from '@/ui/Avatar';
+import { Photo } from '@/ui/Photo';
 import { DetailHead } from '@/ui/DetailHead';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
@@ -31,7 +30,7 @@ function Details({ person }: { person: Friend }) {
   const router = useRouter();
   const stay = useChangeFriend();
   const leave = useChangeFriend(() => router.back());
-  const { userId, displayName, state } = person;
+  const { userId, displayName, pictureUrl, state } = person;
 
   const ask = (change: 'remove' | 'block') =>
     Alert.alert(change === 'block' ? `Block ${displayName}?` : `Remove ${displayName}?`, change === 'block' ? BLOCK_NOTE : REMOVE_NOTE, [
@@ -42,7 +41,7 @@ function Details({ person }: { person: Friend }) {
   return (
     <>
       <DetailHead
-        picture={<Avatar name={displayName} seed={userId} size={120} />}
+        picture={<Avatar name={displayName} seed={userId} url={pictureUrl} size={120} />}
         title={displayName}
         line={`@${person.username} · ${STATES[state]}`}
       />

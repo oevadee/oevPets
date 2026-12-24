@@ -1,10 +1,8 @@
 import { joinMessages } from '@oevpets/core';
 import { useJoinHousehold } from '@oevpets/data';
-import { Button, spacing } from 'oev-design-system/native';
+import { Button, spacing, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-
-import { Field } from './Field';
 
 export function JoinForm() {
   const join = useJoinHousehold();
@@ -17,7 +15,7 @@ export function JoinForm() {
 
   return (
     <View style={styles.form}>
-      <Field
+      <TextField
         label="Code"
         placeholder="ABCD-2345"
         autoCapitalize="characters"

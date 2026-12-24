@@ -4,7 +4,7 @@ import {
 } from '@oevpets/core';
 import { useArchiveMedicine, useChangeMedicine, useDoses, useEndSchedule, useNow, usePet, useZoneOf } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Screen, SettingsCard, spacing, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -14,8 +14,6 @@ import { describeSchedule, isOver } from '@/meds/Medicines';
 import { WithMedicine } from '@/meds/WithMedicine';
 import { ReminderHint } from '@/reminders/ReminderSettings';
 import { DetailHead } from '@/ui/DetailHead';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 import { Rows } from '@/ui/Rows';
@@ -153,8 +151,8 @@ function NameAndNote({ medicine }: { medicine: Medicine }) {
 
   return (
     <SettingsCard title="Details" icon="pencil">
-      <Field label="Name" autoCapitalize="sentences" value={name} onChangeText={(text) => edit({ name: text })} error={errors.name} />
-      <Field label="Notes" autoCapitalize="sentences" multiline value={note} onChangeText={(text) => edit({ note: text })} error={errors.note ?? save.error?.message} />
+      <TextField label="Name" autoCapitalize="sentences" value={name} onChangeText={(text) => edit({ name: text })} error={errors.name} />
+      <TextField label="Notes" autoCapitalize="sentences" multiline value={note} onChangeText={(text) => edit({ note: text })} error={errors.note ?? save.error?.message} />
       <Button variant="soft" label={save.isSuccess ? 'Saved' : 'Save'} loading={save.isPending} onPress={submit} />
     </SettingsCard>
   );

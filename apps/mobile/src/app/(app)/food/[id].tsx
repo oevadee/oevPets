@@ -1,15 +1,13 @@
 import { lastsUntil, parseGrams, today, type Food, type StockKind } from '@oevpets/core';
 import { useAddStock, useArchiveFood, useFoods, usePlans } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, Screen, Segmented, SettingsCard, spacing } from 'oev-design-system/native';
+import { Button, EmptyState, ErrorText, Screen, Segmented, SettingsCard, spacing, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 
 import { describeStock } from '@/food/describeStock';
 import { FoodForm } from '@/food/FoodForm';
 import { DetailHead } from '@/ui/DetailHead';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
@@ -72,7 +70,7 @@ function Stock({ food }: { food: Food }) {
   return (
     <SettingsCard title="Stock" icon="shippingbox">
       <Segmented label="What to enter" value={kind} onChange={setKind} options={KINDS} />
-      <Field
+      <TextField
         label={kind === 'pack' ? 'Grams in the pack' : 'Grams that are left'}
         keyboardType="number-pad"
         value={text}

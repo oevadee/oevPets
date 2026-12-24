@@ -1,13 +1,10 @@
 import { checkWords, type Comment, type Post } from '@oevpets/core';
 import { useAddComment, useComments, useData, useDeleteComment, useReport } from '@oevpets/data';
-import { Button, spacing, Text } from 'oev-design-system/native';
+import { Avatar, Button, ErrorText, spacing, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { momentOf } from '@/dates';
-import { Avatar } from '@/ui/Avatar';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
@@ -37,7 +34,7 @@ function Row({ comment, post }: { comment: Comment; post: Post }) {
     ]);
   return (
     <View style={styles.row}>
-      <Avatar name={comment.displayName} seed={comment.userId} size={32} />
+      <Avatar name={comment.displayName} seed={comment.userId} url={comment.pictureUrl} size={32} />
       <View style={styles.words}>
         <Text variant="caption" color="textMuted">{mine ? 'You' : comment.displayName} · {momentOf(comment.createdAt)}</Text>
         <Text>{comment.body}</Text>
@@ -72,7 +69,7 @@ function Write({ postId }: { postId: string }) {
 
   return (
     <>
-      <Field label="Your comment" autoCapitalize="sentences" autoCorrect spellCheck multiline value={body} onChangeText={setBody} error={wrong ?? add.error?.message} />
+      <TextField label="Your comment" autoCapitalize="sentences" autoCorrect spellCheck multiline value={body} onChangeText={setBody} error={wrong ?? add.error?.message} />
       <Button variant="soft" label="Send" loading={add.isPending} onPress={submit} />
     </>
   );

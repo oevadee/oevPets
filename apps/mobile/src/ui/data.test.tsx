@@ -48,7 +48,7 @@ jest.mock('@oevpets/core', () => ({
   createHouseholds: () => mockHouseholds,
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana] };
 
 let cache: QueryClient;
@@ -118,7 +118,7 @@ test('a login that oevFits uses too can stay, or go everywhere', async () => {
   mockAccountData.deleteAccount.mockResolvedValue(undefined);
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   await show(<DeleteAccountScreen />);
-  expect(await screen.findByText(/Your login stays for oevFits/)).toBeTruthy();
+  expect(await screen.findByText(/Your login, name and picture stay for oevFits/)).toBeTruthy();
   await press('Delete oevFits too');
   expect(alert.mock.lastCall![1]).toMatch(/oevPets and oevFits goes/);
   await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());

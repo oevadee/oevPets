@@ -1,7 +1,5 @@
 import { useDiscardUnsent, useMedicines, useUnsent } from '@oevpets/data';
-import { Button, SettingsCard } from 'oev-design-system/native';
-
-import { ErrorText } from '@/ui/ErrorText';
+import { Button, ErrorText, SettingsCard } from 'oev-design-system/native';
 
 import { DoseLine } from './DoseLine';
 

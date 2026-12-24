@@ -1,8 +1,7 @@
 import { useDiscardUnsent, useItems, useUnsent } from '@oevpets/data';
-import { Button, SettingsCard, Text } from 'oev-design-system/native';
+import { Button, ErrorText, SettingsCard, Text } from 'oev-design-system/native';
 
 import { shortDay } from '@/dates';
-import { ErrorText } from '@/ui/ErrorText';
 
 /** Washes on this phone that the server did not accept. */
 export function RefusedWashes() {

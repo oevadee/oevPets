@@ -32,8 +32,8 @@ jest.mock('@oevpets/core', () => ({
   createItems: () => ({ list: async () => [], washes: async () => [], fitChecks: async () => [] }),
 }));
 
-const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', role: 'owner' } as const;
-const ben = { userId: 'u2', username: 'ben', displayName: 'Ben', role: 'member' } as const;
+const ana = { userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: null, role: 'owner' } as const;
+const ben = { userId: 'u2', username: 'ben', displayName: 'Ben', pictureUrl: null, role: 'member' } as const;
 const home: Household = { id: 'h1', name: 'Home', timeZone: 'Europe/Warsaw', people: [ana, ben] };
 const rex: Pet = { ...newPet('p1', 'h1'), name: 'Rex', breed: 'Beagle', photoPath: null };
 

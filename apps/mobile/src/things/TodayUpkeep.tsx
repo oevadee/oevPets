@@ -1,9 +1,8 @@
 import { dayIn, fitNames, upkeepOf, type Pet } from '@oevpets/core';
 import { useFitChecks, useItems, useWash, useWashes, useZoneOf } from '@oevpets/data';
-import { Button, SettingsCard, spacing } from 'oev-design-system/native';
+import { Button, ErrorText, SettingsCard, spacing } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
-import { ErrorText } from '@/ui/ErrorText';
 import { Rows } from '@/ui/Rows';
 
 import { ItemRow } from './ItemRow';

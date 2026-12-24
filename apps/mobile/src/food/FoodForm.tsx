@@ -1,11 +1,9 @@
 import { checkFoodName, type FoodDraft, type Household } from '@oevpets/core';
 import { useSaveFood } from '@oevpets/data';
-import { Button, Segmented } from 'oev-design-system/native';
+import { Button, Segmented, Switch, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 
-import { Field } from '@/ui/Field';
 import { CancelButton } from '@/ui/ModalScreen';
-import { SwitchRow } from '@/ui/SwitchRow';
 
 export function FoodForm({ start, isNew = false, households = [], onSaved }: {
   start: FoodDraft;
@@ -37,8 +35,8 @@ export function FoodForm({ start, isNew = false, households = [], onSaved }: {
           options={households.map(({ id, name }) => ({ value: id, label: name }))}
         />
       ) : null}
-      <Field label="Name" autoCapitalize="sentences" value={food.name} onChangeText={(name) => edit({ name })} error={problem ?? save.error?.message} />
-      <SwitchRow label="This is a treat" value={food.isTreat} onChange={(isTreat) => edit({ isTreat })} />
+      <TextField label="Name" autoCapitalize="sentences" value={food.name} onChangeText={(name) => edit({ name })} error={problem ?? save.error?.message} />
+      <Switch label="This is a treat" value={food.isTreat} onChange={(isTreat) => edit({ isTreat })} />
       <Button label={isNew ? 'Add food' : save.isSuccess ? 'Saved' : 'Save'} loading={save.isPending} onPress={submit} />
       {isNew ? <CancelButton form={food} /> : null}
     </>

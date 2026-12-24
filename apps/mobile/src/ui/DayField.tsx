@@ -1,9 +1,7 @@
 import { today, type Day } from '@oevpets/core';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Button, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, ErrorText, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
-
-import { ErrorText } from './ErrorText';
 
 export type DayFieldProps = {
   label: string;

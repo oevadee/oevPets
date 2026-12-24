@@ -1,12 +1,11 @@
 import type { Medicine, Schedule } from '@oevpets/core';
 import { useDoses, useScheduleForm } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Text } from 'oev-design-system/native';
 
 import { shortDay } from '@/dates';
 import { ScheduleFields } from '@/meds/ScheduleFields';
 import { WithMedicine } from '@/meds/WithMedicine';
-import { ErrorText } from '@/ui/ErrorText';
 import { Loading } from '@/ui/Loading';
 import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
 

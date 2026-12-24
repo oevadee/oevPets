@@ -8,7 +8,7 @@ import { Meals } from '@/food/Meals';
 import { Medicines } from '@/meds/Medicines';
 import { PhotoButton } from '@/photo/PhotoButton';
 import { PetThings } from '@/things/PetThings';
-import { Photo } from '@/ui/Avatar';
+import { Photo } from '@/ui/Photo';
 import { DetailHead } from '@/ui/DetailHead';
 import { Measurements } from '@/ui/Measurements';
 import { WithPet } from '@/ui/WithPet';

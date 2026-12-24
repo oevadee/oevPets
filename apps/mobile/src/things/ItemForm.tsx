@@ -1,13 +1,10 @@
 import { fitNote, gearNames, isWorn, washNote, type GearType, type Item, type ItemFields, type ItemKind } from '@oevpets/core';
 import { useItemForm, type Home } from '@oevpets/data';
-import { Button, Chip, Segmented, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, ErrorText, Segmented, spacing, Switch, Text, TextField } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { CancelButton } from '@/ui/ModalScreen';
-import { SwitchRow } from '@/ui/SwitchRow';
 
 const KINDS: { value: ItemKind; label: string }[] = [
   { value: 'toy', label: 'Toy' },
@@ -49,12 +46,12 @@ export function ItemForm({ start, isNew = false, home, onSaved }: {
           error={errors.gearType}
         />
       ) : null}
-      <Field label="Name" autoCapitalize="sentences" value={item.name} onChangeText={(name) => edit({ name })} error={errors.name} />
-      <Field label="Material" autoCapitalize="sentences" value={item.material} onChangeText={(material) => edit({ material })} error={errors.material} />
-      <Field label="Size" autoCapitalize="characters" value={item.size} onChangeText={(size) => edit({ size })} error={errors.size} />
-      <SwitchRow label="Can be washed" value={item.washable} onChange={(washable) => edit({ washable })} />
+      <TextField label="Name" autoCapitalize="sentences" value={item.name} onChangeText={(name) => edit({ name })} error={errors.name} />
+      <TextField label="Material" autoCapitalize="sentences" value={item.material} onChangeText={(material) => edit({ material })} error={errors.material} />
+      <TextField label="Size" autoCapitalize="characters" value={item.size} onChangeText={(size) => edit({ size })} error={errors.size} />
+      <Switch label="Can be washed" value={item.washable} onChange={(washable) => edit({ washable })} />
       {item.washable ? (
-        <Field
+        <TextField
           label="Wash every so many days"
           keyboardType="number-pad"
           value={item.washDays}
@@ -64,7 +61,7 @@ export function ItemForm({ start, isNew = false, home, onSaved }: {
         />
       ) : null}
       {isWorn(item.gearType) ? (
-        <Field
+        <TextField
           label="Check the fit every so many days"
           keyboardType="number-pad"
           value={item.fitDays}

@@ -1,14 +1,12 @@
 import { formatGrams, parseGrams, type Food, type Pet, type Plan } from '@oevpets/core';
 import { useAddPlan, useArchivePlan, useData, useFoods, usePlans } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, SettingsCard } from 'oev-design-system/native';
+import { Button, ErrorText, SettingsCard, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { clockOf, fromClock } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
-import { ErrorText } from '@/ui/ErrorText';
-import { Field } from '@/ui/Field';
 import { Loading } from '@/ui/Loading';
 import { MomentField } from '@/ui/MomentField';
 import { Problem } from '@/ui/Problem';
@@ -76,7 +74,7 @@ function MealForm({ pet, foods }: { pet: Pet; foods: Food[] }) {
     <>
       <ChipGroup label="Food" options={foods} value={foodId} onChange={setFoodId} />
       <MomentField label="Time" mode="time" value={at} onChange={setAt} />
-      <Field label="Grams" keyboardType="number-pad" value={text} onChangeText={setText} error={problem ?? add.error?.message} />
+      <TextField label="Grams" keyboardType="number-pad" value={text} onChangeText={setText} error={problem ?? add.error?.message} />
       <Button variant="soft" label="Add meal" loading={add.isPending} onPress={submit} />
     </>
   );

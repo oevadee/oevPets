@@ -1,8 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
+import { ErrorText, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
-
-import { ErrorText } from './ErrorText';
 
 export type MomentFieldProps = {
   label: string;
