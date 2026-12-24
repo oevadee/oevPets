@@ -1,30 +1,15 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useTheme } from 'oev-design-system/native';
+import { AppTabs } from 'oev-design-system/navigation';
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
   return (
-    <NativeTabs tintColor={colors.accentText} backgroundColor={colors.background} shadowColor={colors.line}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Icon sf="sun.max.fill" />
-        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="walks">
-        <NativeTabs.Trigger.Icon sf="figure.walk" />
-        <NativeTabs.Trigger.Label>Walks</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="food">
-        <NativeTabs.Trigger.Icon sf="fork.knife" />
-        <NativeTabs.Trigger.Label>Food</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="pets">
-        <NativeTabs.Trigger.Icon sf="pawprint.fill" />
-        <NativeTabs.Trigger.Label>Pets</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="things">
-        <NativeTabs.Trigger.Icon sf="teddybear.fill" />
-        <NativeTabs.Trigger.Label>Things</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <AppTabs
+      tabs={[
+        { name: 'index', label: 'Today', icon: 'sun.max', selectedIcon: 'sun.max.fill' },
+        { name: 'walks', label: 'Walks', icon: 'figure.walk' },
+        { name: 'food', label: 'Food', icon: 'fork.knife' },
+        { name: 'pets', label: 'Pets', icon: 'pawprint', selectedIcon: 'pawprint.fill' },
+        { name: 'things', label: 'Things', icon: 'teddybear', selectedIcon: 'teddybear.fill' },
+      ]}
+    />
   );
 }

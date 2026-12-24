@@ -88,6 +88,8 @@ test('a request is accepted from the list', async () => {
   mockFriends.list.mockResolvedValueOnce([{ ...ben, state: 'received' }]);
   await show(<FriendsScreen />);
   await press('Accept Ben');
+  // With a first friend the screen turns to the posts. Until then, People is already chosen and a press does nothing.
+  await screen.findByRole('radio', { name: 'Posts', checked: true });
   await fireEvent.press(await screen.findByRole('radio', { name: 'People' }));
   expect(await screen.findByRole('button', { name: 'Ben, @ben · Tom' })).toBeTruthy();
   expect(mockFriends.accept).toHaveBeenCalledWith('ben');

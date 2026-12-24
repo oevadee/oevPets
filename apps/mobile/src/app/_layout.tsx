@@ -1,9 +1,10 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { AppIcon } from 'oev-design-system/app-icon';
 import { ThemeProvider, useTheme } from 'oev-design-system/native';
-import { useEffect, useMemo } from 'react';
+import { useNavigationTheme } from 'oev-design-system/navigation';
+import { useEffect } from 'react';
 
 import { SessionProvider, useSession } from '@/session/SessionProvider';
 import { themeSync } from '@/theme/storage';
@@ -22,23 +23,9 @@ export default function RootLayout() {
 }
 
 function Navigation() {
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
+  const navigationTheme = useNavigationTheme();
   const { status } = useSession();
-
-  const theme = useMemo(() => {
-    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
-    return {
-      ...base,
-      colors: {
-        primary: colors.accentText,
-        background: colors.background,
-        card: colors.background,
-        text: colors.text,
-        border: colors.line,
-        notification: colors.danger,
-      },
-    };
-  }, [colors, scheme]);
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hide();
@@ -46,7 +33,7 @@ function Navigation() {
 
   if (status === 'loading') return null; // The splash screen still covers it.
   return (
-    <NavigationThemeProvider value={theme}>
+    <NavigationThemeProvider value={navigationTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={status === 'ready'}>

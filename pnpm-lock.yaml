@@ -65,6 +65,9 @@ importers:
       expo-file-system:
         specifier: ~58.0.18
         version: 58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))
+      expo-glass-effect:
+        specifier: ~58.0.6
+        version: 58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-haptics:
         specifier: ~58.0.8
         version: 58.0.8(expo@58.1.4)
@@ -102,8 +105,8 @@ importers:
         specifier: ~58.0.7
         version: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)
       oev-design-system:
-        specifier: github:oevadee/oevDesignSystem#v0.3.0
-        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(e4fe7dafd4205ad897f991d55f638252)
+        specifier: github:oevadee/oevDesignSystem#839f3d58bd587b3e3b40ac8ac82ba696f4c72eab
+        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/839f3d58bd587b3e3b40ac8ac82ba696f4c72eab(ed50b5f973d501cd8829add484f8fb15)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -166,8 +169,8 @@ importers:
         specifier: ^16.5.3
         version: 16.5.3(@babel/core@7.29.21(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       oev-design-system:
-        specifier: github:oevadee/oevDesignSystem#v0.3.0
-        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(e4fe7dafd4205ad897f991d55f638252)
+        specifier: github:oevadee/oevDesignSystem#839f3d58bd587b3e3b40ac8ac82ba696f4c72eab
+        version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/839f3d58bd587b3e3b40ac8ac82ba696f4c72eab(ed50b5f973d501cd8829add484f8fb15)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -4148,13 +4151,15 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe:
-    resolution: {gitHosted: true, integrity: sha512-QJF9xL8Ntl2Z2G7SOqssZcRBZlmg8Kg7wO0W7CK1uhgi0rQWfqDd/+Rgup+xf0tUvx1fYWm7tVWDBz501Sn0xg==, tarball: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe}
-    version: 0.3.0
+  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/839f3d58bd587b3e3b40ac8ac82ba696f4c72eab:
+    resolution: {gitHosted: true, integrity: sha512-6r871Sebt9h9sa//vKOX7ndViKA/uILNnmaRubtx0ADk/5eLqMdL1y7Yy3SQiVZyvKhwxImokkBDeFW+VggZyw==, tarball: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/839f3d58bd587b3e3b40ac8ac82ba696f4c72eab}
+    version: 0.5.1
     peerDependencies:
       expo-alternate-app-icons: '*'
+      expo-glass-effect: '*'
       expo-haptics: '*'
       expo-image: '*'
+      expo-router: '*'
       expo-system-ui: '*'
       react: 19.3.0
       react-dom: 19.3.0
@@ -4163,9 +4168,13 @@ packages:
     peerDependenciesMeta:
       expo-alternate-app-icons:
         optional: true
+      expo-glass-effect:
+        optional: true
       expo-haptics:
         optional: true
       expo-image:
+        optional: true
+      expo-router:
         optional: true
       expo-system-ui:
         optional: true
@@ -9704,13 +9713,15 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(e4fe7dafd4205ad897f991d55f638252):
+  oev-design-system@https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/839f3d58bd587b3e3b40ac8ac82ba696f4c72eab(ed50b5f973d501cd8829add484f8fb15):
     dependencies:
       react: 19.3.0
     optionalDependencies:
       expo-alternate-app-icons: 11.0.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      expo-glass-effect: 58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-haptics: 58.0.8(expo@58.1.4)
       expo-image: 58.0.19(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      expo-router: 58.1.1(75a2992a04528922ccea090fe1e062ed)
       expo-system-ui: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)
       react-dom: 19.3.0(react@19.3.0)
       react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)

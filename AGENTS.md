@@ -1,6 +1,6 @@
 # oevPets
 
-Pet care app: an iPhone app (Expo SDK 58, iOS 17+) and a web app (Next.js App Router) on one Supabase database. See [README.md](README.md) for the commands.
+Pet care app: an iPhone app (Expo SDK 58, iOS 27+) and a web app (Next.js App Router) on one Supabase database. See [README.md](README.md) for the commands.
 
 - Use pnpm, never npm or yarn. Add Expo packages with `pnpm expo install` in `apps/mobile`. Expo pins React for both apps: change it only with an SDK upgrade.
 - The design comes from oevDesignSystem. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Colors come from its roles, never from a hex value in a screen.

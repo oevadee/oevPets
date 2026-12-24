@@ -15,7 +15,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
-    "oev-design-system": "github:oevadee/oevDesignSystem#v0.3.0",
+    "oev-design-system": "github:oevadee/oevDesignSystem#839f3d58bd587b3e3b40ac8ac82ba696f4c72eab",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
