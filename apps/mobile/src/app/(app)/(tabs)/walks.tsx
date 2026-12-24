@@ -23,7 +23,12 @@ export default function WalksScreen() {
     <Screen scroll style={styles.screen}>
       <TabHead title="Walks" />
       <WithHome>
-        {(home) => (home.pets.length === 0 ? <NoPets /> : <History home={home} />)}
+        {(home) => (home.pets.length === 0 ? <NoPets /> : (
+          <>
+            <Refused home={home} />
+            <History home={home} />
+          </>
+        ))}
       </WithHome>
     </Screen>
   );
@@ -32,6 +37,19 @@ export default function WalksScreen() {
 const peopleOf = (home: Home) => home.households.flatMap((household) => household.people);
 const personName = (people: Person[], id: string | null) => people.find(({ userId }) => userId === id)?.displayName ?? 'Somebody who left';
 
+/** Walks on this phone that the server did not accept. */
+function Refused({ home }: { home: Home }) {
+  const unsent = useUnsent();
+  const discard = useDiscardUnsent();
+  return unsent.map(({ id, write, refused }) => refused && 'walk' in write ? (
+    <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
+      <WalkRow walk={write.walk} home={home} />
+      <ErrorText>{refused}</ErrorText>
+      <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
+    </SettingsCard>
+  ) : null);
+}
+
 /** How many walks the list starts with, so that it opens at once. */
 const PAGE = 20;
 
@@ -39,7 +57,6 @@ function History({ home }: { home: Home }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch } = useWalks();
   const unsent = useUnsent();
-  const discard = useDiscardUnsent();
   const zoneOf = useZoneOf();
   const [petId, setPetId] = useState<string | null>(null);
   const [count, setCount] = useState(PAGE);
@@ -52,13 +69,6 @@ function History({ home }: { home: Home }) {
   return (
     <>
       <Button label="Log a walk" icon="plus" variant="soft" onPress={() => router.push('/walks/new')} />
-      {unsent.map(({ id, write, refused }) => refused && 'walk' in write ? (
-        <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
-          <WalkRow walk={write.walk} home={home} />
-          <ErrorText>{refused}</ErrorText>
-          <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
-        </SettingsCard>
-      ) : null)}
       {walkers.length > 1 ? (
         <View style={styles.chips}>
           <Chip label="All" selected={petId === null} onPress={() => setPetId(null)} />

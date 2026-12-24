@@ -47,8 +47,8 @@ function Things({ pets }: Pick<Home, 'pets'>) {
     [item.gearType && gearNames[item.gearType], ...pets.filter(({ id }) => item.petIds.includes(id)).map(({ name }) => name)].filter(Boolean).join(' · ');
   return (
     <>
-      {inUse.some(({ washable }) => washable) ? <Button label="Log a wash" icon="washer.fill" variant="soft" onPress={() => router.push('/things/wash')} /> : null}
       <RefusedWashes />
+      {inUse.some(({ washable }) => washable) ? <Button label="Log a wash" icon="washer.fill" variant="soft" onPress={() => router.push('/things/wash')} /> : null}
       {GROUPS.map(({ kind, title, icon }) => {
         const items = inUse.filter((item) => item.kind === kind);
         return items.length ? (

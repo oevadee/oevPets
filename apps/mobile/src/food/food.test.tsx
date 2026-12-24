@@ -202,3 +202,16 @@ test('a meal is removed only after a question', async () => {
   await act(async () => alert.mock.lastCall![2]!.at(-1)!.onPress!());
   expect(mockFoods.archivePlan).toHaveBeenCalledWith('plan-rex');
 });
+
+test('a feeding that the server refuses comes first, also when the food cannot be loaded', async () => {
+  mockFoods.send.mockRejectedValue(new CloudError('save the feeding', { message: 'no', code: '23503' }));
+  await open(<TodayScreen />);
+  await press(/^Feed Rex/);
+  await waitFor(() => expect(mockFoods.send).toHaveBeenCalled());
+  await screen.unmount();
+  for (const cache of caches) cache.clear();
+  mockFoods.list.mockRejectedValue(new Error('No connection.'));
+  await open(<FoodScreen />);
+  await screen.findByText('No connection.');
+  expect(screen.getAllByRole('header').map(({ props }) => props.children).slice(0, 2)).toEqual(['Food', 'Not saved']);
+});

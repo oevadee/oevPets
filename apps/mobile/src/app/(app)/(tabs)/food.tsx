@@ -21,6 +21,7 @@ export default function FoodScreen() {
       <WithHome>
         {(home) => (
           <>
+            <Refused home={home} />
             <Foods />
             <History home={home} />
           </>
@@ -70,52 +71,59 @@ function FoodRow({ food, stock }: { food: Food; stock: string }) {
 /** How many feedings the list starts with, so that it opens at once. */
 const PAGE = 20;
 
+/** Feedings on this phone that the server did not accept. */
+function Refused({ home }: { home: Home }) {
+  const unsent = useUnsent();
+  const discard = useDiscardUnsent();
+  return unsent.map(({ id, write, refused }) => refused && 'feeding' in write ? (
+    <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
+      <FeedingRow feeding={write.feeding} home={home} />
+      <ErrorText>{refused}</ErrorText>
+      <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
+    </SettingsCard>
+  ) : null);
+}
+
 function History({ home }: { home: Home }) {
   const { data: feedings, error, isLoadingError, refetch } = useFeedings();
   const { data: foods } = useFoods();
   const unsent = useUnsent();
-  const discard = useDiscardUnsent();
   const [count, setCount] = useState(PAGE);
   if (!foods) return null; // That is said above.
   if (isLoadingError) return <Problem soft error={error} onRetry={refetch} />;
   if (!feedings) return <Loading />;
-  const petName = (id: string) => home.pets.find((pet) => pet.id === id)?.name ?? 'Removed pet';
-  const foodName = (id: string) => foods.find((food) => food.id === id)?.name ?? 'Removed food';
-  const row = (feeding: Feeding) => (
-    <FeedingRow
-      key={feeding.id}
-      feeding={feeding}
-      name={petName(feeding.petId)}
-      about={[foodName(feeding.foodId), formatGrams(feeding.grams), momentOf(feeding.fedAt)].join(' · ')}
-      waiting={unsent.some((item) => !item.refused && loggedId(item.write) === feeding.id)}
-    />
-  );
+  if (feedings.length === 0) return null;
   return (
-    <>
-      {unsent.map(({ id, write, refused }) => refused && 'feeding' in write ? (
-        <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
-          {row(write.feeding)}
-          <ErrorText>{refused}</ErrorText>
-          <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
-        </SettingsCard>
-      ) : null)}
-      {feedings.length ? (
-        <SettingsCard title="Last two weeks" icon="clock.fill">
-          <Rows>{feedings.slice(0, count).map(row)}</Rows>
-          {feedings.length > count ? <Button label="Show more" variant="quiet" onPress={() => setCount(count + PAGE)} /> : null}
-        </SettingsCard>
-      ) : null}
-    </>
+    <SettingsCard title="Last two weeks" icon="clock.fill">
+      <Rows>
+        {feedings.slice(0, count).map((feeding) => (
+          <FeedingRow key={feeding.id} feeding={feeding} home={home} waiting={unsent.some((item) => !item.refused && loggedId(item.write) === feeding.id)} />
+        ))}
+      </Rows>
+      {feedings.length > count ? <Button label="Show more" variant="quiet" onPress={() => setCount(count + PAGE)} /> : null}
+    </SettingsCard>
   );
 }
 
-function FeedingRow({ feeding, name, about, waiting }: { feeding: Feeding; name: string; about: string; waiting: boolean }) {
+function FeedingRow({ feeding, home, waiting = false }: { feeding: Feeding; home: Home; waiting?: boolean }) {
   const router = useRouter();
-  return <Row title={name} lines={[about, waiting && 'On this phone, waiting to be sent']} onPress={() => router.push(`/feedings/${feeding.id}`)} />;
+  const { data: foods } = useFoods();
+  // Until the foods are loaded, none is known to be removed.
+  const foodName = foods && (foods.find(({ id }) => id === feeding.foodId)?.name ?? 'Removed food');
+  return (
+    <Row
+      title={home.pets.find(({ id }) => id === feeding.petId)?.name ?? 'Removed pet'}
+      lines={[
+        [foodName, formatGrams(feeding.grams), momentOf(feeding.fedAt)].filter(Boolean).join(' · '),
+        waiting && 'On this phone, waiting to be sent',
+      ]}
+      onPress={() => router.push(`/feedings/${feeding.id}`)}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
-  food: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg },
+  food: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
   grow: { flex: 1, gap: spacing.xs },
 });
