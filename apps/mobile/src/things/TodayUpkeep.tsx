@@ -23,7 +23,7 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
   return (
     <>
       {dirty.length ? (
-        <SettingsCard title="To wash" icon="washer.fill">
+        <SettingsCard title="To wash" icon="washer">
           <Rows>
             {dirty.map((item) => (
               <View key={item.id} style={styles.row}>
@@ -39,7 +39,7 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
         </SettingsCard>
       ) : null}
       {fits.length ? (
-        <SettingsCard title="Check the fit" icon="ruler.fill">
+        <SettingsCard title="Check the fit" icon="ruler">
           <Rows>
             {fits.map(({ item, petId, last }) => (
               <ItemRow

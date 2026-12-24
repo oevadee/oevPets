@@ -46,7 +46,7 @@ function HouseholdCard({ household }: { household: Household }) {
   }
 
   return (
-    <SettingsCard title={household.name} icon="house.fill">
+    <SettingsCard title={household.name} icon="house">
       <Rows>
         {household.people.map((person) => (
           <Row

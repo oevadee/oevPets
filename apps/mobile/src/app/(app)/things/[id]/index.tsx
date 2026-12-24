@@ -90,7 +90,7 @@ function FitCard({ item, pet, checks }: { item: Item; pet: Pet; checks: FitCheck
     ]);
 
   return (
-    <SettingsCard title={`Fit on ${pet.name}`} icon="ruler.fill">
+    <SettingsCard title={`Fit on ${pet.name}`} icon="ruler">
       {hint ? <Text variant="caption" color="textMuted">{hint}</Text> : null}
       {due ? <Text>{due <= today ? 'Check it today' : `Next check ${shortDay(due)}`}</Text> : null}
       <View style={styles.wrap}>
@@ -143,7 +143,7 @@ function Washes({ item, home, washes }: { item: Item; home: Home; washes: Wash[]
   };
 
   return (
-    <SettingsCard title="Washing" icon="washer.fill">
+    <SettingsCard title="Washing" icon="washer">
       <Text>{describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay)}</Text>
       {item.washable && !item.retired ? (
         <Button variant="soft" label="Log a wash" onPress={() => router.push({ pathname: '/things/wash', params: { itemId: item.id } })} />

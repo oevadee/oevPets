@@ -70,7 +70,7 @@ function Stock({ food }: { food: Food }) {
   }
 
   return (
-    <SettingsCard title="Stock" icon="shippingbox.fill">
+    <SettingsCard title="Stock" icon="shippingbox">
       <Segmented label="What to enter" value={kind} onChange={setKind} options={KINDS} />
       <Field
         label={kind === 'pack' ? 'Grams in the pack' : 'Grams that are left'}

@@ -38,7 +38,7 @@ function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'bloc
     pets && (pets.filter(({ friendId }) => friendId === person.userId).map(({ name }) => name).join(', ') || 'Shows no pets');
   return (
     <>
-      <SettingsCard title="Your friends" icon="person.2.fill">
+      <SettingsCard title="Your friends" icon="person.2">
         {friends.length
           ? <Rows>{friends.map((person) => <FriendRow key={person.userId} person={person} note={petsOf(person)} />)}</Rows>
           : <Text color="textMuted">Nobody yet. Ask somebody below.</Text>}
@@ -52,7 +52,7 @@ function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'bloc
       ) : null}
       <ShownPets />
       {blocked.length ? (
-        <SettingsCard title="Blocked" icon="hand.raised.fill">
+        <SettingsCard title="Blocked" icon="hand.raised">
           <Rows>{blocked.map((person) => <FriendRow key={person.userId} person={person} />)}</Rows>
         </SettingsCard>
       ) : null}

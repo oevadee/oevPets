@@ -11,7 +11,7 @@ export function RefusedDoses() {
   const discard = useDiscardUnsent();
   const { data: medicines = [] } = useMedicines();
   return unsent.map(({ id, write, refused }) => refused && 'dose' in write ? (
-    <SettingsCard key={id} title="Dose not saved" icon="exclamationmark.triangle.fill">
+    <SettingsCard key={id} title="Dose not saved" icon="exclamationmark.triangle">
       <DoseLine dose={write.dose} name={medicines.find((medicine) => medicine.id === write.dose.medicineId)?.name ?? 'Removed medicine'} withDay />
       <ErrorText>{refused}</ErrorText>
       <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />

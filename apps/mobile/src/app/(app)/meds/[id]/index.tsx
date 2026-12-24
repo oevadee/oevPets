@@ -125,7 +125,7 @@ function History({ medicine, schedules }: { medicine: Medicine; schedules: Sched
     ...missed.map(({ slot, at }) => ({ key: `${slot.scheduleId} ${slot.day} ${slot.time}`, at: at.getTime(), dose: null, slot })),
   ].sort((a, b) => b.at - a.at);
   return (
-    <SettingsCard title="History" icon="clock.fill">
+    <SettingsCard title="History" icon="clock">
       {entries.length === 0 ? <Text color="textMuted">Nothing here yet.</Text> : null}
       {entries.slice(0, count).map(({ key, dose, slot }) => (dose
         ? <DoseLine key={key} dose={dose} withDay />

@@ -33,7 +33,7 @@ export default function DeleteAccountScreen() {
   if (!households || isLoading) return <Screen><Loading /></Screen>;
   return (
     <Screen scroll style={styles.screen}>
-      <SettingsCard title="What happens" icon="trash.fill">
+      <SettingsCard title="What happens" icon="trash">
         <Text>{describeLogin(others)}</Text>
         {households.map((household) => <Text key={household.id}>{describeLeaving(household, profile.userId)}</Text>)}
         <Text color="textMuted">To keep a copy, export your data in Settings first.</Text>

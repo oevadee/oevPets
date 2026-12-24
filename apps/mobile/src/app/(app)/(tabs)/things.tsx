@@ -15,9 +15,9 @@ import { TabHead } from '@/ui/TabHead';
 import { WithHome } from '@/ui/WithHome';
 
 const GROUPS: { kind: ItemKind; title: string; icon: string }[] = [
-  { kind: 'toy', title: 'Toys', icon: 'teddybear.fill' },
-  { kind: 'gear', title: 'Gear', icon: 'backpack.fill' },
-  { kind: 'bedding', title: 'Bedding', icon: 'bed.double.fill' },
+  { kind: 'toy', title: 'Toys', icon: 'teddybear' },
+  { kind: 'gear', title: 'Gear', icon: 'backpack' },
+  { kind: 'bedding', title: 'Bedding', icon: 'bed.double' },
 ];
 
 export default function ThingsScreen() {
@@ -48,7 +48,7 @@ function Things({ pets }: Pick<Home, 'pets'>) {
   return (
     <>
       <RefusedWashes />
-      {inUse.some(({ washable }) => washable) ? <Button label="Log a wash" icon="washer.fill" variant="soft" onPress={() => router.push('/things/wash')} /> : null}
+      {inUse.some(({ washable }) => washable) ? <Button label="Log a wash" icon="washer" variant="soft" onPress={() => router.push('/things/wash')} /> : null}
       {GROUPS.map(({ kind, title, icon }) => {
         const items = inUse.filter((item) => item.kind === kind);
         return items.length ? (
@@ -60,7 +60,7 @@ function Things({ pets }: Pick<Home, 'pets'>) {
       <Button label="Add a thing" icon="plus" variant="soft" onPress={add} />
       {away.length ? <Button label={showAway ? 'Hide what was put away' : `Show what was put away (${away.length})`} variant="quiet" onPress={() => setShowAway(!showAway)} /> : null}
       {showAway && away.length ? (
-        <SettingsCard title="Put away" icon="archivebox.fill">
+        <SettingsCard title="Put away" icon="archivebox">
           <Rows>{away.map((item) => <ItemRow key={item.id} item={item} note={about(item)} />)}</Rows>
         </SettingsCard>
       ) : null}

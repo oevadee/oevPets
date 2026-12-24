@@ -42,7 +42,7 @@ function Refused({ home }: { home: Home }) {
   const unsent = useUnsent();
   const discard = useDiscardUnsent();
   return unsent.map(({ id, write, refused }) => refused && 'walk' in write ? (
-    <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
+    <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle">
       <WalkRow walk={write.walk} home={home} />
       <ErrorText>{refused}</ErrorText>
       <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
@@ -75,17 +75,17 @@ function History({ home }: { home: Home }) {
           {walkers.map(({ id, name }) => <Chip key={id} label={name} selected={petId === id} onPress={() => setPetId(id)} />)}
         </View>
       ) : null}
-      <SettingsCard title="Last 12 weeks" icon="chart.bar.fill">
+      <SettingsCard title="Last 12 weeks" icon="chart.bar">
         <WeekChart weeks={weekly(walks, zoneOf, dayIn(zoneOf(home.households[0].id), new Date()))} />
       </SettingsCard>
       {people.length > 1 && walks.length > 0 ? (
-        <SettingsCard title="Who walked" icon="person.2.fill">
+        <SettingsCard title="Who walked" icon="person.2">
           <Rows>
             {byWalker(walks).map(({ walkerId, ...sum }) => <Row key={walkerId ?? ''} title={personName(people, walkerId)} lines={[describeTotals(sum)]} />)}
           </Rows>
         </SettingsCard>
       ) : null}
-      <SettingsCard title="History" icon="clock.fill">
+      <SettingsCard title="History" icon="clock">
         {walks.length === 0 ? <Text color="textMuted">No walks yet.</Text> : null}
         <Rows>
           {walks.slice(0, count).map((walk) => (

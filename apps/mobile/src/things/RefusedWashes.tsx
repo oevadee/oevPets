@@ -10,7 +10,7 @@ export function RefusedWashes() {
   const discard = useDiscardUnsent();
   const { data: items = [] } = useItems();
   return unsent.map(({ id, write, refused }) => refused && 'wash' in write ? (
-    <SettingsCard key={id} title="Wash not saved" icon="exclamationmark.triangle.fill">
+    <SettingsCard key={id} title="Wash not saved" icon="exclamationmark.triangle">
       <Text>{[shortDay(write.wash.washedOn), ...items.filter((item) => write.wash.itemIds.includes(item.id)).map(({ name }) => name)].join(' · ')}</Text>
       <ErrorText>{refused}</ErrorText>
       <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />

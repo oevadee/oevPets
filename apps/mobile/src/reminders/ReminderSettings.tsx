@@ -33,7 +33,7 @@ export function ReminderSettings({ userId }: { userId: string }) {
   const change = (next: Partial<ReminderChoice>) =>
     void (Object.values(next).some(Boolean) ? check(true).then(() => choose(next)) : choose(next));
   return (
-    <SettingsCard title="Reminders on this iPhone" icon="bell.fill">
+    <SettingsCard title="Reminders on this iPhone" icon="bell">
       <SwitchRow label="Meds" value={choice.meds} onChange={(meds) => change({ meds })} />
       <SwitchRow label="Meals" value={choice.meals} onChange={(meals) => change({ meals })} />
       <SwitchRow label="Washing and fit checks" value={choice.things} onChange={(things) => change({ things })} />
@@ -53,7 +53,7 @@ export function ReminderHint() {
   const { allowed, check } = useAllowed();
   if (allowed === null || (allowed && choice.meds)) return null;
   return (
-    <SettingsCard title="Reminders" icon="bell.fill">
+    <SettingsCard title="Reminders" icon="bell">
       {choice.meds ? <NotAllowed /> : (
         <>
           <Text>This iPhone does not remind you of meds yet.</Text>

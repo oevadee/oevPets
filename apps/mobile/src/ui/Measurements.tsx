@@ -30,7 +30,7 @@ export function Measurements({ pet }: { pet: Pet }) {
     ]);
 
   return (
-    <SettingsCard title="Measurements" icon="ruler.fill">
+    <SettingsCard title="Measurements" icon="ruler">
       {kinds.length > 1 ? (
         <Segmented label="Measurement" value={kind} onChange={setKind} options={kinds.map((value) => ({ value, label: measurementName(value) }))} />
       ) : null}

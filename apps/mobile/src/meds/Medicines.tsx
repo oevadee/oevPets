@@ -20,7 +20,7 @@ export function Medicines({ pet }: { pet: Pet }) {
   if (failed) return <Problem soft error={failed.error!} onRetry={failed.refetch} />;
   if (!medicines.data || !schedules.data) return <Loading />;
   return (
-    <SettingsCard title="Medicines" icon="pills.fill">
+    <SettingsCard title="Medicines" icon="pills">
       <Rows>
         {medicines.data.filter(({ petId, archived }) => petId === pet.id && !archived).map((medicine) => {
           const current = schedules.data!.filter((schedule) => schedule.medicineId === medicine.id && !isOver(schedule, today));

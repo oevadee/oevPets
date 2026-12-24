@@ -24,11 +24,11 @@ export function HouseholdStart() {
     <>
       <Text variant="heading">Hi {profile.displayName}</Text>
       <Text color="textMuted">Pets belong to a household, so that everybody at home can take care of them.</Text>
-      <SettingsCard title="Start a household" icon="house.fill">
+      <SettingsCard title="Start a household" icon="house">
         <Field label="Household name" autoCapitalize="words" value={name} onChangeText={setName} error={problem ?? create.error?.message} />
         <Button label="Create household" loading={create.isPending} onPress={submit} />
       </SettingsCard>
-      <SettingsCard title="Join one" icon="person.2.fill">
+      <SettingsCard title="Join one" icon="person.2">
         <JoinForm />
       </SettingsCard>
     </>

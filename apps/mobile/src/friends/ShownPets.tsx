@@ -12,7 +12,7 @@ export function ShownPets() {
   const show = useShowPet();
   if (!shown || pets.length === 0) return null;
   return (
-    <SettingsCard title="What your friends see" icon="eye.fill">
+    <SettingsCard title="What your friends see" icon="eye">
       <Text variant="caption" color="textMuted">{SHOWN_NOTE}</Text>
       {pets.map((pet) => (
         <SwitchRow key={pet.id} label={pet.name} value={shown.includes(pet.id)} onChange={(on) => show.mutate({ pet, shown: on })} />

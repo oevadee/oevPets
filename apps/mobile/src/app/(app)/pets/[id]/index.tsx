@@ -32,7 +32,7 @@ function Details({ pet }: { pet: Pet }) {
         <Button variant="secondary" label="Edit" onPress={() => router.push(`/pets/${pet.id}/edit`)} />
       </DetailHead>
       {pet.allergies ? (
-        <SettingsCard title="Allergies" icon="exclamationmark.triangle.fill">
+        <SettingsCard title="Allergies" icon="exclamationmark.triangle">
           <Text>{pet.allergies}</Text>
         </SettingsCard>
       ) : null}

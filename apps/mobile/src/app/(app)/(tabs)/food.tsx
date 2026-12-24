@@ -76,7 +76,7 @@ function Refused({ home }: { home: Home }) {
   const unsent = useUnsent();
   const discard = useDiscardUnsent();
   return unsent.map(({ id, write, refused }) => refused && 'feeding' in write ? (
-    <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle.fill">
+    <SettingsCard key={id} title="Not saved" icon="exclamationmark.triangle">
       <FeedingRow feeding={write.feeding} home={home} />
       <ErrorText>{refused}</ErrorText>
       <Button label="Remove from this phone" variant="danger" onPress={() => discard(id)} />
@@ -94,7 +94,7 @@ function History({ home }: { home: Home }) {
   if (!feedings) return <Loading />;
   if (feedings.length === 0) return null;
   return (
-    <SettingsCard title="Last two weeks" icon="clock.fill">
+    <SettingsCard title="Last two weeks" icon="clock">
       <Rows>
         {feedings.slice(0, count).map((feeding) => (
           <FeedingRow key={feeding.id} feeding={feeding} home={home} waiting={unsent.some((item) => !item.refused && loggedId(item.write) === feeding.id)} />

@@ -16,7 +16,7 @@ export function DataSettings() {
     await Share.share({ url: file.uri });
   };
   return (
-    <SettingsCard title="Your data" icon="externaldrive.fill">
+    <SettingsCard title="Your data" icon="externaldrive">
       <Text variant="caption" color="textMuted">
         One file with everything in your households, for other programs to read. Photos are not in it.
       </Text>
