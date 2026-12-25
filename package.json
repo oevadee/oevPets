@@ -10,7 +10,9 @@
     "ios": "pnpm --filter @oevpets/mobile ios",
     "ios:release": "pnpm --filter @oevpets/mobile ios:release",
     "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings 0",
     "test": "pnpm -r test",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
     "test:web": "pnpm --filter @oevpets/web test:e2e",
     "db:start": "supabase start -x realtime,imgproxy,edge-runtime,logflare,vector,supavisor",
     "db:stop": "supabase stop",
@@ -22,6 +24,8 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "husky": "^9.1.7",
     "supabase": "^3.7.0",
     "typescript": "~6.0.3"
