@@ -25,8 +25,11 @@ The app never suggests, calculates or corrects a dose, never calls a food safe, 
 
 ## Commits and branches
 
-- Conventional Commits, with the part that changed as the scope: `mobile`, `web`, `core`, `data`, `db`, `deps` or `release`. commitlint checks them.
+The same in every oev repository, apart from the scopes and the last line. Change it in all of them.
+
+- Conventional Commits: `type(scope): summary`. The scope is the part that changed: `mobile`, `web`, `core`, `data`, `db`, `deps` or `release`. Leave it out when a change touches all of them. commitlint checks them on every commit and pull request.
 - One commit is one idea, with its test. Say why in the body when the subject does not make it obvious.
-- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
-- One branch and pull request per topic, always from the latest `main`.
+- The default branch is `master`.
+- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `refactor/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
+- One branch and pull request per topic, always from the latest `master`.
 - Before finishing: `pnpm typecheck && pnpm test`.
