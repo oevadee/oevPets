@@ -3,8 +3,8 @@
 import { lastsUntil, parseGrams, today, type Food, type StockKind } from '@oevpets/core';
 import { useAddStock, useArchiveFood, useFoods, usePlans } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, Card, ConfirmDialog, EmptyState, Loading, Segmented, TextField } from 'oev-design-system/web';
-import { useState, type FormEvent } from 'react';
+import { Button, Card, ConfirmDialog, EmptyState, Loading, Page, Segmented, TextField } from 'oev-design-system/web';
+import { useState, type FormEvent, type ReactNode } from 'react';
 
 import { FoodForm } from '@/ui/FoodForm';
 import { Problem } from '@/ui/Problem';
@@ -12,6 +12,15 @@ import { Problem } from '@/ui/Problem';
 import { describeStock } from '../Foods';
 
 export function FoodDetails({ id }: { id: string }) {
+  const { data } = useFoods();
+  return (
+    <Page title={data?.find((food) => food.id === id)?.name ?? 'Food'} back={{ href: '/food', label: 'All food' }}>
+      <WithFood id={id}>{(food) => <Details food={food} />}</WithFood>
+    </Page>
+  );
+}
+
+function WithFood({ id, children }: { id: string; children: (food: Food) => ReactNode }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch } = useFoods();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
@@ -20,7 +29,7 @@ export function FoodDetails({ id }: { id: string }) {
   if (!food) {
     return <EmptyState title="This food is not here" body="It may have been removed." action={{ label: 'All food', onPress: () => router.replace('/food') }} />;
   }
-  return <Details food={food} />;
+  return children(food);
 }
 
 function Details({ food }: { food: Food }) {
@@ -29,7 +38,6 @@ function Details({ food }: { food: Food }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="oev-title">{food.name}</h1>
       <Stock food={food} />
       <FoodForm start={food} />
       <Button variant="danger" label="Remove food" onPress={() => setAsking(true)} />

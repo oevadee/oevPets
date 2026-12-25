@@ -1,7 +1,8 @@
 'use client';
 
 import { createSettingsCall } from '@oevpets/core';
-import { createThemeStore, ThemeProvider } from 'oev-design-system/web';
+import Link from 'next/link';
+import { createThemeStore, LinkProvider, ThemeProvider } from 'oev-design-system/web';
 import { useEffect, type ReactNode } from 'react';
 
 import { client } from '@/lib/browser';
@@ -17,11 +18,12 @@ const theme = createThemeStore({
 });
 theme.apply();
 
+/** What every part of the design system needs around it: the theme, and how a link opens a page. */
 export function Theme({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Also reports the saved session at the start.
     const { data } = client.auth.onAuthStateChange((_, session) => theme.setUser(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
-  return <ThemeProvider store={theme}>{children}</ThemeProvider>;
+  return <ThemeProvider store={theme}><LinkProvider link={Link}>{children}</LinkProvider></ThemeProvider>;
 }

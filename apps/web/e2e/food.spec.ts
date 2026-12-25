@@ -23,7 +23,7 @@ test('two dogs eat from one pack', async ({ page }) => {
     await page.getByRole('button', { name: 'Add pet' }).click();
     await page.getByLabel('Grams', { exact: true }).fill(grams);
     await page.getByRole('button', { name: 'Add meal' }).click();
-    await expect(page.getByText(`08:00 · Kibble · ${grams} g`)).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: `Kibble08:00 · ${grams} g` })).toBeVisible();
   }
 
   // Taken off the plan only after a question.
@@ -33,7 +33,7 @@ test('two dogs eat from one pack', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Remove 08:00/ })).toHaveCount(0);
   await page.getByLabel('Grams', { exact: true }).fill('80');
   await page.getByRole('button', { name: 'Add meal' }).click();
-  await expect(page.getByText('08:00 · Kibble · 80 g')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Kibble08:00 · 80 g' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'Feed Rex 120 g of Kibble, 08:00' }).click();

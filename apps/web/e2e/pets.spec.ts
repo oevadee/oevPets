@@ -29,7 +29,7 @@ test('two people take care of the same pets, and a third sees none', async ({ pa
   const petUrl = page.url();
 
   // A cat only walks when somebody says so, and that is kept.
-  await page.getByRole('link', { name: 'Pets' }).click();
+  await page.getByRole('link', { name: 'Pets', exact: true }).click();
   await addPet(page, 'Cat', 'Tom');
   const walks = page.getByRole('switch', { name: 'Goes for walks' });
   await expect(walks).not.toBeChecked();

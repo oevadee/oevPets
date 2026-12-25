@@ -59,9 +59,9 @@ test('the bar has the tabs of the iPhone in order, and marks a section on its pa
   await page.getByRole('button', { name: 'Create household' }).click();
   await expect(page.getByText('No pets yet')).toBeVisible();
   const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-  await expect(links).toHaveText(['Today', 'Walks', 'Food', 'Pets', 'Things', 'Friends', 'AProfile and settings']); // The A stands for Ana's picture.
-  await expect(links.last()).toHaveAccessibleName('Profile and settings');
-  const marked = page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]');
+  await expect(links).toHaveText(['Today', 'Walks', 'Food', 'Pets', 'Things', 'Friends']);
+  await expect(page.getByRole('banner').getByRole('link').last()).toHaveAccessibleName('Profile and settings');
+  const marked = page.getByRole('banner').locator('[aria-current]');
   await expect(marked).toHaveText(['Today']);
 
   await page.goto('/pets/new');

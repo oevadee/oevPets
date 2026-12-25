@@ -14,10 +14,5 @@ export function NewPet() {
 function Form({ households, first }: { households: Household[]; first: Household }) {
   const { newId } = useData();
   const [empty] = useState(() => newPet(newId(), first.id));
-  return (
-    <>
-      <h1 className="oev-title">Add a pet</h1>
-      <PetForm start={empty} isNew households={households} />
-    </>
-  );
+  return <PetForm start={empty} isNew households={households} />;
 }

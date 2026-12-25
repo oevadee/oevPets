@@ -15,15 +15,12 @@ export function LogWash({ itemId }: { itemId: string | null }) {
   const washes = useWashes();
   const failed = items.isLoadingError ? items : washes.isLoadingError ? washes : null;
   return (
-    <>
-      <h1 className="oev-title">Log a wash</h1>
-      <WithHome>
-        {({ pets }) =>
-          failed ? <Problem error={failed.error!} onRetry={failed.refetch} />
-            : !items.data || !washes.data ? <Loading />
-            : <Form items={items.data.filter(({ washable, retired }) => washable && !retired)} pets={pets} itemId={itemId} />}
-      </WithHome>
-    </>
+    <WithHome>
+      {({ pets }) =>
+        failed ? <Problem error={failed.error!} onRetry={failed.refetch} />
+          : !items.data || !washes.data ? <Loading />
+          : <Form items={items.data.filter(({ washable, retired }) => washable && !retired)} pets={pets} itemId={itemId} />}
+    </WithHome>
   );
 }
 

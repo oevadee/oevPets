@@ -2,7 +2,7 @@
 
 import { formatCode, isOwner, LAST_OWNER, type Household, type Person } from '@oevpets/core';
 import { useData, useHouseholds, useInvite, useRemovePerson } from '@oevpets/data';
-import { Button, Card, Chip, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, Loading, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { JoinForm } from '@/ui/JoinForm';
@@ -37,23 +37,17 @@ function HouseholdCard({ household }: { household: Household }) {
   };
   return (
     <Card title={household.name}>
-      <ul className="people">
+      <Rows>
         {people.map((person) => (
-          <li key={person.userId} className="row">
-            <PersonAvatar of={person} />
-            <span className="grow">
-              {person.displayName}
-              <span className="oev-note">@{person.username}</span>
-            </span>
-            {person.role === 'owner' ? <Chip label="Owner" /> : null}
+          <Row key={person.userId} title={person.displayName} lines={[`@${person.username}${person.role === 'owner' ? ' · Owner' : ''}`]} picture={<PersonAvatar of={person} />}>
             {person.userId === profile.userId ? (
               <Button small variant="danger" label="Leave" onPress={() => setLeaving(person)} />
             ) : owner ? (
               <Button small variant="danger" label="Remove" aria-label={`Remove ${person.displayName}`} onPress={() => setLeaving(person)} />
             ) : null}
-          </li>
+          </Row>
         ))}
-      </ul>
+      </Rows>
       {owner ? (
         <div className="stack">
           {invite.data ? (

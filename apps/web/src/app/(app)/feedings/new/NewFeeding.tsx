@@ -10,12 +10,7 @@ import { WithHome } from '@/ui/WithHome';
 
 /** A treat, or anything that is no planned meal. */
 export function NewFeeding() {
-  return (
-    <>
-      <h1 className="oev-title">Log food</h1>
-      <WithHome>{(home) => (home.pets.length ? <Form home={home} /> : <NoPets />)}</WithHome>
-    </>
-  );
+  return <WithHome>{(home) => (home.pets.length ? <Form home={home} /> : <NoPets />)}</WithHome>;
 }
 
 function Form({ home }: { home: Home }) {

@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-
-import { FormPage } from '@/ui/FormPage';
+import { Page } from 'oev-design-system/web';
 
 import { NewWalk } from './NewWalk';
 
 export const metadata: Metadata = { title: 'Log a walk' };
 
 export default function NewWalkPage() {
-  return <FormPage><NewWalk /></FormPage>;
+  return <Page title="Log a walk" width="form"><NewWalk /></Page>;
 }

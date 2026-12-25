@@ -4,9 +4,9 @@ import { formatGrams, lastsUntil, today, type Food } from '@oevpets/core';
 import { useFeedings, useFoods, usePlans, type Home } from '@oevpets/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { buttonClass, Card, Chip, EmptyState, Loading } from 'oev-design-system/web';
+import { buttonClass, Card, Chip, EmptyState, Loading, Row, Rows } from 'oev-design-system/web';
 
-import { shortDay } from '@/lib/dates';
+import { momentOf, shortDay } from '@/lib/dates';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
@@ -75,19 +75,11 @@ function History({ home }: { home: Home }) {
   const foodName = (id: string) => foods.find((food) => food.id === id)?.name ?? 'Removed food';
   return (
     <Card title="Last two weeks">
-      <ul className="walks">
-        {feedings.map((feeding) => (
-          <li key={feeding.id}>
-            <Link href={`/feedings/${feeding.id}`} className="walk">
-              <span>{petName(feeding.petId)}</span>
-              <span className="oev-note">
-                {foodName(feeding.foodId)} · {formatGrams(feeding.grams)} ·{' '}
-                {new Date(feeding.fedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
-              </span>
-            </Link>
-          </li>
+      <Rows>
+        {feedings.map(({ id, petId, foodId, grams, fedAt }) => (
+          <Row key={id} title={petName(petId)} lines={[[foodName(foodId), formatGrams(grams), momentOf(fedAt)].join(' · ')]} href={`/feedings/${id}`} />
         ))}
-      </ul>
+      </Rows>
     </Card>
   );
 }

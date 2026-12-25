@@ -3,7 +3,7 @@
 import { checkWords, describeSharedWalk, SHARE_PHOTO_NOTE, SHARE_WALK_NOTE, walkDay, walkMinutes, type Walk } from '@oevpets/core';
 import { useData, usePets, useSharePost, useWalks, useZoneOf } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, Card, EmptyState, Loading, TextField } from 'oev-design-system/web';
+import { Button, Card, EmptyState, Loading, TextArea } from 'oev-design-system/web';
 import { useEffect, useState, type FormEvent } from 'react';
 
 import { shortDay } from '@/lib/dates';
@@ -13,12 +13,7 @@ import { Problem } from '@/ui/Problem';
 
 /** A photo, or a walk that can have a photo too. */
 export function SharePost({ walkId }: { walkId: string | null }) {
-  return (
-    <>
-      <h1 className="oev-title">{walkId ? 'Share a walk' : 'Share a photo'}</h1>
-      {walkId ? <WithWalk id={walkId} /> : <Form walk={null} />}
-    </>
-  );
+  return walkId ? <WithWalk id={walkId} /> : <Form walk={null} />;
 }
 
 function WithWalk({ id }: { id: string }) {
@@ -53,7 +48,7 @@ function Form({ walk }: { walk: Walk | null }) {
         {walk ? <WalkLine walk={walk} /> : null}
         {jpeg ? <Preview jpeg={jpeg} /> : null}
         <PhotoButton has={jpeg !== null} saving={false} problem={missing && !jpeg ? 'Choose a photo.' : undefined} onChoose={(chosen) => setPhoto({ id: newId(), jpeg: chosen })} />
-        <TextField label="Say something" autoCapitalize="sentences" autoComplete="off" spellCheck value={body} onChangeText={setBody} error={wrong} />
+        <TextArea label="Say something" autoCapitalize="sentences" autoComplete="off" spellCheck value={body} onChangeText={setBody} error={wrong} />
         <p className="oev-muted">{walk ? SHARE_WALK_NOTE : SHARE_PHOTO_NOTE}</p>
         {share.error ? <p role="alert" className="oev-error">{share.error.message}</p> : null}
         <div className="row">

@@ -5,7 +5,7 @@ import {
   type Measurement, type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
-import { Button, Card, ConfirmDialog, Loading, Segmented, TextField } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, Loading, Row, Rows, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { Problem } from '@/ui/Problem';
@@ -28,17 +28,13 @@ export function Measurements({ pet }: { pet: Pet }) {
       ) : null}
       <MeasureForm key={kind} pet={pet} kind={kind} />
       {!shown ? <Loading /> : shown.length === 0 ? <p className="oev-muted">Nothing here yet.</p> : (
-        <ul className="people">
+        <Rows>
           {shown.map((one) => (
-            <li key={one.id} className="row">
-              <span className="grow">
-                {formatMeasurement(kind, one.value)}
-                <span className="oev-note">{longDay(one.measuredOn)}</span>
-              </span>
+            <Row key={one.id} title={formatMeasurement(kind, one.value)} lines={[longDay(one.measuredOn)]}>
               <Button small variant="danger" label="Delete" aria-label={`Delete ${formatMeasurement(kind, one.value)}`} onPress={() => setDeleting(one)} />
-            </li>
+            </Row>
           ))}
-        </ul>
+        </Rows>
       )}
       <ConfirmDialog
         open={deleting !== null}

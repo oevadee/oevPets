@@ -8,6 +8,7 @@ import { useState, useTransition } from 'react';
 
 import { account } from '@/lib/browser';
 import { squarePhoto, UNREADABLE } from '@/lib/photo';
+import { asPerson } from '@/ui/PersonAvatar';
 
 /** Who this is in every oev app, and a few numbers from this one. */
 export function MyProfile() {
@@ -30,7 +31,7 @@ export function MyProfile() {
 
   return (
     <Profile
-      person={{ id: profile.userId, name: profile.displayName, username: profile.username, pictureUrl: profile.pictureUrl }}
+      person={asPerson(profile)}
       stats={stats}
       photo={{ onPick: (file) => save(() => squarePhoto(file, AVATAR_SIZE)), onRemove: () => save(() => null), busy, problem }}
     />

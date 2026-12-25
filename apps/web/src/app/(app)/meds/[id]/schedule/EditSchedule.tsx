@@ -34,19 +34,16 @@ function Form({ medicine, old }: { medicine: Medicine; old: Schedule | null }) {
   }
 
   return (
-    <>
-      <h1 className="oev-title">{old ? 'Change the schedule' : 'Add a schedule'}</h1>
-      <Card title={medicine.name}>
-        <form className="stack" onSubmit={submit} noValidate>
-          {old && schedule.fields.startsOn ? <p className="oev-muted">{`The old schedule goes on until the day before ${shortDay(schedule.fields.startsOn)}.`}</p> : null}
-          <ScheduleFields form={schedule} />
-          {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
-          <div className="row">
-            <Button type="submit" label={old ? 'Change schedule' : 'Add schedule'} loading={form.saving} />
-            <CancelButton form={schedule.fields} />
-          </div>
-        </form>
-      </Card>
-    </>
+    <Card title={medicine.name}>
+      <form className="stack" onSubmit={submit} noValidate>
+        {old && schedule.fields.startsOn ? <p className="oev-muted">{`The old schedule goes on until the day before ${shortDay(schedule.fields.startsOn)}.`}</p> : null}
+        <ScheduleFields form={schedule} />
+        {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
+        <div className="row">
+          <Button type="submit" label={old ? 'Change schedule' : 'Add schedule'} loading={form.saving} />
+          <CancelButton form={schedule.fields} />
+        </div>
+      </form>
+    </Card>
   );
 }

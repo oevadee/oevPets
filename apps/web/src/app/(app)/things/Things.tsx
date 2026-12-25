@@ -4,10 +4,10 @@ import { gearNames, type Item, type ItemKind } from '@oevpets/core';
 import { useItems, type Home } from '@oevpets/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { buttonClass, Card, EmptyState } from 'oev-design-system/web';
+import { buttonClass, Card, EmptyState, Rows } from 'oev-design-system/web';
 
 import { NoPets } from '@/ui/NoPets';
-import { ItemLink, WithItems } from '@/ui/Things';
+import { ItemRow, WithItems } from '@/ui/Things';
 import { WithHome } from '@/ui/WithHome';
 
 const GROUPS: { kind: ItemKind; title: string }[] = [
@@ -45,7 +45,7 @@ function List({ items: all, pets }: Pick<Home, 'pets'> & { items: Item[] }) {
   }
   const about = (item: Item) =>
     [item.gearType && gearNames[item.gearType], ...pets.filter(({ id }) => item.petIds.includes(id)).map(({ name }) => name)].filter(Boolean).join(' · ');
-  const list = (items: Item[]) => <ul className="people">{items.map((item) => <li key={item.id}><ItemLink item={item} note={about(item)} /></li>)}</ul>;
+  const list = (items: Item[]) => <Rows>{items.map((item) => <ItemRow key={item.id} item={item} note={about(item)} />)}</Rows>;
   const away = all.filter(({ retired }) => retired);
   return (
     <>

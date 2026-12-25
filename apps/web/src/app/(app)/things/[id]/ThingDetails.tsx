@@ -5,11 +5,11 @@ import {
   type Fit, type FitCheck, type Item, type Pet, type Wash,
 } from '@oevpets/core';
 import {
-  useCheckFit, useData, useDeleteFitCheck, useFitChecks, useItems, useRetireItem, useSetItemPhoto, useWashes, useWriteLog, useZoneOf,
+  useCheckFit, useData, useDeleteFitCheck, useFitChecks, useItems, usePets, useRetireItem, useSetItemPhoto, useWashes, useWriteLog, useZoneOf,
   type Home,
 } from '@oevpets/data';
 import Link from 'next/link';
-import { Button, buttonClass, Card, ConfirmDialog, Loading } from 'oev-design-system/web';
+import { Button, buttonClass, Card, ConfirmDialog, Loading, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { shortDay } from '@/lib/dates';
@@ -20,26 +20,41 @@ import { WithItem } from '@/ui/Things';
 import { WithHome } from '@/ui/WithHome';
 
 export function ThingDetails({ id }: { id: string }) {
-  return <WithHome>{(home) => <WithItem id={id}>{(item) => <Details item={item} home={home} />}</WithItem>}</WithHome>;
+  const { data: items } = useItems();
+  const { data: pets = [] } = usePets();
+  const item = items?.find((one) => one.id === id);
+  const about = item && [
+    item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`,
+    ...pets.filter((pet) => item.petIds.includes(pet.id)).map(({ name }) => name),
+  ].filter(Boolean).join(' · ');
+  return (
+    <Page
+      title={item?.name ?? 'Thing'}
+      subtitle={about}
+      back={{ href: '/things', label: 'All things' }}
+      picture={item ? <Photo of={item} size={72} /> : null}
+      actions={item ? (
+        <>
+          <ItemPhoto item={item} />
+          <Link href={`/things/${item.id}/edit`} className={buttonClass({ variant: 'secondary' })}>Edit</Link>
+        </>
+      ) : null}
+    >
+      <WithHome>{(home) => <WithItem id={id}>{(one) => <Details item={one} home={home} />}</WithItem>}</WithHome>
+    </Page>
+  );
+}
+
+function ItemPhoto({ item }: { item: Item }) {
+  const setPhoto = useSetItemPhoto();
+  return <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={(jpeg) => setPhoto.mutate({ item, jpeg })} />;
 }
 
 function Details({ item, home }: { item: Item; home: Home }) {
-  const setPhoto = useSetItemPhoto();
   const retire = useRetireItem();
   const pets = home.pets.filter(({ id }) => item.petIds.includes(id));
   return (
     <>
-      <div className="row">
-        <Photo of={item} size={96} />
-        <div className="grow">
-          <h1 className="oev-title">{item.name}</h1>
-          <p className="oev-muted">
-            {[item.gearType && gearNames[item.gearType], item.material, item.size && `Size ${item.size}`, ...pets.map(({ name }) => name)].filter(Boolean).join(' · ')}
-          </p>
-        </div>
-        <Link href={`/things/${item.id}/edit`} className={buttonClass({ variant: 'secondary' })}>Edit</Link>
-      </div>
-      <PhotoButton has={!!item.photoPath} saving={setPhoto.isPending} problem={setPhoto.error?.message} onChoose={(jpeg) => setPhoto.mutate({ item, jpeg })} />
       {isWorn(item.gearType) ? pets.map((pet) => <FitCard key={pet.id} item={item} pet={pet} />) : null}
       <Washes item={item} home={home} />
       <div>
@@ -91,14 +106,13 @@ function FitCard({ item, pet }: { item: Item; pet: Pet }) {
         ))}
       </div>
       {check.error ? <p role="alert" className="oev-error">{check.error.message}</p> : null}
-      {mine.length ? <ul className="people">
+      <Rows>
         {mine.slice(0, SHOWN).map((one) => (
-          <li key={one.id} className="row">
-            <span className="grow">{shortDay(one.checkedOn)} · {fitNames[one.result]}</span>
+          <Row key={one.id} title={fitNames[one.result]} lines={[shortDay(one.checkedOn)]}>
             <Button small variant="quiet" label="Delete" aria-label={`Delete the check of ${shortDay(one.checkedOn)}`} onPress={() => setDeleting(one)} />
-          </li>
+          </Row>
         ))}
-      </ul> : null}
+      </Rows>
       <ConfirmDialog
         open={deleting !== null}
         title="Delete this check?"
@@ -129,17 +143,16 @@ function Washes({ item, home }: { item: Item; home: Home }) {
     <Card title="Washing">
       <p>{describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay)}</p>
       {item.washable && !item.retired ? <Link href={`/things/wash?item=${item.id}`} className={buttonClass({ variant: 'soft', small: true })}>Log a wash</Link> : null}
-      {mine.length ? <ul className="people">
+      <Rows>
         {mine.slice(0, SHOWN).map((wash) => {
           const by = people.length > 1 && people.find(({ userId }) => userId === wash.washedBy)?.displayName;
           return (
-            <li key={wash.id} className="row">
-              <span className="grow">{shortDay(wash.washedOn)}{by ? ` · ${by}` : ''}</span>
+            <Row key={wash.id} title={shortDay(wash.washedOn)} lines={[by]}>
               <Button small variant="quiet" label="Delete" aria-label={`Delete the wash of ${shortDay(wash.washedOn)}`} onPress={() => setDeleting(wash)} />
-            </li>
+            </Row>
           );
         })}
-      </ul> : null}
+      </Rows>
       <ConfirmDialog
         open={deleting !== null}
         title="Delete this wash?"

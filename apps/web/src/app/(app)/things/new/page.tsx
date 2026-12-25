@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-
-import { FormPage } from '@/ui/FormPage';
+import { Page } from 'oev-design-system/web';
 
 import { NewThing } from './NewThing';
 
 export const metadata: Metadata = { title: 'Add a thing' };
 
 export default async function NewThingPage({ searchParams }: PageProps<'/things/new'>) {
-  return <FormPage><NewThing petId={String((await searchParams).pet)} /></FormPage>;
+  return <Page title="Add a thing" width="form"><NewThing petId={String((await searchParams).pet)} /></Page>;
 }

@@ -3,7 +3,7 @@
 import { checkPet, hasModule, speciesList, speciesOf, today, type Household, type PetDraft, type PetErrors } from '@oevpets/core';
 import { useSavePet } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Segmented, Switch, TextField } from 'oev-design-system/web';
+import { Button, Card, Segmented, Switch, TextArea, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { CancelButton } from './CancelButton';
@@ -58,7 +58,7 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
         {pet.birthDate ? (
           <Switch label="This is a guess" value={pet.birthDateEstimated} onChange={(birthDateEstimated) => edit({ birthDateEstimated })} />
         ) : null}
-        <TextField
+        <TextArea
           label="Allergies"
           autoCapitalize="sentences"
           autoComplete="off"

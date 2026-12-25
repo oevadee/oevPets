@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-
-import { FormPage } from '@/ui/FormPage';
+import { Page } from 'oev-design-system/web';
 
 import { SharePost } from './SharePost';
 
@@ -8,5 +7,5 @@ export const metadata: Metadata = { title: 'Share with friends' };
 
 export default async function SharePage({ searchParams }: PageProps<'/friends/share'>) {
   const { walk } = await searchParams;
-  return <FormPage><SharePost walkId={typeof walk === 'string' ? walk : null} /></FormPage>;
+  return <Page title={typeof walk === 'string' ? 'Share a walk' : 'Share a photo'} width="form"><SharePost walkId={typeof walk === 'string' ? walk : null} /></Page>;
 }

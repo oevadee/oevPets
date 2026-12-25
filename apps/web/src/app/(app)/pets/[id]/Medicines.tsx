@@ -3,7 +3,7 @@
 import { dayIn, type Pet } from '@oevpets/core';
 import { useMedicines, useSchedules, useZoneOf } from '@oevpets/data';
 import Link from 'next/link';
-import { buttonClass, Card, Loading } from 'oev-design-system/web';
+import { buttonClass, Card, Loading, Row, Rows } from 'oev-design-system/web';
 
 import { describeSchedule, isOver } from '@/ui/Meds';
 import { Problem } from '@/ui/Problem';
@@ -19,22 +19,12 @@ export function Medicines({ pet }: { pet: Pet }) {
   const mine = medicines.data.filter(({ petId, archived }) => petId === pet.id && !archived);
   return (
     <Card title="Medicines">
-      {mine.length ? (
-        <ul className="walks">
-          {mine.map((medicine) => {
-            const current = schedules.data!.filter((schedule) => schedule.medicineId === medicine.id && !isOver(schedule, today));
-            return (
-              <li key={medicine.id}>
-                <Link href={`/meds/${medicine.id}`} className="walk">
-                  <span>{medicine.name}</span>
-                  {current.length ? current.map((schedule) => <span key={schedule.id} className="oev-note">{describeSchedule(schedule)}</span>)
-                    : <span className="oev-note">Not planned now</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      <Rows>
+        {mine.map((medicine) => {
+          const current = schedules.data!.filter((schedule) => schedule.medicineId === medicine.id && !isOver(schedule, today));
+          return <Row key={medicine.id} title={medicine.name} lines={current.length ? current.map(describeSchedule) : ['Not planned now']} href={`/meds/${medicine.id}`} />;
+        })}
+      </Rows>
       <Link href={`/meds/new?pet=${pet.id}`} className={buttonClass({ variant: 'secondary' })}>Add a medicine</Link>
     </Card>
   );
