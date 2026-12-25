@@ -1,8 +1,6 @@
 import type { Friend } from '@oevpets/core';
 import { useRouter } from 'expo-router';
-import { Avatar } from 'oev-design-system/native';
-
-import { Row } from '@/ui/Rows';
+import { Avatar, Row } from 'oev-design-system/native';
 
 /** Opens the person. */
 export function FriendRow({ person, note }: { person: Friend; note?: string }) {

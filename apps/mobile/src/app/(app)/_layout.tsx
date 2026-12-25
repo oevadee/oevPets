@@ -2,7 +2,7 @@ import { DataProvider, setAppActive } from '@oevpets/data';
 import { randomUUID } from 'expo-crypto';
 import { Stack } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
-import { useHeaderOptions } from 'oev-design-system/navigation';
+import { useHeaderOptions, useModalOptions } from 'oev-design-system/navigation';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -14,6 +14,7 @@ import { useProfile } from '@/session/SessionProvider';
 export default function AppLayout() {
   const profile = useProfile();
   const headerOptions = useHeaderOptions();
+  const modal = useModalOptions();
 
   useEffect(() => {
     const appState = AppState.addEventListener('change', (next) => setAppActive(next === 'active'));
@@ -30,26 +31,25 @@ export default function AppLayout() {
         <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
         <Stack.Screen name="friends/index" options={{ title: 'Friends' }} />
         <Stack.Screen name="friends/[id]" options={{ title: '' }} />
-        <Stack.Screen name="friends/share" options={{ title: 'Share with friends', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="friends/share" options={modal('Share with friends')} />
         <Stack.Screen name="pets/[id]/index" options={{ title: '' }} />
-        {/* No swipe to close: it would lose what was typed. The forms have a Cancel button. */}
-        <Stack.Screen name="pets/new" options={{ title: 'Add a pet', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="pets/[id]/edit" options={{ title: 'Edit pet', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="walks/new" options={{ title: 'Log a walk', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="walks/[id]" options={{ title: 'Edit walk', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="pets/new" options={modal('Add a pet')} />
+        <Stack.Screen name="pets/[id]/edit" options={modal('Edit pet')} />
+        <Stack.Screen name="walks/new" options={modal('Log a walk')} />
+        <Stack.Screen name="walks/[id]" options={modal('Edit walk')} />
         <Stack.Screen name="food/[id]" options={{ title: '' }} />
-        <Stack.Screen name="food/new" options={{ title: 'Add a food', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="feedings/new" options={{ title: 'Log food', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="feedings/[id]" options={{ title: 'Edit feeding', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="meds/new" options={{ title: 'Add a medicine', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="food/new" options={modal('Add a food')} />
+        <Stack.Screen name="feedings/new" options={modal('Log food')} />
+        <Stack.Screen name="feedings/[id]" options={modal('Edit feeding')} />
+        <Stack.Screen name="meds/new" options={modal('Add a medicine')} />
         <Stack.Screen name="meds/[id]/index" options={{ title: '' }} />
-        <Stack.Screen name="meds/[id]/schedule" options={{ title: 'Schedule', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="doses/new" options={{ title: 'Log a dose', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="doses/[id]" options={{ title: 'Edit dose', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="meds/[id]/schedule" options={modal('Schedule')} />
+        <Stack.Screen name="doses/new" options={modal('Log a dose')} />
+        <Stack.Screen name="doses/[id]" options={modal('Edit dose')} />
         <Stack.Screen name="things/[id]/index" options={{ title: '' }} />
-        <Stack.Screen name="things/new" options={{ title: 'Add a thing', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="things/[id]/edit" options={{ title: 'Edit', presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="things/wash" options={{ title: 'Log a wash', presentation: 'modal', gestureEnabled: false }} />
+        <Stack.Screen name="things/new" options={modal('Add a thing')} />
+        <Stack.Screen name="things/[id]/edit" options={modal('Edit')} />
+        <Stack.Screen name="things/wash" options={modal('Log a wash')} />
       </Stack>
       <Reminders />
     </DataProvider>

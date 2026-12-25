@@ -1,12 +1,11 @@
 import { BLOCK_NOTE, describePet, REMOVE_NOTE, today, type Friend } from '@oevpets/core';
 import { useChangeFriend, useFriendPets, useFriends } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, EmptyState, ErrorText, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Avatar, Button, Card, EmptyState, ErrorText, Loading, Screen, spacing, Text } from 'oev-design-system/native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Photo } from '@/ui/Photo';
 import { DetailHead } from '@/ui/DetailHead';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 export default function FriendScreen() {
@@ -63,26 +62,27 @@ function Details({ person }: { person: Friend }) {
 }
 
 function Pets({ person }: { person: Friend }) {
-  const { colors } = useTheme();
   const { data, error, isLoadingError, refetch } = useFriendPets();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
   if (!data) return <Loading />;
   const pets = data.filter(({ friendId }) => friendId === person.userId);
   if (pets.length === 0) return <Text color="textMuted" style={styles.centered}>{person.displayName} shows no pets.</Text>;
   return pets.map((pet) => (
-    <View key={pet.id} accessible style={[styles.pet, { backgroundColor: colors.surface }]}>
-      <Photo of={pet} size={64} />
-      <View style={styles.words}>
-        <Text variant="heading">{pet.name}</Text>
-        <Text variant="caption" color="textMuted">{describePet(pet, today())}</Text>
+    <Card key={pet.id}>
+      <View accessible style={styles.pet}>
+        <Photo of={pet} size={64} />
+        <View style={styles.words}>
+          <Text variant="heading">{pet.name}</Text>
+          <Text variant="caption" color="textMuted">{describePet(pet, today())}</Text>
+        </View>
       </View>
-    </View>
+    </Card>
   ));
 }
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
   centered: { textAlign: 'center' },
-  pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
+  pet: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   words: { flex: 1, gap: spacing.xs },
 });

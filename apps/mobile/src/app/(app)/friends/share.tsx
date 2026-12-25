@@ -2,15 +2,14 @@ import { checkWords, describeSharedWalk, SHARE_PHOTO_NOTE, SHARE_WALK_NOTE, walk
 import { useData, usePets, useSharePost, useWalks, useZoneOf } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, ErrorText, radius, Text, TextField } from 'oev-design-system/native';
+import { Button, EmptyState, ErrorText, Loading, radius, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { shortDay } from '@/dates';
 import type { ChosenPhoto } from '@/photo/choosePhoto';
 import { PhotoButton } from '@/photo/PhotoButton';
-import { Loading } from '@/ui/Loading';
-import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave, useUnsaved } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 
 /** A photo, or a walk that can have a photo too. */
@@ -30,8 +29,9 @@ function WithWalk({ id }: { id: string }) {
 
 function Form({ walk }: { walk: Walk | null }) {
   const router = useRouter();
+  const leave = useLeave();
   const { newId } = useData();
-  const share = useSharePost(() => router.back());
+  const share = useSharePost(() => leave(router.back));
   // Another photo makes it another post, so that trying again sends what is on the screen.
   const [{ id, photo }, setPhoto] = useState<{ id: string; photo: ChosenPhoto | null }>(() => ({ id: newId(), photo: null }));
   const [body, setBody] = useState('');
@@ -43,6 +43,7 @@ function Form({ walk }: { walk: Walk | null }) {
     if ((walk || photo) && !wrong) share.mutate({ id, jpeg: photo?.jpeg ?? null, body, walkId: walk?.id ?? null });
   }
 
+  useUnsaved([id, body]);
   return (
     <>
       {walk ? <WalkLine walk={walk} /> : null}
@@ -52,7 +53,6 @@ function Form({ walk }: { walk: Walk | null }) {
       <Text variant="caption" color="textMuted">{walk ? SHARE_WALK_NOTE : SHARE_PHOTO_NOTE}</Text>
       <ErrorText>{share.error?.message}</ErrorText>
       <Button label="Share" loading={share.isPending} onPress={submit} />
-      <CancelButton form={[id, body]} />
     </>
   );
 }

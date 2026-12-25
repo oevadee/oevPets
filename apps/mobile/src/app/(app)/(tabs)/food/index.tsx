@@ -1,15 +1,13 @@
 import { formatGrams, lastsUntil, today, type Feeding, type Food } from '@oevpets/core';
 import { loggedId, useDiscardUnsent, useFeedings, useFoods, usePlans, useUnsent, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Chip, EmptyState, ErrorText, radius, Screen, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, Chip, EmptyState, ErrorText, Loading, Row, Rows, Screen, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { momentOf } from '@/dates';
 import { describeStock } from '@/food/describeStock';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
-import { Row, Rows } from '@/ui/Rows';
 import { WithHome } from '@/ui/WithHome';
 
 export default function FoodScreen() {
@@ -50,18 +48,17 @@ function FoodRow({ food, stock }: { food: Food; stock: string }) {
   const router = useRouter();
   const { colors } = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Card
       accessibilityLabel={[food.name, food.isTreat && 'treat', stock].filter(Boolean).join(', ')}
       onPress={() => router.push(`/food/${food.id}`)}
-      style={({ pressed }) => [styles.food, { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 }]}
+      style={styles.food}
     >
       <View style={styles.grow}>
         <Text variant="heading">{food.name}</Text>
         <Text variant="caption" color="textMuted">{stock}</Text>
       </View>
       {food.isTreat ? <Chip label="Treat" style={{ backgroundColor: colors.accentSoft }} /> : null}
-    </Pressable>
+    </Card>
   );
 }
 
@@ -121,6 +118,6 @@ function FeedingRow({ feeding, home, waiting = false }: { feeding: Feeding; home
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
-  food: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
+  food: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1, gap: spacing.xs },
 });

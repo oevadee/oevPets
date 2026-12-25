@@ -5,7 +5,7 @@ import { Button, ErrorText, Segmented, Text } from 'oev-design-system/native';
 
 import { shortDay } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
-import { CancelButton } from '@/ui/ModalScreen';
+import { useLeave, useUnsaved } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 import { useNotLogged } from './useLogDose';
@@ -17,10 +17,12 @@ const STATUSES: { value: Dose['status']; label: string }[] = [
 
 export function DoseForm({ start, medicine, isNew = false, home }: { start: Dose; medicine: Medicine; isNew?: boolean; home: Home }) {
   const router = useRouter();
-  const close = () => router.back();
+  const leave = useLeave();
+  const close = () => leave(router.back);
   const onNotLogged = useNotLogged(close);
   const { dose, edit, ...form } = useDoseForm({ start, isNew, households: home.households, onSaved: close, onNotLogged });
   const pet = home.pets.find(({ id }) => id === medicine.petId);
+  useUnsaved(dose);
   return (
     <>
       <Text variant="heading">{medicine.name}</Text>
@@ -41,7 +43,6 @@ export function DoseForm({ start, medicine, isNew = false, home }: { start: Dose
       {isNew && dose.slot ? <Text variant="caption">{VET_ADVICE}</Text> : null}
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Log' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <CancelButton form={dose} />
     </>
   );
 }

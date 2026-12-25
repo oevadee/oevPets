@@ -1,11 +1,9 @@
 import { dayIn, describeRepeat, type Pet, type Schedule } from '@oevpets/core';
 import { useMedicines, useSchedules, useZoneOf } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, SettingsCard } from 'oev-design-system/native';
+import { Button, Loading, Row, Rows, SettingsCard } from 'oev-design-system/native';
 
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
-import { Row, Rows } from '@/ui/Rows';
 
 export const isOver = ({ startsOn, endsOn }: Schedule, today: string) => endsOn !== null && (endsOn < today || endsOn < startsOn);
 export const describeSchedule = (schedule: Schedule) => `${schedule.dose} · ${describeRepeat(schedule)}`;

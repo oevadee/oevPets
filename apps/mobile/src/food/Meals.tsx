@@ -1,16 +1,14 @@
 import { formatGrams, parseGrams, type Food, type Pet, type Plan } from '@oevpets/core';
 import { useAddPlan, useArchivePlan, useData, useFoods, usePlans } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, ErrorText, SettingsCard, TextField } from 'oev-design-system/native';
+import { Button, ErrorText, Loading, Row, Rows, SettingsCard, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { clockOf, fromClock } from '@/dates';
 import { ChipGroup } from '@/ui/ChipGroup';
-import { Loading } from '@/ui/Loading';
 import { MomentField } from '@/ui/MomentField';
 import { Problem } from '@/ui/Problem';
-import { Row, Rows } from '@/ui/Rows';
 
 /** What this pet gets every day. */
 export function Meals({ pet }: { pet: Pet }) {

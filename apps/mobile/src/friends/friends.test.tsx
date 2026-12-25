@@ -25,7 +25,7 @@ const mockPosts = {
 let mockParams: Record<string, string>;
 
 jest.mock('@/photo/choosePhoto', () => ({ choosePhoto: jest.fn() }));
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, usePreventRemove: () => () => {}, useLocalSearchParams: () => mockParams }));
 jest.mock('@oevpets/core', () => ({
   ...jest.requireActual('@oevpets/core'),
   createFriends: () => mockFriends,

@@ -1,16 +1,14 @@
 import { gearNames, type Item, type ItemKind } from '@oevpets/core';
 import { useItems, type Home } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, EmptyState, Screen, SettingsCard, spacing } from 'oev-design-system/native';
+import { Button, EmptyState, Loading, Rows, Screen, SettingsCard, spacing } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { ItemRow } from '@/things/ItemRow';
 import { RefusedWashes } from '@/things/RefusedWashes';
-import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
-import { Rows } from '@/ui/Rows';
 import { WithHome } from '@/ui/WithHome';
 
 const GROUPS: { kind: ItemKind; title: string; icon: string }[] = [

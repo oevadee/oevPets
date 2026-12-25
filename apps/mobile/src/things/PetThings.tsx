@@ -1,11 +1,9 @@
 import type { Pet } from '@oevpets/core';
 import { useItems } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, SettingsCard } from 'oev-design-system/native';
+import { Button, Loading, Rows, SettingsCard } from 'oev-design-system/native';
 
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
-import { Rows } from '@/ui/Rows';
 
 import { ItemRow } from './ItemRow';
 

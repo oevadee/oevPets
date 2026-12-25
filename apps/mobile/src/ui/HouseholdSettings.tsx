@@ -1,12 +1,10 @@
 import { formatCode, isOwner, LAST_OWNER, type Household, type Person } from '@oevpets/core';
 import { useData, useHouseholds, useInvite, useRemovePerson } from '@oevpets/data';
-import { Avatar, Button, ErrorText, SettingsCard, Text } from 'oev-design-system/native';
+import { Avatar, Button, ErrorText, Loading, Row, Rows, SettingsCard, Text } from 'oev-design-system/native';
 import { Alert, Share, StyleSheet } from 'react-native';
 
 import { JoinForm } from './JoinForm';
-import { Loading } from './Loading';
 import { Problem } from './Problem';
-import { Row, Rows } from './Rows';
 
 export function HouseholdSettings() {
   const { data, error, isLoadingError, refetch } = useHouseholds();

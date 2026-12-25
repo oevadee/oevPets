@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { FoodForm } from '@/food/FoodForm';
-import { ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave } from '@/ui/ModalScreen';
 import { WithHome } from '@/ui/WithHome';
 
 export default function NewFoodScreen() {
@@ -18,6 +18,7 @@ export default function NewFoodScreen() {
 /** Goes on to the food itself, to enter its pack. */
 function Form({ households }: Pick<Home, 'households'>) {
   const router = useRouter();
+  const leave = useLeave();
   const { newId } = useData();
   const [empty] = useState<FoodDraft>(() => ({ id: newId(), householdId: households[0].id, name: '', isTreat: false }));
   return (
@@ -26,8 +27,10 @@ function Form({ households }: Pick<Home, 'households'>) {
       isNew
       households={households}
       onSaved={() => {
-        router.back();
-        router.push(`/food/${empty.id}`);
+        leave(() => {
+          router.back();
+          router.push(`/food/${empty.id}`);
+        });
       }}
     />
   );

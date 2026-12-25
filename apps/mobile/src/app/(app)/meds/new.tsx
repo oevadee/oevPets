@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, ErrorText, Text, TextField } from 'oev-design-system/native';
 
 import { ScheduleFields } from '@/meds/ScheduleFields';
-import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave, useUnsaved } from '@/ui/ModalScreen';
 import { WithPet } from '@/ui/WithPet';
 
 export default function NewMedicineScreen() {
@@ -18,13 +18,17 @@ export default function NewMedicineScreen() {
 
 function Form({ pet }: { pet: Pet }) {
   const router = useRouter();
+  const leave = useLeave();
   const { medicine, errors, edit, schedule, ...form } = useMedicineForm({
     pet,
     onSaved: ({ id }) => {
-      router.back();
-      router.push(`/meds/${id}`);
+      leave(() => {
+        router.back();
+        router.push(`/meds/${id}`);
+      });
     },
   });
+  useUnsaved([medicine, schedule.fields]);
   return (
     <>
       <Text variant="heading">For {pet.name}</Text>
@@ -33,7 +37,6 @@ function Form({ pet }: { pet: Pet }) {
       <TextField label="Notes" autoCapitalize="sentences" multiline value={medicine.note} onChangeText={(note) => edit({ note })} note="Such as “with food”." error={errors.note} />
       <ErrorText>{form.problem}</ErrorText>
       <Button label="Add medicine" loading={form.saving} onPress={form.submit} />
-      <CancelButton form={[medicine, schedule.fields]} />
     </>
   );
 }

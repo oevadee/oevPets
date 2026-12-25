@@ -1,53 +1,74 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ThemeProvider } from 'oev-design-system/native';
-import type { ReactNode } from 'react';
-import { Alert, Text } from 'react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { router, Stack } from 'expo-router';
+import { renderRouter } from 'expo-router/testing-library';
+import { Button, ThemeProvider } from 'oev-design-system/native';
+import { useModalOptions } from 'oev-design-system/navigation';
+import { useState } from 'react';
+import { Alert } from 'react-native';
 
-import { CancelButton, ModalScreen } from './ModalScreen';
+import { ModalScreen, useLeave, useUnsaved } from './ModalScreen';
 
-const mockRouter = { back: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+// The real navigation, as it is what stops a modal from closing.
 
 const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-const modal = (children: ReactNode) => <ThemeProvider><ModalScreen>{children}</ModalScreen></ThemeProvider>;
+let save: () => void;
+
+function Form() {
+  const [pets, setPets] = useState(['a', 'b']);
+  const leave = useLeave();
+  save = () => leave(router.back);
+  useUnsaved({ name: 'Rex', pets });
+  return (
+    <>
+      <Button label="Turn around" onPress={() => setPets(['b', 'a'])} />
+      <Button label="Add" onPress={() => setPets([...pets, 'c'])} />
+    </>
+  );
+}
+function Root() {
+  const modal = useModalOptions();
+  return <ThemeProvider><Stack><Stack.Screen name="form" options={modal('Edit')} /></Stack></ThemeProvider>;
+}
+const routes = { _layout: Root, index: () => null, list: () => null, form: () => <ModalScreen><Form /></ModalScreen> };
+
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-const discard = () => alert.mock.lastCall![2]!.find(({ text }) => text === 'Discard')!.onPress!();
+const discard = () => act(async () => alert.mock.lastCall![2]!.find(({ text }) => text === 'Discard')!.onPress!());
 
-beforeEach(() => jest.clearAllMocks());
-
-test('can be closed until there is a form with its own way out', async () => {
-  await render(modal(<Text>Loading</Text>));
-  await press('Close');
-  expect(mockRouter.back).toHaveBeenCalledTimes(1);
-  await screen.rerender(modal(<CancelButton form={{ name: '' }} />));
-  expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
-  await screen.rerender(modal(<Text>Failed</Text>));
-  expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+beforeEach(async () => {
+  jest.clearAllMocks();
+  await renderRouter(routes, { initialUrl: '/' });
+  await act(async () => router.push('/list'));
+  await act(async () => router.push('/form'));
 });
 
-test('a form that was not changed closes without a question', async () => {
-  await render(modal(<CancelButton form={{ name: 'Rex', pets: ['a', 'b'] }} />));
-  await screen.rerender(modal(<CancelButton form={{ name: 'Rex', pets: ['b', 'a'] }} />));
+test('a form that was not changed closes without a question, also when only the order is another', async () => {
+  await press('Turn around');
   await press('Cancel');
-  expect(mockRouter.back).toHaveBeenCalledTimes(1);
   expect(alert).not.toHaveBeenCalled();
+  expect(screen).toHavePathname('/list');
 });
 
 test('a changed form asks before it closes', async () => {
-  await render(modal(<CancelButton form={{ name: '' }} />));
-  await screen.rerender(modal(<CancelButton form={{ name: 'Rex' }} />));
+  await press('Add');
   await press('Cancel');
   expect(alert).toHaveBeenCalledWith('Discard your changes?', expect.any(String), expect.any(Array));
-  expect(mockRouter.back).not.toHaveBeenCalled();
-  discard();
-  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  expect(screen).toHavePathname('/form');
+  await discard();
+  expect(screen).toHavePathname('/list');
+});
+
+test('a saved form closes without a question', async () => {
+  await press('Add');
+  await act(async () => save());
+  expect(alert).not.toHaveBeenCalled();
+  expect(screen).toHavePathname('/list');
 });
 
 test('an answer after saving closed the form does not close another screen', async () => {
-  await render(modal(<CancelButton form="" />));
-  await screen.rerender(modal(<CancelButton form="Rex" />));
+  await press('Add');
   await press('Cancel');
-  await screen.unmount();
-  discard();
-  expect(mockRouter.back).not.toHaveBeenCalled();
+  await act(async () => save());
+  expect(screen).toHavePathname('/list');
+  await discard();
+  expect(screen).toHavePathname('/list');
 });

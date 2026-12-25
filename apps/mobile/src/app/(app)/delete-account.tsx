@@ -1,12 +1,11 @@
 import { describeLeaving, describeLogin } from '@oevpets/core';
 import { useData, useDeleteAccount, useHouseholds, useOtherApps } from '@oevpets/data';
-import { Button, ErrorText, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Loading, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { Alert, StyleSheet } from 'react-native';
 
 import { clearReminders } from '@/reminders/notifications';
 import { account } from '@/session/client';
 import { forget } from '@/session/forget';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 export default function DeleteAccountScreen() {

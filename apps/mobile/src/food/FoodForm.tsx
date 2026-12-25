@@ -3,7 +3,7 @@ import { useSaveFood } from '@oevpets/data';
 import { Button, Segmented, Switch, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 
-import { CancelButton } from '@/ui/ModalScreen';
+import { useUnsaved } from '@/ui/ModalScreen';
 
 export function FoodForm({ start, isNew = false, households = [], onSaved }: {
   start: FoodDraft;
@@ -25,6 +25,7 @@ export function FoodForm({ start, isNew = false, households = [], onSaved }: {
     if (!found) save.mutate(food, { onSuccess: onSaved });
   }
 
+  useUnsaved(food);
   return (
     <>
       {households.length > 1 ? (
@@ -38,7 +39,6 @@ export function FoodForm({ start, isNew = false, households = [], onSaved }: {
       <TextField label="Name" autoCapitalize="sentences" value={food.name} onChangeText={(name) => edit({ name })} error={problem ?? save.error?.message} />
       <Switch label="This is a treat" value={food.isTreat} onChange={(isTreat) => edit({ isTreat })} />
       <Button label={isNew ? 'Add food' : save.isSuccess ? 'Saved' : 'Save'} loading={save.isPending} onPress={submit} />
-      {isNew ? <CancelButton form={food} /> : null}
     </>
   );
 }

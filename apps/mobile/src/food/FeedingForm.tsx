@@ -4,12 +4,14 @@ import { useRouter } from 'expo-router';
 import { Button, ErrorText, TextField } from 'oev-design-system/native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
-import { CancelButton } from '@/ui/ModalScreen';
+import { useLeave, useUnsaved } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 export function FeedingForm({ start, isNew = false, home }: { start: FeedingFields; isNew?: boolean; home: Home }) {
   const router = useRouter();
-  const { feeding, errors, edit, ...form } = useFeedingForm({ start, isNew, home, onSaved: () => router.back() });
+  const leave = useLeave();
+  const { feeding, errors, edit, ...form } = useFeedingForm({ start, isNew, home, onSaved: () => leave(router.back) });
+  useUnsaved(feeding);
   return (
     <>
       <ChipGroup label="Who ate" options={home.pets} value={feeding.petId} onChange={form.choosePet} error={errors.petId} />
@@ -27,7 +29,6 @@ export function FeedingForm({ start, isNew = false, home }: { start: FeedingFiel
       ) : null}
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <CancelButton form={feeding} />
     </>
   );
 }

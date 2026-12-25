@@ -2,12 +2,11 @@ import { DELETE_POST_NOTE, describeSharedWalk, type Post } from '@oevpets/core';
 import { useData, useDeletePost, useFeed, useHeart, usePhotoUrl, useReport } from '@oevpets/data';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Avatar, Button, EmptyState, ErrorText, radius, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Avatar, Button, Card, EmptyState, ErrorText, Loading, radius, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { momentOf, shortDay } from '@/dates';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 import { askWhy } from './askWhy';
@@ -30,7 +29,6 @@ export function Feed({ soft }: { soft: boolean }) {
 }
 
 function PostCard({ post }: { post: Post }) {
-  const { colors } = useTheme();
   const { profile } = useData();
   const heart = useHeart();
   const remove = useDeletePost();
@@ -45,7 +43,7 @@ function PostCard({ post }: { post: Post }) {
       { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(post) },
     ]);
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+    <Card>
       <View style={styles.head}>
         <Avatar name={post.displayName} seed={post.userId} url={post.pictureUrl} />
         <View style={styles.words}>
@@ -77,12 +75,11 @@ function PostCard({ post }: { post: Post }) {
       </View>
       <ErrorText>{(heart.error ?? remove.error ?? report.error)?.message}</ErrorText>
       {open ? <Comments post={post} /> : null}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   words: { flex: 1 },
   photo: { width: '100%', aspectRatio: 1, borderRadius: radius.sm, borderCurve: 'continuous' },

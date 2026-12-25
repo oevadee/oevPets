@@ -1,12 +1,11 @@
 import { walkFields, type Walk } from '@oevpets/core';
 import { loggedId, useFriends, useSharedWalks, useUnsent, useWalks, useWriteLog } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, Text } from 'oev-design-system/native';
+import { Button, EmptyState, Loading, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { Loading } from '@/ui/Loading';
-import { ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 import { WalkForm } from '@/walks/WalkForm';
@@ -27,7 +26,8 @@ export default function EditWalkScreen() {
 
 function Edit({ walk }: { walk: Walk }) {
   const router = useRouter();
-  const write = useWriteLog(() => router.back());
+  const leave = useLeave();
+  const write = useWriteLog(() => leave(router.back));
   const [start] = useState(() => walkFields(walk));
 
   const ask = () =>
@@ -38,7 +38,7 @@ function Edit({ walk }: { walk: Walk }) {
 
   return (
     <>
-      <WithHome>{(home) => <WalkForm start={start} isNew={false} home={home} onSaved={() => router.back()} />}</WithHome>
+      <WithHome>{(home) => <WalkForm start={start} isNew={false} home={home} onSaved={() => leave(router.back)} />}</WithHome>
       <Share walk={walk} />
       <Button variant="danger" label="Delete walk" onPress={ask} />
     </>

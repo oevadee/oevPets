@@ -22,7 +22,7 @@ const mockHouseholds = { list: jest.fn() };
 const mockFoods = { list: async () => [], plans: async () => [], feedings: async () => [] };
 
 jest.mock('expo-router', () => ({
-  useRouter: () => mockRouter,
+  useRouter: () => mockRouter, usePreventRemove: () => () => {},
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));

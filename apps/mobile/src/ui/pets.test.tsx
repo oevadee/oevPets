@@ -14,6 +14,7 @@ import { choosePhoto } from '@/photo/choosePhoto';
 import { HouseholdSettings } from './HouseholdSettings';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
+const mockPreventRemove = jest.fn((_: boolean) => () => {});
 const mockPets = {
   list: jest.fn(), add: jest.fn(), change: jest.fn(), archive: jest.fn(), setPhoto: jest.fn(), photoUrl: jest.fn(),
   measurements: jest.fn(), measure: jest.fn(), deleteMeasurement: jest.fn(),
@@ -21,7 +22,7 @@ const mockPets = {
 const mockFoods = { list: async () => [], plans: async () => [], feedings: async () => [] };
 const mockHouseholds = { list: jest.fn(), create: jest.fn(), invite: jest.fn(), join: jest.fn(), remove: jest.fn() };
 
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: 'p1' }) }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, usePreventRemove: (isChanged: boolean) => mockPreventRemove(isChanged), useLocalSearchParams: () => ({ id: 'p1' }) }));
 jest.mock('@/photo/choosePhoto', () => ({ choosePhoto: jest.fn() }));
 jest.mock('@oevpets/core', () => ({
   ...jest.requireActual('@oevpets/core'),
@@ -154,22 +155,16 @@ test('only an owner can invite and remove people', async () => {
   expect(screen.queryByRole('button', { name: 'Remove Ben' })).toBeNull();
 });
 
-test('a new pet is thrown away only after a question, and the screen closes while it cannot load', async () => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+test('a new pet is kept from closing once something was typed, until it is saved', async () => {
+  mockPets.add.mockResolvedValue(undefined);
   await show(<NewPetScreen />);
   await screen.findByLabelText('Name');
+  expect(mockPreventRemove).toHaveBeenLastCalledWith(false);
   await type('Name', 'Tom');
-  await press('Cancel');
-  expect(alert).toHaveBeenCalledWith('Discard your changes?', expect.any(String), expect.any(Array));
-  expect(mockRouter.back).not.toHaveBeenCalled();
-  await act(async () => cache.clear());
-  await screen.unmount();
-
-  mockPets.list.mockRejectedValue(new Error('No connection.'));
-  await show(<NewPetScreen />);
-  await screen.findByText('No connection.');
-  await press('Close');
-  expect(mockRouter.back).toHaveBeenCalled();
+  expect(mockPreventRemove).toHaveBeenLastCalledWith(true);
+  await press('Add pet');
+  await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+  expect(mockPreventRemove).toHaveBeenLastCalledWith(false);
 });
 
 test('a measurement is deleted only after a question', async () => {

@@ -1,13 +1,12 @@
 import type { Medicine, Schedule } from '@oevpets/core';
 import { useDoses, useScheduleForm } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, ErrorText, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Loading, Text } from 'oev-design-system/native';
 
 import { shortDay } from '@/dates';
 import { ScheduleFields } from '@/meds/ScheduleFields';
 import { WithMedicine } from '@/meds/WithMedicine';
-import { Loading } from '@/ui/Loading';
-import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave, useUnsaved } from '@/ui/ModalScreen';
 
 /** One more schedule, or with `old` a new one in its place. */
 export default function ScheduleScreen() {
@@ -27,7 +26,9 @@ export default function ScheduleScreen() {
 
 function Form({ medicine, old }: { medicine: Medicine; old: Schedule | null }) {
   const router = useRouter();
-  const { schedule, ...form } = useScheduleForm({ medicine, old, onSaved: () => router.back() });
+  const leave = useLeave();
+  const { schedule, ...form } = useScheduleForm({ medicine, old, onSaved: () => leave(router.back) });
+  useUnsaved(schedule.fields);
   return (
     <>
       <Text variant="heading">{medicine.name}</Text>
@@ -35,7 +36,6 @@ function Form({ medicine, old }: { medicine: Medicine; old: Schedule | null }) {
       <ScheduleFields form={schedule} />
       <ErrorText>{form.problem}</ErrorText>
       <Button label={old ? 'Change schedule' : 'Add schedule'} loading={form.saving} onPress={form.submit} />
-      <CancelButton form={schedule.fields} />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, ErrorText } from 'oev-design-system/native';
 import { Alert } from 'react-native';
 
-import { ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave } from '@/ui/ModalScreen';
 import { PetForm } from '@/ui/PetForm';
 import { WithPet } from '@/ui/WithPet';
 
@@ -19,7 +19,8 @@ export default function EditPetScreen() {
 
 function Edit({ pet }: { pet: Pet }) {
   const router = useRouter();
-  const archive = useArchivePet(() => router.dismissTo('/pets'));
+  const leave = useLeave();
+  const archive = useArchivePet(() => leave(() => router.dismissTo('/pets')));
 
   const ask = () =>
     Alert.alert(`Remove ${pet.name}?`, 'Nobody in the household will see this pet any more.', [

@@ -31,7 +31,7 @@ const mockHouseholds = { list: jest.fn() };
 // Named here, so that the test and the app share one.
 jest.mock('expo-notifications');
 jest.mock('expo-router', () => ({
-  useRouter: () => mockRouter,
+  useRouter: () => mockRouter, usePreventRemove: () => () => {},
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));

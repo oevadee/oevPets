@@ -1,14 +1,13 @@
 import { lastsUntil, parseGrams, today, type Food, type StockKind } from '@oevpets/core';
 import { useAddStock, useArchiveFood, useFoods, usePlans } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, ErrorText, Screen, Segmented, SettingsCard, spacing, TextField } from 'oev-design-system/native';
+import { Button, EmptyState, ErrorText, Loading, Screen, Segmented, SettingsCard, spacing, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 
 import { describeStock } from '@/food/describeStock';
 import { FoodForm } from '@/food/FoodForm';
 import { DetailHead } from '@/ui/DetailHead';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 export default function FoodDetailsScreen() {
