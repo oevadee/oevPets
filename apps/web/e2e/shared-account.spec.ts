@@ -7,11 +7,11 @@ import { unique } from './people';
 const key = /NEXT_PUBLIC_SUPABASE_KEY=(.*)/.exec(readFileSync('.env.local', 'utf8'))![1]!;
 const url = 'http://127.0.0.1:54321';
 
-test('an account from oevFits works here, with its username, and leaving here keeps it', async ({ page, request }) => {
+test('an account from oevFits works here once its profile is confirmed, and leaving here keeps it', async ({ page, request }) => {
   const id = unique();
   const login = { email: `${id}@example.com`, password: 'correct horse' };
   const signUp = await request.post(`${url}/auth/v1/signup`, { headers: { apikey: key }, data: login });
-  const { access_token: token } = await signUp.json();
+  const { access_token: token, user } = await signUp.json();
   const headers = { apikey: key, Authorization: `Bearer ${token}` };
   const claimed = await request.post(`${url}/rest/v1/rpc/claim_username`, { headers, data: { p_username: `f_${id}` } });
   expect(await claimed.json()).toBe('ok');
@@ -23,7 +23,18 @@ test('an account from oevFits works here, with its username, and leaving here ke
   };
   await page.goto('/sign-in');
   await signIn();
-  await expect(page.getByRole('button', { name: 'Create household' })).toBeVisible(); // Not asked for a username.
+  // Filled in already. Until it is saved, friends cannot find them here.
+  await expect(page).toHaveURL('/welcome');
+  await expect(page.getByLabel('Username')).toHaveValue(`f_${id}`);
+  const isHere = async () => {
+    const mine = await request.get(`${url}/rest/v1/profiles?user_id=eq.${user.id}`, { headers: { ...headers, 'Accept-Profile': 'pets' } });
+    return (await mine.json()).length === 1;
+  };
+  expect(await isHere()).toBe(false);
+  await page.getByLabel('Name', { exact: true }).fill('Ana');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('button', { name: 'Create household' })).toBeVisible();
+  expect(await isHere()).toBe(true);
 
   await page.goto('/settings/delete-account');
   await expect(page.getByText(/Your login, name and picture stay for oevFits\./)).toBeVisible();
