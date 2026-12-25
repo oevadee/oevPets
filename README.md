@@ -39,5 +39,5 @@ Never use the secret key in an app. The publishable one is meant to be seen, and
 
 | Command | What |
 |---|---|
-| `pnpm typecheck && pnpm test` | Types and unit tests |
+| `pnpm check` | Types, lint and unit tests |
 | `pnpm --filter @oevpets/web build && pnpm test:web` | The web app in a browser. Once before: `pnpm --filter @oevpets/web exec playwright install chromium` |

@@ -71,6 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // The name or picture may have changed in another app.
     const appState = AppState.addEventListener('change', (next) => void (next === 'active' && load(userId)));
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- It counts loads and points to no element.
       newest.current++;
       appState.remove();
     };

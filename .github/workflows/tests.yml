@@ -30,6 +30,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
       - run: pnpm typecheck
+      - run: pnpm lint
       - run: pnpm test
       # No Mac here, so this only proves that the iPhone app's code fits together.
       - run: pnpm --filter @oevpets/mobile bundle
