@@ -64,23 +64,27 @@ test('saving a profile passes on what the database says', async () => {
   expect(await answering(null).saveProfile('ana', 'Ana')).toBe('offline');
 });
 
-test('somebody with a username from another app gets their profile without being asked', async () => {
-  const row = { user_id: 'u1', username: 'ana', display_name: 'Ana', avatar_path: 'u1/p.jpg' };
-  let started = false;
+test('somebody new has no profile here, whatever another app knows, until they save it', async () => {
+  const asked: string[] = [];
   const fetch = async (input: RequestInfo | URL) => {
-    const starts = String(input).endsWith('/rpc/start_profile');
-    if (starts) started = true;
-    return new Response(JSON.stringify(starts ? true : started ? [row] : []), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    asked.push(new URL(String(input)).pathname);
+    return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
   const auth = { persistSession: false, autoRefreshToken: false };
   const account = createAccount(createClient<Database, 'pets'>('http://localhost', 'key', { auth, db: DB, global: { fetch } }));
-  expect(await account.profile('u1')).toEqual({
+  expect(await account.profile('u1')).toBeNull();
+  expect(asked).toEqual(['/rest/v1/profiles']);
+});
+
+test('the own profile, with its picture', async () => {
+  const row = { user_id: 'u1', username: 'ana', display_name: 'Ana', avatar_path: 'u1/p.jpg' };
+  expect(await answering(200, [row]).profile('u1')).toEqual({
     userId: 'u1', username: 'ana', displayName: 'Ana', pictureUrl: 'http://localhost/storage/v1/object/public/avatars/u1/p.jpg',
   });
 });
 
-test('somebody new starts with the name from another app', async () => {
-  const known = { username: null, displayName: 'Ana', avatarPath: null };
-  expect(await answering(200, known).knownProfile()).toEqual({ name: 'Ana', username: null });
-  expect(await answering(null).knownProfile()).toEqual({ name: null, username: null });
+test('somebody new starts with what another app knows', async () => {
+  const known = { username: 'ana', displayName: 'Ana', avatarPath: null };
+  expect(await answering(200, known).knownProfile()).toEqual({ name: 'Ana', username: 'ana' });
+  await expect(answering(null).knownProfile()).rejects.toThrow('Could not load your profile.');
 });

@@ -2,6 +2,7 @@ import type { AuthError, SupabaseClient } from '@supabase/supabase-js';
 
 import { avatarUrl, saveAvatar } from './avatars';
 import type { Database } from './database';
+import { CloudError } from './errors';
 import type { KnownProfile, Profile, SaveProfileResult } from './profile';
 
 /** The tables of oevPets have their own schema, as other apps share the database. Every client passes this. */
@@ -53,33 +54,30 @@ export function createAccount(client: Client) {
     },
 
     /**
-     * Null before a username was chosen. Somebody who chose one in another app gets their profile here.
-     * Throws when there is no answer.
+     * Null for somebody new in oevPets, also with a username from another app: friends can find people who have a
+     * profile here, so it starts when they save it. Throws when there is no answer.
      */
     async profile(userId: string): Promise<Profile | null> {
-      const own = async () => {
-        const { data, error } = await client
-          .from('profiles')
-          .select('user_id, username, display_name, avatar_path')
-          .eq('user_id', userId) // People of the same household can be read too.
-          .maybeSingle();
-        if (error) throw new Error(`Could not load the profile (${error.code})`);
-        return data && {
-          userId: data.user_id, username: data.username, displayName: data.display_name, pictureUrl: avatarUrl(client, data.avatar_path),
-        };
+      const { data, error } = await client
+        .from('profiles')
+        .select('user_id, username, display_name, avatar_path')
+        .eq('user_id', userId) // People of the same household can be read too.
+        .maybeSingle();
+      if (error) throw new Error(`Could not load the profile (${error.code})`);
+      return data && {
+        userId: data.user_id, username: data.username, displayName: data.display_name, pictureUrl: avatarUrl(client, data.avatar_path),
       };
-      const profile = await own();
-      if (profile) return profile;
-      const { data: started, error } = await client.rpc('start_profile');
-      if (error) throw new Error(`Could not start the profile (${error.code})`);
-      return started ? own() : null;
     },
 
-    /** For somebody without a username here, who may have a name from another app. Knows nothing when there is no answer. */
+    /**
+     * What other apps know of somebody new here. Throws when there is no answer: with an empty form, somebody could
+     * change their username in every app without knowing.
+     */
     async knownProfile(): Promise<KnownProfile> {
-      const { data } = await client.rpc('my_profile');
-      const known = data as { displayName: string | null; username: string | null } | null;
-      return { name: known?.displayName ?? null, username: known?.username ?? null };
+      const { data, error } = await client.rpc('my_profile');
+      if (error) throw new CloudError('load your profile', error);
+      const known = data as { displayName: string | null; username: string | null };
+      return { name: known.displayName, username: known.username };
     },
 
     async saveProfile(username: string, displayName: string): Promise<SaveProfileResult> {

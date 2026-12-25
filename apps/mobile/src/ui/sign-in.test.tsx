@@ -82,10 +82,22 @@ describe('somebody new', () => {
     expect(account.saveProfile).toHaveBeenCalledWith('ana.k', 'Ana');
   });
 
+  test('gets no empty form when their name cannot be loaded, as it could rename them in every app', async () => {
+    jest.mocked(account.knownProfile).mockRejectedValueOnce(new Error('Could not load your profile.'));
+    await show();
+    expect(await screen.findByText('Could not load your profile.')).toBeTruthy();
+    expect(screen.queryByLabelText('Username')).toBeNull();
+    jest.mocked(account.knownProfile).mockResolvedValue({ name: 'Ana', username: 'ana' });
+    await press('Try again');
+    expect(await screen.findByDisplayValue('ana')).toBeTruthy();
+    expect(account.saveProfile).not.toHaveBeenCalled();
+  });
+
   test('is told when the username is taken, and when the profile could not be loaded', async () => {
-    jest.mocked(account.knownProfile).mockRejectedValue(new Error('offline'));
+    jest.mocked(account.knownProfile).mockResolvedValue({ name: null, username: null });
     jest.mocked(account.saveProfile).mockResolvedValue('taken');
     await show();
+    await screen.findByLabelText('Name');
     await type('Name', 'Ana');
     await type('Username', 'ana');
     await press('Continue');

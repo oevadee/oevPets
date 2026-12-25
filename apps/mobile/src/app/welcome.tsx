@@ -1,19 +1,23 @@
 import type { KnownProfile } from '@oevpets/core';
 import { ProfileForm, Screen, spacing, Text } from 'oev-design-system/native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { account } from '@/session/client';
 import { useSession } from '@/session/SessionProvider';
+import { Loading } from '@/ui/Loading';
+import { Problem } from '@/ui/Problem';
 
-/** Between creating an account and the app: everybody has a username, so that friends can find them later. */
+/** Before the app opens for somebody new, filled in with what another oev app knows. Saving lets friends find them. */
 export default function WelcomeScreen() {
   const { reload } = useSession();
   const [known, setKnown] = useState<KnownProfile | null>(null);
-  useEffect(() => {
-    // Without an answer the form starts empty.
-    void account.knownProfile().then(setKnown, () => {});
+  const [error, setError] = useState<Error | null>(null);
+  const load = useCallback(() => {
+    setError(null);
+    void account.knownProfile().then(setKnown, setError);
   }, []);
+  useEffect(load, [load]);
 
   const save = async ({ name, username }: { name: string; username: string }) => {
     const result = await account.saveProfile(username, name);
@@ -23,8 +27,9 @@ export default function WelcomeScreen() {
   return (
     <Screen scroll style={styles.screen}>
       <Text variant="title">Welcome</Text>
-      <Text color="textMuted">Pick a name and a username. They are the same in every oev app.</Text>
-      <ProfileForm name={known?.name} username={known?.username} onSave={save} submitLabel="Continue" />
+      <Text color="textMuted">Pick a name and a username. They are the same in every oev app, and friends find you by the username.</Text>
+      {known ? <ProfileForm {...known} onSave={save} submitLabel="Continue" />
+        : error ? <Problem error={error} onRetry={load} /> : <Loading />}
     </Screen>
   );
 }
