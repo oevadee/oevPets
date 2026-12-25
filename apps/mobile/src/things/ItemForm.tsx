@@ -4,7 +4,7 @@ import { Button, Chip, ErrorText, Segmented, spacing, Switch, Text, TextField } 
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
-import { CancelButton } from '@/ui/ModalScreen';
+import { useUnsaved } from '@/ui/ModalScreen';
 
 const KINDS: { value: ItemKind; label: string }[] = [
   { value: 'toy', label: 'Toy' },
@@ -19,6 +19,7 @@ export function ItemForm({ start, isNew = false, home, onSaved }: {
   onSaved: (item: Item) => void;
 }) {
   const { item, errors, edit, ...form } = useItemForm({ start, isNew, home, onSaved });
+  useUnsaved(item);
   return (
     <>
       {isNew && home.households.length > 1 ? (
@@ -72,7 +73,6 @@ export function ItemForm({ start, isNew = false, home, onSaved }: {
       ) : null}
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <CancelButton form={item} />
     </>
   );
 }

@@ -1,10 +1,9 @@
 import type { Pet } from '@oevpets/core';
 import { usePet } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { EmptyState } from 'oev-design-system/native';
+import { EmptyState, Loading } from 'oev-design-system/native';
 import type { ReactNode } from 'react';
 
-import { Loading } from './Loading';
 import { Problem } from './Problem';
 
 /** Loads a pet, and says so when there is none or it belongs to others. */

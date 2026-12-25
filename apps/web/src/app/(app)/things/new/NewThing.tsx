@@ -8,12 +8,7 @@ import { ItemForm } from '@/ui/ItemForm';
 import { WithHome } from '@/ui/WithHome';
 
 export function NewThing({ petId }: { petId: string }) {
-  return (
-    <>
-      <h1 className="oev-title">Add a thing</h1>
-      <WithHome>{(home) => <Form home={home} petId={petId} />}</WithHome>
-    </>
-  );
+  return <WithHome>{(home) => <Form home={home} petId={petId} />}</WithHome>;
 }
 
 /** For the pet whose page it was opened from, or the only one there is. */

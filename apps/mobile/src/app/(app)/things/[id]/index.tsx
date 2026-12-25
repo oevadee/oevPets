@@ -7,7 +7,7 @@ import {
   useWriteLog, useZoneOf, type Home,
 } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, ErrorText, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Button, ErrorText, Loading, Rows, Screen, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { shortDay } from '@/dates';
@@ -15,9 +15,7 @@ import { PhotoButton } from '@/photo/PhotoButton';
 import { WithItem } from '@/things/WithItem';
 import { Photo } from '@/ui/Photo';
 import { DetailHead } from '@/ui/DetailHead';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
-import { Rows } from '@/ui/Rows';
 import { WithHome } from '@/ui/WithHome';
 
 export default function ThingScreen() {

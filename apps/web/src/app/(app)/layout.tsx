@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <AppData profile={profile}>
       <FreshProfile />
       <NavBar />
-      <main className="page stack">{children}</main>
+      <main>{children}</main>
     </AppData>
   );
 }

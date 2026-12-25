@@ -3,7 +3,7 @@
 import type { WalkFields } from '@oevpets/core';
 import { useWalkForm, type Home } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Chip, Segmented, TextField } from 'oev-design-system/web';
+import { Button, Card, Chip, Segmented, TextArea, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { fromLocal, toLocal } from '@/lib/dates';
@@ -70,7 +70,7 @@ export function WalkForm({ start, isNew = false, home }: { start: WalkFields; is
             </div>
           </fieldset>
         ) : null}
-        <TextField label="Note" autoCapitalize="sentences" autoComplete="off" spellCheck value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
+        <TextArea label="Note" autoCapitalize="sentences" autoComplete="off" spellCheck value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
         {form.problem ? <p role="alert" className="oev-error">{form.problem}</p> : null}
         <div className="row">
           <Button type="submit" label={isNew ? 'Add walk' : 'Save'} loading={form.saving} />

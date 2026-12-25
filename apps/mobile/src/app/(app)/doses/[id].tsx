@@ -1,13 +1,12 @@
 import type { Dose } from '@oevpets/core';
 import { useDoses, useWriteLog } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState } from 'oev-design-system/native';
+import { Button, EmptyState, Loading } from 'oev-design-system/native';
 import { Alert } from 'react-native';
 
 import { DoseForm } from '@/meds/DoseForm';
 import { WithMedicine } from '@/meds/WithMedicine';
-import { Loading } from '@/ui/Loading';
-import { ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
@@ -27,7 +26,8 @@ export default function EditDoseScreen() {
 
 function Edit({ dose }: { dose: Dose }) {
   const router = useRouter();
-  const write = useWriteLog(() => router.back());
+  const leave = useLeave();
+  const write = useWriteLog(() => leave(router.back));
 
   const ask = () =>
     Alert.alert('Delete this entry?', dose.slot ? 'The dose is then open again, as if nobody had given it.' : 'It then counts as not given.', [

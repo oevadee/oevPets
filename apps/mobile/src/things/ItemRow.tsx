@@ -1,13 +1,14 @@
 import { dayIn, describeWashing, type Item } from '@oevpets/core';
 import { useWashes, useZoneOf } from '@oevpets/data';
 import { useRouter } from 'expo-router';
+import { Row } from 'oev-design-system/native';
+import type { ReactNode } from 'react';
 
 import { shortDay } from '@/dates';
 import { Photo } from '@/ui/Photo';
-import { Row } from '@/ui/Rows';
 
-/** A thing with its last wash. Opens it. */
-export function ItemRow({ item, note }: { item: Item; note?: string }) {
+/** A thing with its last wash. Opens it. `actions` are buttons beside it. */
+export function ItemRow({ item, note, actions }: { item: Item; note?: string; actions?: ReactNode }) {
   const router = useRouter();
   const { data: washes } = useWashes();
   const zone = useZoneOf()(item.householdId);
@@ -20,6 +21,7 @@ export function ItemRow({ item, note }: { item: Item; note?: string }) {
       label={[item.name, ...details].join(', ')}
       picture={<Photo of={item} size={44} />}
       onPress={() => router.push(`/things/${item.id}`)}
+      actions={actions}
     />
   );
 }

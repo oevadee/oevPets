@@ -1,10 +1,9 @@
 import type { Item } from '@oevpets/core';
 import { useItems } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { EmptyState } from 'oev-design-system/native';
+import { EmptyState, Loading } from 'oev-design-system/native';
 import type { ReactNode } from 'react';
 
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 export function WithItem({ id, children }: { id: string; children: (item: Item) => ReactNode }) {

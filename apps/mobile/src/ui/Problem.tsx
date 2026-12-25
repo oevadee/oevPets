@@ -1,4 +1,4 @@
-import { Button, EmptyState } from 'oev-design-system/native';
+import { EmptyState } from 'oev-design-system/native';
 
 export type ProblemProps = {
   error: Error;
@@ -9,11 +9,6 @@ export type ProblemProps = {
 
 /** When a part of a screen could not be loaded. */
 export function Problem({ error, onRetry, soft = false }: ProblemProps) {
-  const retry = { label: 'Try again', onPress: () => void onRetry() };
-  return (
-    <>
-      <EmptyState title="Could not load this" body={error.message} action={soft ? undefined : retry} />
-      {soft ? <Button variant="soft" {...retry} /> : null}
-    </>
-  );
+  const action = { label: 'Try again', onPress: () => void onRetry(), variant: soft ? 'soft' as const : undefined };
+  return <EmptyState title="Could not load this" body={error.message} action={action} />;
 }

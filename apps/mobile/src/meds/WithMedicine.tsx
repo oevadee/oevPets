@@ -1,10 +1,9 @@
 import type { Medicine, Schedule } from '@oevpets/core';
 import { useMedicines, useSchedules } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { EmptyState } from 'oev-design-system/native';
+import { EmptyState, Loading } from 'oev-design-system/native';
 import type { ReactNode } from 'react';
 
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 /** Loads a medicine with its schedules, and says so when there is none. */

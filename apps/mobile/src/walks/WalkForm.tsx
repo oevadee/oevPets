@@ -4,11 +4,12 @@ import { Button, Chip, ErrorText, Segmented, spacing, Text, TextField } from 'oe
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/ui/ChipGroup';
-import { CancelButton } from '@/ui/ModalScreen';
+import { useUnsaved } from '@/ui/ModalScreen';
 import { MomentField } from '@/ui/MomentField';
 
 export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; isNew: boolean; home: Home; onSaved: () => void }) {
   const { walk, errors, edit, ...form } = useWalkForm({ start, isNew, home, onSaved });
+  useUnsaved(walk);
   return (
     <>
       {isNew && home.households.length > 1 ? (
@@ -57,7 +58,6 @@ export function WalkForm({ start, isNew, home, onSaved }: { start: WalkFields; i
       <TextField label="Note" autoCapitalize="sentences" autoCorrect spellCheck multiline value={walk.note} onChangeText={(note) => edit({ note })} error={errors.note} />
       <ErrorText>{form.problem}</ErrorText>
       <Button label={isNew ? 'Add walk' : 'Save'} loading={form.saving} onPress={form.submit} />
-      <CancelButton form={walk} />
     </>
   );
 }

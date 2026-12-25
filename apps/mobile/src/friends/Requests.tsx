@@ -1,9 +1,7 @@
 import type { Friend } from '@oevpets/core';
 import { useChangeFriend } from '@oevpets/data';
-import { Button, ErrorText, SettingsCard, spacing } from 'oev-design-system/native';
+import { Button, ErrorText, Rows, SettingsCard, spacing } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
-
-import { Rows } from '@/ui/Rows';
 
 import { FriendRow } from './FriendRow';
 

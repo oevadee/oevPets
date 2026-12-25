@@ -8,12 +8,7 @@ import { FoodForm } from '@/ui/FoodForm';
 import { WithHome } from '@/ui/WithHome';
 
 export function NewFood() {
-  return (
-    <>
-      <h1 className="oev-title">Add a food</h1>
-      <WithHome>{({ households }) => <Form households={households} />}</WithHome>
-    </>
-  );
+  return <WithHome>{({ households }) => <Form households={households} />}</WithHome>;
 }
 
 function Form({ households }: Pick<Home, 'households'>) {

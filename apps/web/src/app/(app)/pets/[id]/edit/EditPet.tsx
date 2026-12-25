@@ -1,16 +1,21 @@
 'use client';
 
 import type { Pet } from '@oevpets/core';
-import { useArchivePet } from '@oevpets/data';
+import { useArchivePet, usePet } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, ConfirmDialog } from 'oev-design-system/web';
+import { Button, ConfirmDialog, Page } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { PetForm } from '@/ui/PetForm';
 import { WithPet } from '@/ui/WithPet';
 
 export function EditPet({ id }: { id: string }) {
-  return <WithPet id={id}>{(pet) => <Edit pet={pet} />}</WithPet>;
+  const { data } = usePet(id);
+  return (
+    <Page title={data ? `Edit ${data.name}` : 'Edit pet'} width="form">
+      <WithPet id={id}>{(pet) => <Edit pet={pet} />}</WithPet>
+    </Page>
+  );
 }
 
 function Edit({ pet }: { pet: Pet }) {
@@ -19,7 +24,6 @@ function Edit({ pet }: { pet: Pet }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="oev-title">Edit {pet.name}</h1>
       <PetForm start={pet} />
       <Button variant="danger" label="Remove pet" onPress={() => setAsking(true)} />
       <ConfirmDialog

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { arrive, chooseUsername, createAccount, PHOTO, unique } from './people';
 
-const toProfile = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Profile and settings' });
+const toProfile = (page: Page) => page.getByRole('banner').getByRole('link', { name: 'Profile and settings' });
 const picture = { name: 'ana.png', mimeType: 'image/png', buffer: PHOTO };
 
 test('a picture shows in the bar and to friends, until it is removed', async ({ page, browser }) => {

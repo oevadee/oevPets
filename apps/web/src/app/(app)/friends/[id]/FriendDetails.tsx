@@ -3,7 +3,7 @@
 import { BLOCK_NOTE, describePet, REMOVE_NOTE, today, type Friend } from '@oevpets/core';
 import { useChangeFriend, useFriendPets, useFriends } from '@oevpets/data';
 import { useRouter } from 'next/navigation';
-import { Button, Card, ConfirmDialog, EmptyState, Loading } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, EmptyState, Loading, Page } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { PersonAvatar } from '@/ui/PersonAvatar';
@@ -11,6 +11,21 @@ import { Photo } from '@/ui/Photo';
 import { Problem } from '@/ui/Problem';
 
 export function FriendDetails({ id }: { id: string }) {
+  const { data } = useFriends();
+  const person = data?.find(({ userId }) => userId === id);
+  return (
+    <Page
+      title={person?.displayName ?? 'Friend'}
+      subtitle={person ? `@${person.username} · ${STATES[person.state]}` : null}
+      back={{ href: '/friends', label: 'All friends' }}
+      picture={person ? <PersonAvatar of={person} size={72} /> : null}
+    >
+      <WithPerson id={id} />
+    </Page>
+  );
+}
+
+function WithPerson({ id }: { id: string }) {
   const router = useRouter();
   const { data, error, isLoadingError, refetch } = useFriends();
   if (isLoadingError) return <Problem error={error} onRetry={refetch} />;
@@ -33,13 +48,6 @@ function Details({ person }: { person: Friend }) {
   const failed = stay.error ?? (asking ? null : leave.error);
   return (
     <>
-      <div className="row">
-        <PersonAvatar of={person} size={64} />
-        <div className="grow">
-          <h1 className="oev-title">{displayName}</h1>
-          <p className="oev-muted">@{person.username} · {STATES[state]}</p>
-        </div>
-      </div>
       {state === 'friend' ? <Pets person={person} /> : null}
       {failed ? <p role="alert" className="oev-error">{failed.message}</p> : null}
       <div className="row">

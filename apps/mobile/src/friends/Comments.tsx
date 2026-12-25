@@ -1,11 +1,10 @@
 import { checkWords, type Comment, type Post } from '@oevpets/core';
 import { useAddComment, useComments, useData, useDeleteComment, useReport } from '@oevpets/data';
-import { Avatar, Button, ErrorText, spacing, Text, TextField } from 'oev-design-system/native';
+import { Avatar, Button, ErrorText, Loading, spacing, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { momentOf } from '@/dates';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 import { askWhy } from './askWhy';

@@ -1,11 +1,10 @@
 import type { KnownProfile } from '@oevpets/core';
-import { ProfileForm, Screen, spacing, Text } from 'oev-design-system/native';
+import { Loading, ProfileForm, Screen, spacing, Text } from 'oev-design-system/native';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { account } from '@/session/client';
 import { useSession } from '@/session/SessionProvider';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
 
 /** Before the app opens for somebody new, filled in with what another oev app knows. Saving lets friends find them. */

@@ -1,9 +1,6 @@
 import { dayIn, fitNames, upkeepOf, type Pet } from '@oevpets/core';
 import { useFitChecks, useItems, useWash, useWashes, useZoneOf } from '@oevpets/data';
-import { Button, ErrorText, SettingsCard, spacing } from 'oev-design-system/native';
-import { StyleSheet, View } from 'react-native';
-
-import { Rows } from '@/ui/Rows';
+import { Button, ErrorText, Rows, SettingsCard } from 'oev-design-system/native';
 
 import { ItemRow } from './ItemRow';
 
@@ -25,10 +22,11 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
         <SettingsCard title="To wash" icon="washer">
           <Rows>
             {dirty.map((item) => (
-              <View key={item.id} style={styles.row}>
-                <View style={styles.grow}><ItemRow item={item} /></View>
-                <Button variant="soft" label="Washed" accessibilityLabel={`${item.name} was washed today`} disabled={isPending} onPress={() => void wash([item], today).catch(() => {})} />
-              </View>
+              <ItemRow
+                key={item.id}
+                item={item}
+                actions={<Button variant="soft" label="Washed" accessibilityLabel={`${item.name} was washed today`} disabled={isPending} onPress={() => void wash([item], today).catch(() => {})} />}
+              />
             ))}
           </Rows>
           {dirty.length > 1 ? (
@@ -53,8 +51,3 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  grow: { flex: 1 },
-});

@@ -3,7 +3,7 @@ import { useData, type Home } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave } from '@/ui/ModalScreen';
 import { NoPets } from '@/ui/NoPets';
 import { WithHome } from '@/ui/WithHome';
 import { readCurrentWalk, saveCurrentWalk } from '@/walks/currentWalk';
@@ -20,6 +20,7 @@ export default function NewWalkScreen() {
 /** The walk that the timer has just measured, or one of half an hour that ended now. */
 function Form({ home }: { home: Home }) {
   const router = useRouter();
+  const leave = useLeave();
   const { newId, profile } = useData();
   const { timer } = useLocalSearchParams<{ timer?: string }>();
   const [start] = useState(() => {
@@ -38,7 +39,7 @@ function Form({ home }: { home: Home }) {
 
   function saved() {
     if (timer) saveCurrentWalk(profile.userId, null);
-    router.back();
+    leave(router.back);
   }
   return <WalkForm start={start} isNew home={home} onSaved={saved} />;
 }

@@ -5,7 +5,7 @@ import { Button, ErrorText, Segmented, Switch, TextField } from 'oev-design-syst
 import { useState } from 'react';
 
 import { DayField } from './DayField';
-import { CancelButton } from './ModalScreen';
+import { useLeave, useUnsaved } from './ModalScreen';
 
 const SPECIES = speciesList.map(({ id, name }) => ({ value: id, label: name }));
 
@@ -18,6 +18,7 @@ export type PetFormProps = {
 
 export function PetForm({ start, isNew = false, households = [] }: PetFormProps) {
   const router = useRouter();
+  const leave = useLeave();
   const save = useSavePet(isNew);
   const [pet, setPet] = useState(start);
   const [errors, setErrors] = useState<PetErrors>({});
@@ -27,9 +28,10 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
     const found = checkPet(pet, today());
     setErrors(found);
     if (Object.keys(found).length) return;
-    save.mutate(pet, { onSuccess: () => router.back() });
+    save.mutate(pet, { onSuccess: () => leave(router.back) });
   }
 
+  useUnsaved(pet);
   return (
     <>
       {households.length > 1 ? (
@@ -69,7 +71,6 @@ export function PetForm({ start, isNew = false, households = [] }: PetFormProps)
       ) : null}
       <ErrorText>{save.error?.message}</ErrorText>
       <Button label={isNew ? 'Add pet' : 'Save'} loading={save.isPending} onPress={submit} />
-      <CancelButton form={pet} />
     </>
   );
 }

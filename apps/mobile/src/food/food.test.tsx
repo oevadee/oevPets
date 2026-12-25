@@ -22,7 +22,7 @@ const mockPets = { list: jest.fn() };
 const mockHouseholds = { list: jest.fn() };
 
 jest.mock('expo-router', () => ({
-  useRouter: () => mockRouter,
+  useRouter: () => mockRouter, usePreventRemove: () => () => {},
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));

@@ -29,7 +29,6 @@ function Edit({ dose }: { dose: Dose }) {
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <h1 className="oev-title">Edit dose</h1>
       <WithMedicine id={dose.medicineId}>
         {(medicine) => <WithHome>{(home) => <DoseForm start={dose} medicine={medicine} home={home} />}</WithHome>}
       </WithMedicine>

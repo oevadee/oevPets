@@ -1,13 +1,12 @@
 import { dayIn, today, upkeepOf, type Item } from '@oevpets/core';
 import { useItems, useWash, useWashes, useZoneOf, type Home } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Chip, ErrorText, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, ErrorText, Loading, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DayField } from '@/ui/DayField';
-import { Loading } from '@/ui/Loading';
-import { CancelButton, ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave, useUnsaved } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
@@ -29,6 +28,7 @@ export default function WashScreen() {
 /** Starts with the thing it was opened from, or else with everything that is due. */
 function Form({ items, pets }: { items: Item[]; pets: Home['pets'] }) {
   const router = useRouter();
+  const leave = useLeave();
   const { itemId } = useLocalSearchParams<{ itemId?: string }>();
   const zoneOf = useZoneOf();
   const { data: washes = [] } = useWashes();
@@ -42,9 +42,10 @@ function Form({ items, pets }: { items: Item[]; pets: Home['pets'] }) {
 
   function submit() {
     setProblem(chosen.length ? null : 'Choose what was washed.');
-    if (chosen.length) void wash(items.filter(({ id }) => chosen.includes(id)), () => day).then(() => router.back(), () => {});
+    if (chosen.length) void wash(items.filter(({ id }) => chosen.includes(id)), () => day).then(() => leave(router.back), () => {});
   }
 
+  useUnsaved([chosen, day]);
   return (
     <>
       <Text variant="caption" color="textMuted">What was washed</Text>
@@ -62,7 +63,6 @@ function Form({ items, pets }: { items: Item[]; pets: Home['pets'] }) {
       <DayField label="Day" value={day} onChange={setDay} />
       <ErrorText>{error?.message}</ErrorText>
       <Button label={chosen.length > 1 ? `Log ${chosen.length} as washed` : 'Log as washed'} loading={isPending} onPress={submit} />
-      <CancelButton form={[chosen, day]} />
     </>
   );
 }

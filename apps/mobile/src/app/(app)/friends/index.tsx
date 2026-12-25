@@ -1,6 +1,6 @@
 import type { Friend } from '@oevpets/core';
 import { useFriendPets, useFriends } from '@oevpets/data';
-import { Screen, Segmented, SettingsCard, spacing, Text } from 'oev-design-system/native';
+import { Loading, Rows, Screen, Segmented, SettingsCard, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -9,9 +9,7 @@ import { Feed } from '@/friends/Feed';
 import { FriendRow } from '@/friends/FriendRow';
 import { Requests } from '@/friends/Requests';
 import { ShownPets } from '@/friends/ShownPets';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
-import { Rows } from '@/ui/Rows';
 
 const VIEWS = [{ value: 'posts', label: 'Posts' }, { value: 'people', label: 'People' }] as const;
 

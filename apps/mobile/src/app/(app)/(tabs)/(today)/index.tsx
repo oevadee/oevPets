@@ -3,7 +3,7 @@ import {
   useDoses, useFeedings, useFitChecks, useFoods, useFriends, useItems, useMedicines, useNow, usePlans, useSchedules, useWalks, useWashes, useZoneOf,
 } from '@oevpets/data';
 import { useRouter } from 'expo-router';
-import { Button, Screen, spacing } from 'oev-design-system/native';
+import { Button, Loading, Screen, spacing } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import { timeOf } from '@/dates';
@@ -11,7 +11,6 @@ import { TodayMeals } from '@/food/TodayMeals';
 import { RefusedDoses } from '@/meds/RefusedDoses';
 import { TodayMeds } from '@/meds/TodayMeds';
 import { TodayUpkeep } from '@/things/TodayUpkeep';
-import { Loading } from '@/ui/Loading';
 import { NoPets } from '@/ui/NoPets';
 import { PetRow } from '@/ui/PetRow';
 import { Problem } from '@/ui/Problem';

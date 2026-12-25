@@ -4,7 +4,7 @@ import { dayIn, describeWashing, fitNames, upkeepOf, type Item, type Pet } from 
 import { useFitChecks, useItems, useWash, useWashes, useZoneOf } from '@oevpets/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, buttonClass, Card, EmptyState, Loading } from 'oev-design-system/web';
+import { Button, buttonClass, Card, EmptyState, Loading, Row, Rows } from 'oev-design-system/web';
 import type { ReactNode } from 'react';
 
 import { shortDay } from '@/lib/dates';
@@ -23,20 +23,17 @@ export function WithItems({ children }: { children: (items: Item[]) => ReactNode
 }
 
 /** A thing with its last wash. Opens it. Only where the washes are loaded, as in `WithItems`. */
-export function ItemLink({ item, note }: { item: Item; note?: string }) {
+export function ItemRow({ item, note, actions }: { item: Item; note?: string; actions?: ReactNode }) {
   const { data: washes = [] } = useWashes();
   const zone = useZoneOf()(item.householdId);
   return (
-    <Link href={`/things/${item.id}`} className="thing grow">
-      <Photo of={item} size={44} />
-      <span className="pet-words">
-        <span className="block">{item.name}</span>
-        {note ? <span className="oev-note block">{note}</span> : null}
-        <span className="oev-note block">
-          {item.retired ? 'Put away' : describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay)}
-        </span>
-      </span>
-    </Link>
+    <Row
+      title={item.name}
+      lines={[note, item.retired ? 'Put away' : describeWashing(item, washes, zone, dayIn(zone, new Date()), shortDay)]}
+      picture={<Photo of={item} size={44} />}
+      href={`/things/${item.id}`}
+      actions={actions}
+    />
   );
 }
 
@@ -48,7 +45,7 @@ export function PetThings({ pet }: { pet: Pet }) {
         const mine = items.filter(({ petIds, retired }) => petIds.includes(pet.id) && !retired);
         return (
           <Card title="Toys and gear">
-            {mine.length ? <ul className="people">{mine.map((item) => <li key={item.id}><ItemLink item={item} /></li>)}</ul> : null}
+            <Rows>{mine.map((item) => <ItemRow key={item.id} item={item} />)}</Rows>
             <Link href={`/things/new?pet=${pet.id}`} className={buttonClass({ variant: 'secondary' })}>Add a thing</Link>
           </Card>
         );
@@ -73,14 +70,15 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
     <>
       {dirty.length ? (
         <Card title="To wash">
-          <ul className="people">
+          <Rows>
             {dirty.map((item) => (
-              <li key={item.id} className="row">
-                <ItemLink item={item} />
-                <Button small variant="soft" label="Washed" aria-label={`${item.name} was washed today`} disabled={isPending} onPress={() => void wash([item], today).catch(() => {})} />
-              </li>
+              <ItemRow
+                key={item.id}
+                item={item}
+                actions={<Button small variant="soft" label="Washed" aria-label={`${item.name} was washed today`} disabled={isPending} onPress={() => void wash([item], today).catch(() => {})} />}
+              />
             ))}
-          </ul>
+          </Rows>
           {dirty.length > 1 ? (
             <Button variant="secondary" label={`All ${dirty.length} washed today`} loading={isPending} onPress={() => void wash(dirty, today).catch(() => {})} />
           ) : null}
@@ -89,13 +87,11 @@ export function TodayUpkeep({ pets }: { pets: Pet[] }) {
       ) : null}
       {fits.length ? (
         <Card title="Check the fit">
-          <ul className="people">
+          <Rows>
             {fits.map(({ item, petId, last }) => (
-              <li key={`${item.id} ${petId}`}>
-                <ItemLink item={item} note={[petName(petId), last && last !== 'good' ? fitNames[last] : null].filter(Boolean).join(' · ')} />
-              </li>
+              <ItemRow key={`${item.id} ${petId}`} item={item} note={[petName(petId), last && last !== 'good' ? fitNames[last] : null].filter(Boolean).join(' · ')} />
             ))}
-          </ul>
+          </Rows>
         </Card>
       ) : null}
     </>

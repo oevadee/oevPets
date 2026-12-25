@@ -16,16 +16,13 @@ type Planned = { day: string; time: string } | null;
 export function NewDose({ medicineId, scheduleId, planned }: { medicineId: string; scheduleId: string; planned: Planned }) {
   const router = useRouter();
   return (
-    <>
-      <h1 className="oev-title">Log a dose</h1>
-      <WithMedicine id={medicineId}>
-        {(medicine, schedules) => {
-          const schedule = schedules.find(({ id }) => id === scheduleId);
-          return schedule ? <Form medicine={medicine} schedule={schedule} planned={planned} />
-            : <EmptyState title="This schedule is not here" body="It may have changed." action={{ label: 'Today', onPress: () => router.replace('/') }} />;
-        }}
-      </WithMedicine>
-    </>
+    <WithMedicine id={medicineId}>
+      {(medicine, schedules) => {
+        const schedule = schedules.find(({ id }) => id === scheduleId);
+        return schedule ? <Form medicine={medicine} schedule={schedule} planned={planned} />
+          : <EmptyState title="This schedule is not here" body="It may have changed." action={{ label: 'Today', onPress: () => router.replace('/') }} />;
+      }}
+    </WithMedicine>
   );
 }
 

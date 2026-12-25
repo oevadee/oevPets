@@ -1,12 +1,11 @@
 import type { Feeding } from '@oevpets/core';
 import { useFeedings, useWriteLog } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState } from 'oev-design-system/native';
+import { Button, EmptyState, Loading } from 'oev-design-system/native';
 import { Alert } from 'react-native';
 
 import { FeedingForm } from '@/food/FeedingForm';
-import { Loading } from '@/ui/Loading';
-import { ModalScreen } from '@/ui/ModalScreen';
+import { ModalScreen, useLeave } from '@/ui/ModalScreen';
 import { Problem } from '@/ui/Problem';
 import { WithHome } from '@/ui/WithHome';
 
@@ -26,7 +25,8 @@ export default function EditFeedingScreen() {
 
 function Edit({ feeding }: { feeding: Feeding }) {
   const router = useRouter();
-  const write = useWriteLog(() => router.back());
+  const leave = useLeave();
+  const write = useWriteLog(() => leave(router.back));
 
   const ask = () =>
     Alert.alert('Delete this feeding?', 'The food counts as not eaten.', [

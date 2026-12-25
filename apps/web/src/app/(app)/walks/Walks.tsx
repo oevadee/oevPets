@@ -7,9 +7,10 @@ import {
 import { useWalks, useZoneOf, type Home } from '@oevpets/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { buttonClass, Card, Chip, EmptyState, Loading } from 'oev-design-system/web';
+import { buttonClass, Card, Chip, EmptyState, Loading, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
+import { momentOf } from '@/lib/dates';
 import { NoPets } from '@/ui/NoPets';
 import { Problem } from '@/ui/Problem';
 import { WeekChart } from '@/ui/WeekChart';
@@ -56,20 +57,15 @@ function History({ home }: { home: Home }) {
           </Card>
           {people.length > 1 ? (
             <Card title="Who walked">
-              <ul className="people">
-                {byWalker(walks).map(({ walkerId, ...sum }) => (
-                  <li key={walkerId ?? ''} className="row">
-                    <span className="grow">{personName(walkerId)}</span>
-                    <span className="oev-muted">{describeTotals(sum)}</span>
-                  </li>
-                ))}
-              </ul>
+              <Rows>
+                {byWalker(walks).map(({ walkerId, ...sum }) => <Row key={walkerId ?? ''} title={personName(walkerId)} lines={[describeTotals(sum)]} />)}
+              </Rows>
             </Card>
           ) : null}
           <Card title="History">
-            <ul className="walks">
-              {walks.map((walk) => <li key={walk.id}><WalkRow walk={walk} pets={home.pets} walker={people.length > 1 ? personName(walk.walkerId) : null} /></li>)}
-            </ul>
+            <Rows>
+              {walks.map((walk) => <WalkRow key={walk.id} walk={walk} pets={home.pets} walker={people.length > 1 ? personName(walk.walkerId) : null} />)}
+            </Rows>
           </Card>
         </>
       )}
@@ -79,20 +75,12 @@ function History({ home }: { home: Home }) {
 
 function WalkRow({ walk, pets, walker }: { walk: Walk; pets: Pet[]; walker: string | null }) {
   const nameOf = (id: string) => pets.find((pet) => pet.id === id)?.name ?? 'Removed pet';
-  const needs = describeNeeds(walk, nameOf);
+  const details = [momentOf(walk.startedAt), formatMinutes(walkMinutes(walk)), walk.distance && formatDistance(walk.distance), walker];
   return (
-    <Link href={`/walks/${walk.id}`} className="walk">
-      <span>{walk.pets.map(({ petId }) => nameOf(petId)).join(', ')}</span>
-      <span className="oev-note">
-        {[
-          new Date(walk.startedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
-          formatMinutes(walkMinutes(walk)),
-          walk.distance && formatDistance(walk.distance),
-          walker,
-        ].filter(Boolean).join(' · ')}
-      </span>
-      {needs ? <span className="oev-note">{needs}</span> : null}
-      {walk.note ? <span className="oev-note">{walk.note}</span> : null}
-    </Link>
+    <Row
+      title={walk.pets.map(({ petId }) => nameOf(petId)).join(', ')}
+      lines={[details.filter(Boolean).join(' · '), describeNeeds(walk, nameOf), walk.note]}
+      href={`/walks/${walk.id}`}
+    />
   );
 }

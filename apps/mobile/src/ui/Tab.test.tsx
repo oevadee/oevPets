@@ -65,7 +65,7 @@ const tab = (title: string) => within(screen.container.queryAll(({ type, props }
 
 const tabs = [['Today', '/'], ['Walks', '/walks'], ['Food', '/food'], ['Pets', '/pets'], ['Things', '/things']] as const;
 const states: [string, () => Promise<Household[]>, (title: string) => Promise<unknown>][] = [
-  ['while loading', () => new Promise(() => {}), (title) => tab(title).findByLabelText('Loading')],
+  ['while loading', () => new Promise(() => {}), (title) => tab(title).findByLabelText('Loading…')],
   ['after a failure', () => Promise.reject(new Error('No connection.')), (title) => tab(title).findByText('No connection.')],
   ['without a household', async () => [], (title) => tab(title).findByRole('button', { name: 'Create household' })],
 ];

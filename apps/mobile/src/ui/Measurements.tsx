@@ -3,14 +3,12 @@ import {
   type Measurement, type MeasurementKind, type Pet,
 } from '@oevpets/core';
 import { useData, useDeleteMeasurement, useMeasure, useMeasurements } from '@oevpets/data';
-import { Button, ErrorText, Segmented, SettingsCard, Text, TextField } from 'oev-design-system/native';
+import { Button, ErrorText, Loading, Row, Rows, Segmented, SettingsCard, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { DayField } from './DayField';
-import { Loading } from './Loading';
 import { Problem } from './Problem';
-import { Row, Rows } from './Rows';
 
 export function Measurements({ pet }: { pet: Pet }) {
   const kinds = speciesOf(pet).measurements;

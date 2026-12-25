@@ -1,8 +1,8 @@
 import { useHouseholds, usePets, type Home } from '@oevpets/data';
+import { Loading } from 'oev-design-system/native';
 import type { ReactNode } from 'react';
 
 import { HouseholdStart } from './HouseholdStart';
-import { Loading } from './Loading';
 import { Problem } from './Problem';
 
 /** Loads the households and pets. Somebody without a household starts one here first. */

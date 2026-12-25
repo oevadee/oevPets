@@ -2,7 +2,7 @@
 
 import { checkWords, type Comment, type Post } from '@oevpets/core';
 import { useAddComment, useComments, useData, useDeleteComment } from '@oevpets/data';
-import { Button, ConfirmDialog, Loading, TextField } from 'oev-design-system/web';
+import { Button, ConfirmDialog, Loading, Rows, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { momentOf } from '@/lib/dates';
@@ -17,13 +17,13 @@ export function Comments({ post }: { post: Post }) {
   if (!data) return <Loading />;
   return (
     <>
-      {data.length ? <ul className="people">{data.map((comment) => <li key={comment.id}><Row comment={comment} post={post} /></li>)}</ul> : null}
+      <Rows>{data.map((comment) => <CommentRow key={comment.id} comment={comment} post={post} />)}</Rows>
       <Write postId={post.id} />
     </>
   );
 }
 
-function Row({ comment, post }: { comment: Comment; post: Post }) {
+function CommentRow({ comment, post }: { comment: Comment; post: Post }) {
   const { profile } = useData();
   const remove = useDeleteComment(post.id);
   const [reporting, setReporting] = useState(false);
@@ -31,7 +31,7 @@ function Row({ comment, post }: { comment: Comment; post: Post }) {
   const mine = comment.userId === profile.userId;
   const name = mine ? 'You' : comment.displayName;
   return (
-    <div className="stack">
+    <div className="stack entry">
       <div className="row">
         <PersonAvatar of={comment} size={32} />
         <span className="grow">

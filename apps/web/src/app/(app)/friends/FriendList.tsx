@@ -3,10 +3,9 @@
 import { requestMessages, SHOWN_NOTE, type Friend } from '@oevpets/core';
 import { useChangeFriend, useData, useFeed, useFriendPets, useFriends, usePets, useRequestFriend, useShownPets, useShowPet } from '@oevpets/data';
 import Link from 'next/link';
-import { Button, buttonClass, Card, Loading, Segmented, Switch, TextField } from 'oev-design-system/web';
+import { Button, buttonClass, Card, Loading, Page, Row, Rows, Segmented, Switch, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
-import { PageHead } from '@/ui/PageHead';
 import { PersonAvatar } from '@/ui/PersonAvatar';
 import { Problem } from '@/ui/Problem';
 
@@ -14,8 +13,8 @@ import { Feed } from './Feed';
 
 export function FriendList() {
   const { data, error, isLoadingError, refetch } = useFriends();
-  if (isLoadingError) return <><PageHead title="Friends" /><Problem error={error} onRetry={refetch} /></>;
-  if (!data) return <><PageHead title="Friends" /><Loading /></>;
+  if (isLoadingError) return <Page title="Friends"><Problem error={error} onRetry={refetch} /></Page>;
+  if (!data) return <Page title="Friends"><Loading /></Page>;
   return <Friends all={data} />;
 }
 
@@ -27,14 +26,11 @@ function Friends({ all }: { all: Friend[] }) {
   const [chosen, setView] = useState<'posts' | 'people' | null>(null);
   const view = chosen ?? (having('friend').length ? 'posts' : 'people');
   return (
-    <>
-      <PageHead title="Friends">
-        {view === 'posts' ? <SharePhoto /> : null}
-      </PageHead>
+    <Page title="Friends" actions={view === 'posts' ? <SharePhoto /> : null}>
       <Requests people={having('received')} />
       <Segmented label="Show" options={VIEWS} value={view} onChange={setView} />
       {view === 'posts' ? <Feed /> : <Everybody friends={having('friend')} sent={having('sent')} blocked={having('blocked')} />}
-    </>
+    </Page>
   );
 }
 
@@ -69,19 +65,18 @@ function Everybody({ friends, sent, blocked }: Record<'friends' | 'sent' | 'bloc
 
 function People({ people, note }: { people: Friend[]; note?: (person: Friend) => string }) {
   return (
-    <ul className="people">
-      {people.map((person) => (
-        <li key={person.userId}>
-          <Link href={`/friends/${person.userId}`} className="thing">
-            <PersonAvatar of={person} />
-            <span className="grow">
-              {person.displayName}
-              <span className="oev-note block">@{person.username}{note ? ` · ${note(person)}` : ''}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Rows>{people.map((person) => <PersonRow key={person.userId} person={person} note={note?.(person)} />)}</Rows>
+  );
+}
+
+function PersonRow({ person, note }: { person: Friend; note?: string }) {
+  return (
+    <Row
+      title={person.displayName}
+      lines={[[`@${person.username}`, note].filter(Boolean).join(' · ')]}
+      picture={<PersonAvatar of={person} />}
+      href={`/friends/${person.userId}`}
+    />
   );
 }
 
@@ -90,13 +85,13 @@ function Requests({ people }: { people: Friend[] }) {
   if (people.length === 0) return null;
   return (
     <Card title={people.length === 1 ? '1 request' : `${people.length} requests`}>
-      {people.map((person) => (
+      <Rows>{people.map((person) => (
         <div key={person.userId} className="row">
-          <div className="grow"><People people={[person]} /></div>
+          <PersonRow person={person} />
           <Button small variant="soft" label="Accept" aria-label={`Accept ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'accept', userId: person.userId })} />
           <Button small variant="secondary" label="Decline" aria-label={`Decline ${person.displayName}`} disabled={change.isPending} onPress={() => change.mutate({ change: 'remove', userId: person.userId })} />
         </div>
-      ))}
+      ))}</Rows>
       {change.error ? <p role="alert" className="oev-error">{change.error.message}</p> : null}
     </Card>
   );

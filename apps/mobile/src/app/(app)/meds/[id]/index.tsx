@@ -4,7 +4,7 @@ import {
 } from '@oevpets/core';
 import { useArchiveMedicine, useChangeMedicine, useDoses, useEndSchedule, useNow, usePet, useZoneOf } from '@oevpets/data';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, ErrorText, Screen, SettingsCard, spacing, Text, TextField } from 'oev-design-system/native';
+import { Button, ErrorText, Loading, Rows, Screen, SettingsCard, spacing, Text, TextField } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -14,9 +14,7 @@ import { describeSchedule, isOver } from '@/meds/Medicines';
 import { WithMedicine } from '@/meds/WithMedicine';
 import { ReminderHint } from '@/reminders/ReminderSettings';
 import { DetailHead } from '@/ui/DetailHead';
-import { Loading } from '@/ui/Loading';
 import { Problem } from '@/ui/Problem';
-import { Rows } from '@/ui/Rows';
 
 export default function MedicineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
